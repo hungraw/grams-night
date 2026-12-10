@@ -1,0 +1,14 @@
+// Renders site/og.png and site/r/0..6.png, plus a share page per score with its own preview image
+const fs=require('fs'),path=require('path');
+const p=require(require('child_process').execSync('npm root -g').toString().trim()+'/puppeteer-core');
+const site=path.join(__dirname,'..','site'),url='file://'+path.join(__dirname,'og.html');
+(async()=>{const b=await p.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});const g=await b.newPage();
+await g.setViewport({width:1200,height:630});
+const shot=async(q,out)=>{await g.goto(url+q,{waitUntil:'networkidle0'});await g.evaluate(()=>document.fonts.ready);await g.screenshot({path:out});};
+await shot('',path.join(site,'og.png'));
+for(let n=0;n<=6;n++){await shot('?n='+n,path.join(site,'r',n+'.png'));
+fs.writeFileSync(path.join(site,'r',n+'.html'),`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>I checked ${n} of 6 times</title>
+<meta property="og:title" content="I checked ${n} of 6 times. Could you?"><meta property="og:description" content="Six messages arrive on your phone tonight. They all look real.">
+<meta property="og:image" content="https://dont-guess-check.pages.dev/r/${n}.png"><meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0; url=/"></head><body><a href="/">Play</a></body></html>`);}
+await b.close()})();
