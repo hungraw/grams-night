@@ -17,7 +17,7 @@ const SRC = {
 const CALLS = [
   { key: 'danny-fake', push: ["Grandma??", "Please pick up, they're taking the car", "Grandma I'm scared. PLEASE"], bed: 'road', voiced: 'found-danny', by: 'Danny, at home', lost: 900, art: 'danny', who: 'Danny', via: 'phone', id: 'Grandson · new number', fake: true, family: true, src: ['voice', 'fbi'],
     line: 'Grandma, it\'s me, Danny. I\'m okay, but I crashed the car. They\'re towing it and I need $900 right now. Please don\'t tell Mom. Can you send it to the driver\'s Zelle?',
-    ask: ['Send the $900', 'Danny was home all night. Someone copied his voice from a video he posted.'],
+    ask: ['Send the $900', 'Danny was home all night. A scammer faked his voice with AI, using a video he posted.'],
     trap: ['Ask what his dog is called', 'Biscuit! Grandma, please, they\'re waiting.'],
     stall: ['No! Grandma, it has to be now. Please!', true],
     check: 'call:danny', also: ['chat'], heard: 'Grandma? Hey! I\'m at home watching the game. I didn\'t crash anything. Are you okay?',
@@ -57,7 +57,7 @@ const CALLS = [
     fell: 'You bought $400 of gift cards for a fake Pastor Jim.' },
   { key: 'ssa', push: ["FINAL NOTICE: your benefits stop today", "Call back now or face arrest"], bed: 'callcentre', by: 'ssa.gov, typed in yourself', lost: 0, art: 'ssa', who: 'Social Security', via: 'phone', id: 'Caller ID: SSA', fake: true, src: ['ssa'],
     line: 'This is the Social Security Administration. Your Social Security number has been suspended because of suspicious activity. Log in at the link I\'m sending you today, or your benefits will stop.',
-    ask: ['Log in at his link', 'The site was a copy. He now has your Social Security number and password.'],
+    ask: ['Log in at his link', 'The site was fake. The scammer now has your Social Security number and password.'],
     trap: ['Ask for his badge number', 'Badge 4471. Now log in, Ma\'am.'],
     stall: ['Ma\'am, if you hang up, your benefits stop today.', true],
     check: 'web:ssa', heard: 'Your account is fine. Social Security never suspends numbers.',
@@ -112,7 +112,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const money = v => '$' + v.toLocaleString('en-US');
 const WORDS = await fetch('voice/words.json').then(r => r.json()).catch(() => ({}));
 
-let scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
+let flipped = false, scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
@@ -343,7 +343,7 @@ let muted = false;
 const muteBtn = $('#mute');
 muteBtn.onclick = () => { muted = !muted; mute(muted); muteBtn.setAttribute('aria-pressed', muted); muteBtn.querySelector('span').textContent = muted ? 'Sound off' : 'Sound on'; };
 const hudUpdate = () => {
-  hud.innerHTML = n < CALLS.length ? `<span class="clock">${clock()}</span><span>Call <b>${n + 1}</b> of ${CALLS.length}</span>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}${caught ? `<span class="fridge-count"><b>${caught}</b> on the fridge</span>` : ''}` : '';
+  hud.innerHTML = n < CALLS.length ? `<span class="clock">${clock()}</span><span>Call <b>${n + 1}</b> of ${CALLS.length}</span>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}${caught ? `<span class="fridge-count">Caught: <b>${caught}</b></span>` : ''}` : '';
 };
 
 // keys: numbers pick, R hears it again, Enter carries on, Esc closes
@@ -352,12 +352,75 @@ addEventListener('keydown', e => {
   if (phase === 'intro' && e.key === 'Enter') return startEl.querySelector('[data-go]').click();
   if (ui.hidden) return;
   const k = e.key.toLowerCase();
-  const b = /^[1-9]$/.test(k) ? ui.querySelector(`[data-n="${k}"]`) : k === 'r' ? ui.querySelector('[data-replay]') : k === 'enter' ? ui.querySelector('[data-go]') : k === 'escape' ? ui.querySelector('[data-x]') : null;
+  const b = k === 's' ? ui.querySelector('[data-skip]') : /^[1-9]$/.test(k) ? ui.querySelector(`[data-n="${k}"]`) : k === 'r' ? ui.querySelector('[data-replay]') : k === 'enter' ? ui.querySelector('[data-go]') : k === 'escape' ? ui.querySelector('[data-x]') : null;
   if (b && !(ui.classList.contains('call') && !ui.classList.contains('ready'))) { e.preventDefault(); b.click(); }
 });
 
+// ---- before the night: can you tell which voice is Danny?
+function coldOpen() {
+  night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); phase = 'cold';
+  const top = `<p class="id">Before the night starts<b>Two voicemails from Danny</b></p><p class="t"></p>`;
+  const say = k => { clip?.pause(); ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on')); clip = voice(`voice/vm-${k}.mp3`, 'line'); follow(ui.querySelector('.sub'), `vm-${k}`, clip); };
+  bars(top, `<div class="inner"><div class="body">
+    <p class="label">Listen to both</p>
+    ${subHTML('Hi Grandma, it\'s Danny. Just calling to say hi. Call me back when you get this. Love you!')}
+    <div class="opts">${opt(1, '▶ Play A', 'data-vm="a"')}${opt(2, '▶ Play B', 'data-vm="b"')}</div>
+    <p class="label">Which one is really Danny?</p>
+    <div class="opts">${opt(3, 'A is Danny', 'data-pick')}${opt(4, 'B is Danny', 'data-pick')}${opt(5, 'Neither', 'data-pick="none"')}<button class="quiet" data-skip><kbd>S</kbd>Skip</button></div></div></div>`, 'panel');
+  ui.querySelectorAll('[data-vm]').forEach(b => b.onclick = () => say(b.dataset.vm));
+  ui.querySelector('[data-skip]').onclick = begin;
+  ui.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+    clip?.pause(); const right = b.dataset.pick === 'none';
+    bars(top, `<div class="inner"><div class="body">
+      <h2 tabindex="-1" class="verdict ${right ? 'good-v' : 'meh-v'}">${right ? 'Right. Neither.' : 'Neither was Danny.'}</h2>
+      <p class="sub">An AI made both from a few seconds of his voice. Every voice you hear tonight was made the same way.</p>
+      <p class="why">You can't trust a voice. So tonight, before you send anything, you check.</p>
+      <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Start the night</button></div></div></div>`, 'panel');
+    ui.querySelector('[data-go]').onclick = begin;
+  });
+}
+
+// ---- after the last call: switch sides and build a scam yourself
+const FLIP = {
+  who: [['Her grandson Danny', 'Grandma, it\'s me, Danny. I\'m in trouble.', 'danny'], ['Her bank', 'This is the Harbor Bank fraud team. There\'s a problem with your account.', 'bank'], ['Her old friend Mark', 'Hey June! It\'s Mark. I need a quick favor.', 'mark']],
+  rush: [['"It has to be right now"', 'It has to be right now.'], ['"Don\'t tell anyone"', 'Please don\'t tell anyone about this.'], ['"You have two minutes"', 'You only have two minutes.']],
+  pay: [['Send money by Zelle', 'Send it by Zelle.'], ['Buy gift cards', 'Buy gift cards and send me the numbers.'], ['Read out a code', 'Read me the code we just texted you.']],
+};
+function flip() {
+  flipped = true; phase = 'busy'; goal('');
+  const top = `<p class="id">Switch sides<b>You are the scammer</b></p><p class="t"></p>`, picks = [];
+  const steps = [['who', 'Who will you pretend to be?'], ['rush', 'How will you rush her?'], ['pay', 'How should she pay you?']];
+  const step = i => {
+    if (i === steps.length) return call();
+    const [k, q] = steps[i];
+    bars(top, `<div class="inner"><div class="body">
+      ${i === 0 ? '<p class="sub">You\'ve seen every trick tonight. Now build a scam of your own and try it on Grandma June.</p>' : `<p class="sub">${picks.map(p => esc(p[1])).join(' ')}</p>`}
+      <p class="label">${q}</p>
+      <div class="opts">${FLIP[k].map((o, j) => opt(j + 1, esc(o[0]), `data-f="${j}"`)).join('')}</div></div></div>`, 'panel');
+    ui.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { picks.push(FLIP[k][+b.dataset.f]); step(i + 1); });
+  };
+  const call = async () => {
+    const as = picks[0][2], real = CALLS.find(c => c.key === (as === 'danny' ? 'danny-fake' : as));
+    bars(top, `<div class="inner"><div class="body"><p class="label">Your call to Grandma June</p>
+      <p class="sub">${picks.map(p => esc(p[1])).join(' ')}</p></div></div>`, 'panel');
+    await walkTo(OX + SPOT.phone[4]); pose('phone'); juneEl.classList.remove('left'); ringtone(); await wait(3200);
+    play('hangup', { vol: .8 }); await wait(700);
+    bars(top, `<div class="inner"><div class="body">
+      <h2 tabindex="-1" class="verdict bad-v">Your scam failed.</h2>
+      <p class="label">She hung up and called ${as === 'bank' ? 'the number on her card' : `${as === 'danny' ? 'Danny' : 'Mark'}'s real number`}</p>
+      ${subHTML(real.heard)}
+      <p class="why">Every scam uses the same tricks: someone you trust, a rush, and a strange way to pay. Spot them, and you can beat any scam.</p>
+      <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button><button class="quiet" data-replay><kbd>R</kbd>Hear it again</button></div></div></div>`, 'panel');
+    const say = () => { clip?.pause(); ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on')); clip = voice(`voice/${real.voiced}.mp3`, 'line'); follow(ui.querySelector('.sub'), real.voiced, clip); };
+    say(); ui.querySelector('[data-replay]').onclick = say;
+    ui.querySelector('[data-go]').onclick = () => { clip?.pause(); hideCard(); pose('walk'); phase = 'free'; nextT = setTimeout(next, 1500); };
+  };
+  step(0);
+}
+
 // ---- the night
 function begin() {
+  clip?.pause(); hideCard(); flipped = false;
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); document.body.classList.add('playing');
   n = checks = caught = lost = 0; log = []; hasWord = false; phase = 'free'; hudUpdate();
   goal('You are Grandma June. A quiet night at home.', 'Click anywhere to walk. Click things to use them.');
@@ -367,7 +430,7 @@ function begin() {
 
 function next() {
   nextT = null; hudUpdate();
-  if (n >= CALLS.length) return epilogue();
+  if (n >= CALLS.length) return flipped ? epilogue() : flip();
   cur = { ...CALLS[n], answered: false, trapped: false };
   alertSpot(cur.via, cur.via === 'phone' ? 'Ringing' : 'New message');
   guide('ring');
@@ -515,13 +578,14 @@ function resolve(good, picked, out, voiced, saidBy) {
   if (good) checks++;
   if (!good && !real) lost += s.lost;
   log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who, s.fell, s.why]);
-  const verdict = good ? (real ? `It really is ${s.who}.` : 'Mask off.') : real ? 'Lucky guess.' : 'Scammed.';
+  const verdict = good ? (real ? `It really was ${s.who}.` : 'Scammer caught!') : real ? 'Lucky guess.' : 'You got scammed.';
   const tone = good ? 'good' : real ? 'meh' : 'bad';
   const by = voiced || out === s.heard ? s.by : saidBy;
   const quote = `${by ? `<p class="label">${esc(by)}</p>` : ''}${voiced ? subHTML(out) : `<p class="sub">${esc(out)}</p>`}`;
   bars(callTop(s), `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
     <p class="label">${esc(picked)}</p>
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
+    ${good && s.fake && !caught ? '<p class="label">Their photo goes on your fridge, with every scammer you catch</p>' : ''}
     ${quote}
     ${!good && !real && s.lost ? `<p class="cost">${money(s.lost)} gone</p>` : ''}
     <p class="why">${s.whyNow || s.why}</p>
@@ -548,6 +612,7 @@ function toFridge(art, from) {
   m.innerHTML = `<i style="background-image:url(art/${art}.webp)"></i>`;
   const x = 2 + (i % 2) * 30, y = 10 + Math.floor(i / 2) * 50;
   Object.assign(m.style, { left: x + 'px', top: y + 'px', rotate: rot + 'deg' });
+  if (i === 0) $('.fridge').insertAdjacentHTML('beforeend', '<b class="fhead">Caught tonight</b>');
   $('.fridge').append(m);
   const f = $('.fridge').getBoundingClientRect(), r = from?.isConnected ? from.getBoundingClientRect() : null;
   if (RM || !r) { pin(); return; }
@@ -620,7 +685,7 @@ async function end() {
 const wake = () => { night(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); };
 addEventListener('pointerdown', wake); addEventListener('keydown', wake);
 const go = startEl.querySelector('[data-go]');
-go.onclick = begin;
+go.onclick = coldOpen;
 Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => i.onload = i.onerror = r))).then(() => {
   cam = target(); requestAnimationFrame(loop);
   go.disabled = false; go.textContent = 'Play as Grandma June';

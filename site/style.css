@@ -222,3 +222,6 @@ body.bars #goal{opacity:0}
 .bubble.loud{background:var(--coral);color:#fff;font-size:17px}
 .bubble.out{opacity:0;transition:opacity .4s}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-80%) scale(.7)}}
+.fridge .fhead{position:absolute;left:-6px;top:-22px;white-space:nowrap;font:600 11px Fredoka;letter-spacing:.06em;color:#fff;background:var(--coral);padding:2px 7px 3px;rotate:-4deg;clip-path:polygon(0 6%,100% 0,98% 100%,2% 92%)}
+.verdict.meh-v{color:var(--amber)}.verdict.bad-v{color:var(--coral)}
+.verdict.good-v{color:var(--mint)}
