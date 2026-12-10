@@ -4,16 +4,16 @@
 *{margin:0;box-sizing:border-box}
 body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:Fredoka,sans-serif;color:#22325a;background:#1c2740}
 .bg{position:absolute;inset:0;background:url(../site/art/street.webp) center/cover}
-.porch{position:absolute;left:-60px;top:-20px;width:1120px;height:630px;background:url(../site/art/porch.webp) center/cover;filter:drop-shadow(6px 8px 0 rgba(0,0,0,.35))}
-.who{position:absolute;bottom:-40px;height:470px;filter:drop-shadow(6px 8px 0 rgba(0,0,0,.35))}
+.bg{filter:brightness(.5)}.porch{position:absolute;left:-150px;top:40px;width:900px;height:558px;background:url(../site/art/house.webp) center/contain no-repeat;filter:drop-shadow(8px 10px 0 rgba(0,0,0,.35))}
+.who{position:absolute;bottom:30px;height:300px;filter:drop-shadow(6px 8px 0 rgba(0,0,0,.35))}
 .card{position:absolute;right:48px;top:50%;transform:translateY(-50%) rotate(1.5deg);width:470px;background:#FFF7EA;border:3px solid #22325a;border-radius:28px;padding:34px 36px;box-shadow:0 8px 0 #22325a}
 h1{font-size:64px;line-height:.98;font-weight:700}
 h1 em{font-style:normal;color:#FF6B4A}
 .big{font-size:112px;font-weight:700;color:#FF6B4A;line-height:.95}
 p{font-size:26px;font-weight:500;margin-top:14px;line-height:1.25}
 .foot{font-size:20px;color:#4a5880;margin-top:22px}
-.masks{position:absolute;left:250px;bottom:40px;display:flex;gap:6px}
-.masks div{width:96px;height:84px;background-size:160% auto;background-position:50% 6%;border-radius:40% 40% 46% 46%;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.4))}
+.masks{position:absolute;left:466px;top:350px;flex-wrap:wrap;width:110px;display:flex;gap:6px}
+.masks div{width:50px;height:46px;background-size:160% auto;background-position:50% 6%;border-radius:40% 40% 46% 46%;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.4))}
 </style></head><body>
 <div class="bg"></div><div class="porch"></div>
 <div id="stage"></div>
@@ -22,11 +22,11 @@ p{font-size:26px;font-weight:500;margin-top:14px;line-height:1.25}
 const n=new URLSearchParams(location.search).get('n');
 const stage=document.getElementById('stage'), card=document.getElementById('card');
 if(n===null){
-  stage.innerHTML='<img class="who" src="../site/art/june.webp" style="left:300px">';
-  card.innerHTML='<h1>Who\'s at <em>the door?</em></h1><p>Seven visitors knock on Grandma June\'s door. Some are wearing family faces.</p><p class="foot">A scam game for poidh bounty #1586</p>';
+  stage.innerHTML='<img class="who" src="../site/art/june-proud.webp" style="left:300px">';
+  card.innerHTML='<h1>Who\'s at <em>the door?</em></h1><p>Six calls reach Grandma June tonight. Some only sound like family.</p><p class="foot">A scam game for poidh bounty #1586</p>';
 }else{
   const fakes=['danny','bank','mark','jim','ssa'].slice(0,Math.min(5,+n));
-  stage.innerHTML='<img class="who" src="../site/art/june.webp" style="left:120px;height:430px">'+`<div class="masks">${fakes.map(f=>`<div style="background-image:url(../site/art/${f}.webp)"></div>`).join('')}</div>`;
-  card.innerHTML=`<div class="big">${n} of 7</div><p>visitors Grandma June checked before letting them in.</p><p class="foot">Who's at the door? · poidh bounty #1586</p>`;
+  stage.innerHTML='<img class="who" src="../site/art/june-proud.webp" style="left:290px">'+`<div class="masks">${fakes.map(f=>`<div style="background-image:url(../site/art/${f}.webp)"></div>`).join('')}</div>`;
+  card.innerHTML=`<div class="big">${n} of 6</div><p>calls Grandma June checked before acting.</p><p class="foot">Who's at the door? · poidh bounty #1586</p>`;
 }
 </script></body></html>

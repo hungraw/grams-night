@@ -2,20 +2,20 @@
 
 <h1 align="center">Who's at the door?</h1>
 
-<p align="center">A short 3D game about scams that wear family faces.<br>
+<p align="center">A short point-and-click game about calls that only sound like family.<br>
 <a href="https://who-is-at-the-door.pages.dev"><b>Play it</b></a> · made for <a href="https://poidh.xyz/base/bounty/1586">poidh bounty #1586</a></p>
 
 ## How it plays
 
-Seven visitors knock on Grandma June's door one rainy night: her grandson, her granddaughter, the bank, an old friend, her pastor, Social Security, and her grandson again. Five are scams and two are real, and the scams look and sound exactly like the real thing.
+A rainy night in Grandma June's paper dollhouse. Click to walk her around the hall, living room and kitchen. Six calls and messages come in: her grandson, her granddaughter, her bank, an old friend, her pastor and Social Security. Five are scams and one is real, and they all sound right.
 
-Each visitor gives three choices: do what they ask, a "check" that doesn't really check (texting back, asking a question their Instagram answers), or checking another way. Check a fake and its mask burns away into static. Check family and their phone rings in their pocket. The score is how many visitors Grandma checked before acting.
+She can do what they ask, ask a question that feels like a check, or hang up and check for real: ring the number in her address book, call the number on the back of her bank card, look up ssa.gov herself, or ask for the family word stuck to the fridge. Catch a fake and its face burns away into static and ends up pinned to the fridge. The score is how many calls she checked before acting.
 
 Every scam follows a public warning from the [FBI](https://www.ic3.gov/PSA/2024/PSA241203), [FTC](https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes), [FCC](https://www.fcc.gov/consumers/guides/spoofing-and-caller-id) or [Social Security](https://oig.ssa.gov/scam-alerts/2025-07-17-warning-issued-for-widespread-social-security-phone-scams/), linked in the game.
 
 ## How it's made
 
-- three.js scene of paper layers: street, rain, porch, visitor, doorway. three.js is vendored in `site/vendor`.
+- Plain HTML, CSS and JS: a paper dollhouse in a CSS 3D scene with a following camera, canvas rain, and a canvas burn effect for unmasking.
 - Art drawn with Gemini (Nano Banana), cut out with macOS Vision. Voices are synthetic (Gemini TTS) and run through a Web Audio doorbell-speaker chain that turns robotic when a mask comes off.
 - Static files in `site/`, no build step.
 

@@ -56,3 +56,14 @@ export function rain() {
   const g = ctx.createGain(); g.gain.value = .05;
   s.connect(f); f.connect(g); g.connect(ctx.destination); s.start();
 }
+
+const tone = (f, at, len, vol = .08, type = 'sine') => {
+  init();
+  const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + len);
+};
+export const ping = () => { tone(880, 0, .25); tone(1320, .12, .4); };
+export const doorbell = () => { tone(659, 0, 1.2, .12, 'triangle'); tone(523, .55, 1.6, .12, 'triangle'); };
+export const step = () => tone(90 + Math.random() * 30, 0, .08, .05, 'triangle');
+export const pin = () => tone(1900, 0, .08, .05, 'square');
