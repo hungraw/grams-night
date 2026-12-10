@@ -14,7 +14,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #world{position:absolute;left:0;top:0;width:1300px;height:720px;transform-origin:0 0;cursor:pointer}
 #world>*{position:absolute}
 .ground{left:-4000px;right:-4000px;top:655px;height:3000px;background:linear-gradient(#1d2c44,#141f33 220px);border-top:2px solid #34496b}
-.reflect{left:300px;top:665px;width:978px;transform:scaleY(-1);opacity:.1;filter:blur(5px) saturate(.6) brightness(.8);-webkit-mask-image:linear-gradient(to bottom,#000,transparent 22%);mask-image:linear-gradient(to bottom,#000,transparent 22%);pointer-events:none}
 .house{left:300px;top:60px;width:978px;filter:drop-shadow(8px 10px 0 rgba(0,0,0,.32));pointer-events:none;z-index:1}
 .sit{left:620px;top:440px;width:200px;z-index:2;pointer-events:none}
 .sit[hidden]{display:none}
