@@ -11,15 +11,16 @@
 <meta property="og:url" content="https://who-is-at-the-door.pages.dev/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2b3f6b">
+<link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
 <p id="hud" aria-live="polite"></p>
-<main id="ui" aria-live="polite"></main>
+<main id="ui" class="intro" aria-live="polite"><h1>Who's at <em>the door?</em></h1><p>Seven visitors knock on Grandma June's door tonight. Some are family. Some are wearing their faces.</p><button class="go" disabled>Loading the porch…</button></main>
 <footer><a href="https://poidh.xyz/base/bounty/1586" target="_blank" rel="noopener">Made for poidh bounty 1586</a> · <a href="https://github.com/hungraw/who-is-at-the-door" target="_blank" rel="noopener">Source</a></footer>
 <script type="module" src="game.js"></script>
 </body>

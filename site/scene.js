@@ -5,48 +5,41 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
-const C = { sky: '#2b3f6b', skyLight: '#a9bde6', ground: '#22325a', wood: '#c7864f', trim: '#f2e6cf', frame: '#7a4a2e', bush: '#3f7a52', bulb: '#fff1c2', lamp: '#ffcf7a', window: '#ffd27a', mat: '#a8553a' };
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(C.sky);
-scene.fog = new THREE.Fog(C.sky, 7, 20);
-const cam = new THREE.PerspectiveCamera(46, 1, .1, 60);
-const look = new THREE.Vector3(), camAt = new THREE.Vector3(0, 1.5, 6.4);
-cam.position.copy(camAt);
+scene.background = new THREE.Color('#1c2740');
+const cam = new THREE.PerspectiveCamera(40, 1, .1, 80);
+const look = new THREE.Vector3(), camAt = new THREE.Vector3(0, 0, 13);
+const loader = new THREE.TextureLoader();
+const tex = url => { const t = loader.load(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 
-const toon = c => new THREE.MeshToonMaterial({ color: c });
-const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), toon(c)); m.position.set(x, y, z); scene.add(m); return m; };
-box(7, .14, 4, C.wood, 0, -.07, 0);
-for (let i = -3; i <= 3; i++) box(.02, .145, 4, '#a96f3f', i, -.06, 0);
-box(.24, 3.3, .24, C.trim, -2.1, 1.65, 1.1); box(.24, 3.3, .24, C.trim, 2.1, 1.65, 1.1);
-box(7, .3, 4.3, '#5b4a6b', 0, 3.35, 0);
-box(1.7, .16, .6, '#b5784a', 0, -.12, 2.3); box(1.7, .16, .6, '#a96f3f', 0, -.3, 2.9);
-const mat = box(1.5, .02, .9, C.mat, 0, .01, 1.2);
-// the doorway Grandma looks through, close to the camera
-box(.5, 4, .3, C.frame, -1.55, 2, 4.4); box(.5, 4, .3, C.frame, 1.55, 2, 4.4); box(3.6, .5, .3, C.frame, 0, 3.75, 4.4);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), toon(C.ground)); ground.rotation.x = -Math.PI / 2; ground.position.y = -.4; scene.add(ground);
-const bulb = new THREE.Mesh(new THREE.SphereGeometry(.11, 16, 16), new THREE.MeshBasicMaterial({ color: C.bulb }));
-bulb.position.set(0, 3.05, .5); scene.add(bulb);
-const lamp = new THREE.PointLight(C.lamp, 3.2, 10, 1.4); lamp.position.copy(bulb.position); scene.add(lamp);
-scene.add(new THREE.HemisphereLight(C.skyLight, C.ground, 1.15));
-const warm = new THREE.PointLight('#ffb35a', 0, 8, 1.5); warm.position.set(0, 1.8, 3.6); scene.add(warm);
-for (let i = 0; i < 16; i++) {
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(.55, .75), new THREE.MeshBasicMaterial({ color: Math.random() < .65 ? C.window : '#1d2c4f', fog: false }));
-  w.position.set((Math.random() - .5) * 26, .8 + Math.random() * 2.6, -10 - Math.random() * 6); scene.add(w);
+// paper layers, back to front: street, rain, porch, (visitor), doorway; each casts a soft shadow on the one behind
+function layer(url, w, h, z, shadow = true) {
+  const g = new THREE.Group(); g.position.z = z;
+  const map = tex(url);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true, alphaTest: .02 }));
+  g.add(m);
+  if (shadow) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: '#000', alphaMap: map, transparent: true, opacity: .45, depthWrite: false })); sh.position.set(.12, -.16, -.05); g.add(sh); }
+  scene.add(g); return g;
 }
-for (let i = 0; i < 8; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.55 + Math.random() * .45, 1), toon(C.bush)); b.position.set((i < 4 ? -1 : 1) * (2.7 + (i % 4) * .8), .15, -1 + Math.random() * 1.4); scene.add(b); }
-const N = 700, rp = new Float32Array(N * 6);
-for (let i = 0; i < N; i++) { const x = (Math.random() - .5) * 16, y = Math.random() * 9, z = -1.2 - Math.random() * 10; rp.set([x, y, z, x + .02, y - .3, z], i * 6); }
+const PW = 16, PH = 9;
+layer('art/street.webp', PW * 1.7, PH * 1.7, -7, false);
+const N = 500, rp = new Float32Array(N * 6);
+for (let i = 0; i < N; i++) { const x = (Math.random() - .5) * 22, y = Math.random() * 12 - 6, z = -6 + Math.random() * 5; rp.set([x, y, z, x + .03, y - .35, z], i * 6); }
 const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rp, 3));
-scene.add(new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#dbe6ff', transparent: true, opacity: .3 })));
+scene.add(new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#cfe0ff', transparent: true, opacity: .35 })));
+layer('art/porch.webp', PW, PH, 0);
+const frame = layer('art/frame.webp', PW * 3, PH * 2, 1.2);
+frame.scale.setScalar((13 - 1.2) / 13);  // keep the doorway lined up with the porch from the camera's view
+const warm = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ color: '#ffb35a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+warm.position.z = 2.3; scene.add(warm);
+const MAT = new THREE.Vector3(.1, -3.3, .4);
 
 // visitor: a paper cut-out that pops up from the porch; its face can burn away to empty static
-const loader = new THREE.TextureLoader();
 const visMat = new THREE.ShaderMaterial({
   transparent: true,
   uniforms: { map: { value: null }, burn: { value: -.2 }, time: { value: 0 }, fade: { value: 1 }, edge: { value: new THREE.Color('#ff6b4a') } },
@@ -66,15 +59,15 @@ const visMat = new THREE.ShaderMaterial({
 });
 const visGeo = new THREE.PlaneGeometry(1, 1); visGeo.translate(0, .5, 0);
 const visitor = new THREE.Mesh(visGeo, visMat);
-const pivot = new THREE.Group(); pivot.position.set(0, .02, .25); pivot.add(visitor); scene.add(pivot);
-const shadow = new THREE.Mesh(new THREE.CircleGeometry(.7, 32), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .25 }));
-shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, .015, .3); scene.add(shadow);
+const pivot = new THREE.Group(); pivot.position.set(.3, -5.2, .7); pivot.add(visitor); scene.add(pivot);
+const shadow = new THREE.Mesh(visGeo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: visMat.uniforms.map, a: { value: 0 } }, vertexShader: visMat.vertexShader, fragmentShader: 'uniform sampler2D map; uniform float a; varying vec2 vUv; void main(){ gl_FragColor=vec4(0.,0.,0.,texture2D(map,vUv).a*a); }' }));
+shadow.position.set(.14, -.18, -.06); visitor.add(shadow);
 const glow = new THREE.Mesh(new THREE.PlaneGeometry(.22, .36), new THREE.MeshBasicMaterial({ color: '#bff7d0', transparent: true, opacity: 0 }));
 pivot.add(glow);
 
 // bills that fly off toward the visitor when Grandma pays
 const bills = [];
-for (let i = 0; i < 24; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.26, .12), new THREE.MeshToonMaterial({ color: '#8fcf7a', side: THREE.DoubleSide })); b.visible = false; scene.add(b); bills.push(b); }
+for (let i = 0; i < 24; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.8, .36), new THREE.MeshBasicMaterial({ color: '#8fcf7a', side: THREE.DoubleSide })); b.visible = false; scene.add(b); bills.push(b); }
 const masks = [];
 
 // post: soft paper grain and a shudder while a mask tears
@@ -94,7 +87,7 @@ const post = new ShaderPass({
 });
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, cam));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), .3, .4, .9));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), .35, .5, .82));
 composer.addPass(post);
 
 let wide = true;
@@ -113,7 +106,7 @@ renderer.setAnimationLoop(() => {
   S.pop += (S.popTo - S.pop) * e(5);
   const over = S.popTo === 1 ? Math.sin(Math.min(S.pop, 1) * Math.PI) * .12 : 0;
   pivot.rotation.x = (-Math.PI / 2) * (1 - S.pop) - over + S.sag * .18;
-  shadow.material.opacity = .25 * S.pop; pivot.visible = S.pop > .03 || S.popTo === 1;
+  shadow.material.uniforms.a.value = .42 * visMat.uniforms.fade.value; pivot.visible = S.pop > .03 || S.popTo === 1;
   S.sag += (S.sagTo - S.sag) * e(2);
   visMat.uniforms.time.value = t;
   visMat.uniforms.burn.value += (S.burnTo - visMat.uniforms.burn.value) * e(.7);
@@ -122,14 +115,16 @@ renderer.setAnimationLoop(() => {
   S.ring = Math.max(0, S.ring - dt); glow.material.opacity = S.ring > 0 ? .55 + .45 * Math.sin(t * 20) : Math.max(0, glow.material.opacity - dt * 2);
   S.glitch = Math.max(0, S.glitch - dt); post.uniforms.glitch.value = Math.min(1, S.glitch);
   S.flash = Math.max(0, S.flash - dt * .9); post.uniforms.flash.value.set(S.flashCol.r, S.flashCol.g, S.flashCol.b, S.flash * .5);
-  S.open += (S.openTo - S.open) * e(2); warm.intensity = S.open * 7;
+  S.open += (S.openTo - S.open) * e(2); warm.material.opacity = S.open * .22;
   S.pull += (S.pullTo - S.pull) * e(1.2);
-  // frame the visitor clear of the panel: to the left on wide screens, higher on phones
-  const zx = wide ? .55 : 0, zy = wide ? 1.35 : .75;
-  look.set(zx * (1 - S.pull), zy + S.pull * -.2, 0);
-  cam.position.set(camAt.x + Math.sin(t * .35) * .05 + zx * .4, camAt.y + S.pull * 1.6, camAt.z + S.pull * 1.2);
+  // frame the doorway clear of the panel: to the left on wide screens, higher on phones
+  const dist = wide ? 13 : 13 * Math.min(1.9, Math.max(1.2, 1.15 / cam.aspect));
+  const zx = wide ? 2.2 : 0, zy = wide ? 0 : -2.2;
+  const ex = MAT.x, ey = MAT.y + 1.4;
+  look.set(zx + (ex - zx) * S.pull, zy + (ey - zy) * S.pull, 0);
+  cam.position.set(look.x + Math.sin(t * .3) * .25, look.y + Math.cos(t * .23) * .12, dist - S.pull * (dist - 7));
   cam.lookAt(look);
-  if (S.bills >= 0) { S.bills += dt; bills.forEach((b, i) => { const k = Math.max(0, S.bills - i * .04); b.visible = k > 0 && k < 1.6; b.position.set(Math.sin(i * 2.3) * .6 * k, 1.2 + k * 1.1 - k * k * .5, 3.6 - k * 3.2); b.rotation.set(k * 6 + i, k * 4, i); }); if (S.bills > 2.6) { S.bills = -1; bills.forEach(b => b.visible = false); } }
+  if (S.bills >= 0) { S.bills += dt; bills.forEach((b, i) => { const k = Math.max(0, S.bills - i * .04); b.visible = k > 0 && k < 1.6; b.position.set(Math.sin(i * 2.3) * 2 * k, -1 + k * 4 - k * k * 2, 6 - k * 5); b.rotation.set(k * 6 + i, k * 4, i); }); if (S.bills > 2.6) { S.bills = -1; bills.forEach(b => b.visible = false); } }
   const a = rainGeo.attributes.position.array; for (let i = 0; i < N; i++) { let y = a[i * 6 + 1] - dt * 9; if (y < 0) y += 9; a[i * 6 + 1] = y; a[i * 6 + 4] = y - .3; } rainGeo.attributes.position.needsUpdate = true;
   post.uniforms.time.value = t;
   composer.render();
@@ -139,8 +134,8 @@ export function show(img) {
   return new Promise(res => {
     const done = tex => {
       tex.colorSpace = THREE.SRGBColorSpace; visMat.uniforms.map.value = tex;
-      const a = tex.image.width / tex.image.height; visitor.scale.set(a * 2.5, 2.5, 1);
-      glow.position.set(a * .55, 1, .02);
+      const a = tex.image.width / tex.image.height; visitor.scale.set(a * 7.4, 7.4, 1);
+      glow.position.set(a * 2.2, 3.2, .05); glow.scale.setScalar(3);
       Object.assign(S, { popTo: 1, pop: 0, burnTo: -.2, sag: 0, sagTo: 0, openTo: 0, gone: false });
       visMat.uniforms.burn.value = -.2; visMat.uniforms.fade.value = 1; visMat.uniforms.edge.value.set('#ff6b4a');
       res();
@@ -156,9 +151,9 @@ export function sad() { S.sagTo = 1; S.openTo = 0; }
 export function flash(c) { S.flashCol.set(c); S.flash = 1; }
 export function dropMask(img, i) {
   loader.load(img, tex => {
-    tex.colorSpace = THREE.SRGBColorSpace; tex.repeat.set(1, .42); tex.offset.set(0, .58);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .56), new THREE.MeshToonMaterial({ map: tex, transparent: true, alphaTest: .45 }));
-    m.rotation.set(-Math.PI / 2, 0, (Math.random() - .5) * 1.2); m.position.set(-.5 + (i % 3) * .5, .03 + i * .002, .95 + Math.floor(i / 3) * .45);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.repeat.set(.6, .26); tex.offset.set(.2, .72);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.75, .62), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: .45 }));
+    m.rotation.z = (Math.random() - .5) * .9; m.position.set(MAT.x - 1.5 + i * .72, MAT.y + .35 + (i % 2) * .18, MAT.z + .02 * i);
     scene.add(m); masks.push(m);
   }, undefined, () => i >= 0 && img !== 'art/danny.webp' && dropMask('art/danny.webp', i));
 }

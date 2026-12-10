@@ -1,19 +1,23 @@
-<p align="center"><img src="site/og.png" alt="Don't guess. Check." width="720"></p>
+<p align="center"><img src="site/og.png" alt="Who's at the door?" width="720"></p>
 
-<h1 align="center">Don't guess. Check.</h1>
+<h1 align="center">Who's at the door?</h1>
 
-<p align="center">A short phone game about AI scams. Every fake looks perfect, so the only way to score is to check another way.<br>
-<a href="https://dont-guess-check.pages.dev"><b>Play it</b></a> · made for <a href="https://poidh.xyz/base/bounty/1586">poidh bounty #1586</a></p>
+<p align="center">A short 3D game about scams that wear family faces.<br>
+<a href="https://who-is-at-the-door.pages.dev"><b>Play it</b></a> · made for <a href="https://poidh.xyz/base/bounty/1586">poidh bounty #1586</a></p>
 
 ## How it plays
 
-It opens with two identical texts from your daughter, one sent by a stranger, and asks which is fake. Then six messages arrive over one evening: a voice note from your son, a call from your bank, a text from an old friend, an email from your pastor. Four are scams and two are real. You choose what to do: pay, reply, or check by calling the number you already have, opening the app yourself or asking for your family word. The score counts how often you checked instead of guessing.
+Seven visitors knock on Grandma June's door one rainy night: her grandson, her granddaughter, the bank, an old friend, her pastor, Social Security, and her grandson again. Five are scams and two are real, and the scams look and sound exactly like the real thing.
 
-Each scam follows a public warning from the [FBI](https://www.ic3.gov/PSA/2024/PSA241203), [FTC](https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes) or [FCC](https://www.fcc.gov/consumers/guides/spoofing-and-caller-id). The two voices are synthetic stock voices, not copies of real people.
+Each visitor gives three choices: do what they ask, a "check" that doesn't really check (texting back, asking a question their Instagram answers), or checking another way. Check a fake and its mask burns away into static. Check family and their phone rings in their pocket. The score is how many visitors Grandma checked before acting.
 
-## Run it
+Every scam follows a public warning from the [FBI](https://www.ic3.gov/PSA/2024/PSA241203), [FTC](https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes), [FCC](https://www.fcc.gov/consumers/guides/spoofing-and-caller-id) or [Social Security](https://oig.ssa.gov/scam-alerts/2025-07-17-warning-issued-for-widespread-social-security-phone-scams/), linked in the game.
 
-Static HTML, CSS and JavaScript in `site/`, no build step.
+## How it's made
+
+- three.js scene of paper layers: street, rain, porch, visitor, doorway. three.js is vendored in `site/vendor`.
+- Art drawn with Gemini (Nano Banana), cut out with macOS Vision. Voices are synthetic (Gemini TTS) and run through a Web Audio doorbell-speaker chain that turns robotic when a mask comes off.
+- Static files in `site/`, no build step.
 
 ```sh
 python3 -m http.server 4641 -d site
