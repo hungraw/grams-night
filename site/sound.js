@@ -77,7 +77,7 @@ const tone = (f, at, len, vol = .08, type = 'sine') => {
   o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + len);
   o.connect(g); g.connect(fx); o.start(t); o.stop(t + len);
 };
-export const ringtone = () => play('ring', { vol: .7 });
+export const ringtone = () => play('ring', { vol: .55 });
 export const ping = () => play('ping', { vol: .8 });
 export const doorbell = () => play('doorbell', { vol: .8 });
 export const step = () => play('step', { vol: .35 + Math.random() * .15, rate: .9 + Math.random() * .2 });

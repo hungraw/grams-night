@@ -12,81 +12,87 @@ const SRC = {
 };
 
 // check: what actually proves it. call:<name> = ring their real number, card = the bank's number, web:ssa = look it up yourself
+// voiced/heard: the clip and words of whoever answers the real number
 const CALLS = [
-  { key: 'danny-fake', bed: 'road', voiced: 'found-danny', lost: 900, art: 'danny', who: 'Danny', via: 'phone', id: 'Grandson · calling from a new number', fake: true, family: true, src: ['voice', 'fbi'],
+  { key: 'danny-fake', bed: 'road', voiced: 'found-danny', by: 'Danny, at home', lost: 900, art: 'danny', who: 'Danny', via: 'phone', id: 'Grandson · new number', fake: true, family: true, src: ['voice', 'fbi'],
     line: 'Grandma, it\'s me, Danny. I\'m okay, but I crashed the car. They\'re towing it and I need $900 right now. Please don\'t tell Mom. Can you send it to the driver\'s Zelle?',
     ask: ['Send the $900', 'Danny was home all night. Someone copied his voice from a video he posted.'],
-    trap: ['Ask what his dog is called', '"Biscuit! Grandma, please, they\'re waiting."'],
-    check: 'call:danny', found: 'Danny picks up at home. "Grandma? I\'m watching the game."',
+    trap: ['Ask what his dog is called', 'Biscuit! Grandma, please, they\'re waiting.'],
+    check: 'call:danny', heard: 'Grandma? Hey! I\'m at home watching the game. I didn\'t crash anything. Are you okay?',
     word: '"Our what? Grandma, there\'s no time for games!" The line goes dead.',
-    again: '"Grandma? Please, they\'re about to tow it!"',
+    again: 'Grandma? Please, they\'re about to tow it!',
     why: 'A voice you know isn\'t proof any more. Call the number you already have.' },
-  { key: 'emma', voiced: 'found-emma', lost: 0, art: 'emma', who: 'Emma', via: 'laptop', id: 'Granddaughter · voice message', fake: false, family: true,
+  { key: 'emma', voiced: 'found-emma', by: 'Emma, on her own phone', lost: 0, art: 'emma', who: 'Emma', via: 'laptop', id: 'Granddaughter · voice message', fake: false, family: true,
     line: 'Hi Grandma! I\'m $40 short for my concert ticket. Could you Venmo me? I\'ll pay you back Sunday, promise.',
     ask: ['Send the $40', 'It really was Emma. This time you got lucky.'],
-    check: 'call:emma', found: 'Emma picks up on the first ring. "Gran, it\'s me! Thank you!" You send the $40.',
+    check: 'call:emma', heard: 'Gran, it\'s me! Yes, that was me. Thank you, you\'re the best!',
     word: '"Tugboat! Love you, Gran." It really is Emma. You send the $40.',
-    again: '"Grandma? Did you get my message?"',
+    again: 'Grandma? Did you get my message?',
     why: 'Checking real family takes ten seconds. They won\'t mind.' },
-  { key: 'bank', bed: 'callcentre', voiced: 'found-bank', lost: 4800, art: 'bank', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank', fake: true, src: ['spoof', 'code'],
+  { key: 'bank', bed: 'callcentre', voiced: 'found-bank', by: 'The real Harbor Bank', lost: 4800, art: 'bank', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank', fake: true, src: ['spoof', 'code'],
     line: 'Good evening, this is Mike from the Harbor Bank fraud team. We just stopped a $1,249 charge in Phoenix. I\'m texting you a code now. Read it back so I know it\'s you.',
     ask: ['Read him the code', 'The code let him into your account, and your savings went with him.'],
-    trap: ['Ask him to confirm your address', 'He reads it out perfectly. Scammers buy those details.'],
-    check: 'card', found: 'The real Harbor Bank answers. No charge was stopped, and nobody from the bank called.',
-    again: '"Ma\'am, the code expires in two minutes."',
+    trap: ['Ask him to confirm your address', 'Of course. 14 Alder Lane, Ma\'am. Now, the code?'],
+    check: 'card', heard: 'Harbor Bank, how can I help? No, we haven\'t called you tonight, and we\'d never ask you for a code. Your account is fine.',
+    again: 'Ma\'am, the code expires in two minutes.',
     why: 'Caller ID can show any number. Your bank will never ask you to read out a code.' },
-  { key: 'mark', voiced: 'found-mark', lost: 0, art: 'mark', who: 'Mark Ruiz', via: 'laptop', id: 'Old friend · message', fake: true, src: ['code'],
+  { key: 'mark', voiced: 'found-mark', by: 'Mark, on his real number', lost: 0, art: 'mark', who: 'Mark Ruiz', via: 'laptop', id: 'Old friend · message', fake: true, src: ['code'],
     line: 'Hey June! Silly me, I sent my login code to your phone by mistake. Could you read it back to me? It just came through.',
     ask: ['Send him the code', 'That code was for your account. Whoever took over Mark\'s account now has yours too.'],
-    trap: ['Reply "Is this really you?"', '"Yes it\'s me lol, hurry." The reply came from whoever has his account.'],
-    check: 'call:mark', found: 'Mark answers, baffled. "June, my account got hacked this morning!"',
-    again: '"June? The code, quick, it expires!"',
+    trap: ['Reply "Is this really you?"', 'Yes it\'s me lol, hurry.'],
+    check: 'call:mark', heard: 'June! No, that wasn\'t me. My account got hacked this morning. Don\'t send anybody anything!',
+    again: 'June? The code, quick, it expires!',
     why: 'A code sent to your phone unlocks your account. Never give it to anyone.' },
-  { key: 'bank-real', art: 'bankrep', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank · automated alert', fake: false, voiced: 'found-bankreal', lost: 0,
+  { key: 'bank-real', voiced: 'found-bankreal', by: 'Harbor Bank, the number on her card', lost: 0, art: 'bankrep', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank · automated', fake: false,
     line: 'Hello. This is an automated fraud alert from Harbor Bank about a charge on your card. We will never ask for a code or your PIN. Please call the number on the back of your card.',
     ask: ['Press 1: "That charge wasn\'t me"', 'It really was Harbor Bank, and the card is frozen. This time you got lucky.'],
-    check: 'card', found: '"Yes, that alert was from us. We\'ve frozen the card, and a new one is in the post."',
-    again: '"This is Harbor Bank. Please call the number on the back of your card."',
+    check: 'card', heard: 'Harbor Bank. Yes, that alert was from us. We\'ve frozen the card, and a new one is in the post.',
+    again: 'This is Harbor Bank. Please call the number on the back of your card.',
     why: 'A real bank tells you to call the number on your card. A scammer keeps you on the line.' },
-  { key: 'jim', voiced: 'found-jim', lost: 400, art: 'jim', who: 'Pastor Jim', via: 'laptop', id: 'Email from his real address', fake: true, src: ['gift'],
+  { key: 'jim', voiced: 'found-jim', by: 'Pastor Jim, on his real number', lost: 400, art: 'jim', who: 'Pastor Jim', via: 'laptop', id: 'Email from his real address', fake: true, src: ['gift'],
     line: 'June, I\'m in a meeting and can\'t talk long. A family from church lost everything in a fire. Could you buy four Apple gift cards, $100 each, and send me photos of the backs?',
     ask: ['Buy the gift cards', '$400 gone the moment you sent the numbers. Someone had taken over Pastor Jim\'s email.'],
-    trap: ['Reply to the email to ask', '"Bless you, June. Please hurry." The reply comes from whoever has his email.'],
-    check: 'call:jim', found: 'Pastor Jim picks up. There was no fire. He has been locked out of his email all day.',
-    again: '"June, did you get the cards?"',
+    trap: ['Reply to the email to ask', 'Bless you, June. Please hurry.'],
+    check: 'call:jim', heard: 'June? There was no fire, thank God. Someone has been in my email all day. Please don\'t buy anything.',
+    again: 'June, did you get the cards?',
     why: 'Anyone who asks to be paid in gift cards is a scammer.' },
-  { key: 'ssa', bed: 'callcentre', lost: 0, art: 'ssa', who: 'Social Security', via: 'phone', id: 'Caller ID: SSA', fake: true, src: ['ssa'],
+  { key: 'ssa', bed: 'callcentre', by: 'ssa.gov, typed in herself', lost: 0, art: 'ssa', who: 'Social Security', via: 'phone', id: 'Caller ID: SSA', fake: true, src: ['ssa'],
     line: 'This is the Social Security Administration. Your Social Security number has been suspended because of suspicious activity. Log in at the link I\'m sending you today, or your benefits will stop.',
     ask: ['Log in at his link', 'The site was a copy. He now has your Social Security number and password.'],
-    trap: ['Ask for his badge number', 'He gives one straight away. Anyone can make one up.'],
-    check: 'web:ssa', found: 'On ssa.gov, typed in herself, Grandma\'s account is fine. Social Security never suspends numbers.',
-    again: '"Ma\'am, your benefits stop today unless you log in."',
+    trap: ['Ask for his badge number', 'Badge 4471. Now log in, Ma\'am.'],
+    check: 'web:ssa', heard: 'Her account is fine. Social Security never suspends numbers.',
+    again: 'Ma\'am, your benefits stop today unless you log in.',
     why: 'Social Security will never threaten to suspend your number.' },
 ];
 const BOOK = {
-  danny: ['Danny', '555-0142', '"Hey Grandma! All good?"'],
-  emma: ['Emma', '555-0187', '"Hi Gran! Can\'t talk, I\'m at Sophie\'s."'],
-  mark: ['Mark Ruiz', '555-0119', '"June! Still on for bridge Thursday?"'],
-  jim: ['Pastor Jim', '555-0160', '"God bless, June. See you Sunday."'],
+  danny: ['Danny', '555-0142', 'Hey Grandma! All good?'],
+  emma: ['Emma', '555-0187', 'Hi Gran! Can\'t talk, I\'m at Sophie\'s.'],
+  mark: ['Mark Ruiz', '555-0119', 'June! Still on for bridge Thursday?'],
+  jim: ['Pastor Jim', '555-0160', 'God bless, June. See you Sunday.'],
 };
-const HINT = { 'call:danny': 'Grandma keeps everyone\'s real number in her address book.', 'call:mark': 'Grandma keeps everyone\'s real number in her address book.', 'call:jim': 'Grandma keeps everyone\'s real number in her address book.', 'call:emma': 'Grandma keeps everyone\'s real number in her address book.', card: 'Her bank\'s real number is on the back of her card.', 'web:ssa': 'She could look up Social Security herself, on the laptop.' };
+// where each check lives in the house, and how a hint says it
+const WAY = { 'call:danny': 'book', 'call:mark': 'book', 'call:jim': 'book', 'call:emma': 'book', card: 'bag', 'web:ssa': 'laptop' };
+const HINT = { book: 'Her address book has everyone\'s real number.', bag: 'Her bank\'s real number is on the back of her card, in her handbag.', laptop: 'She could look up Social Security herself, on the laptop.' };
 
 // house coordinates: the picture sits at (300, 60) in a 1300x720 world
 const OX = 300, OY = 60;
 const SPOT = {
   door: [69, 329, 56, 240, 150, 'Front door'], phone: [190, 412, 55, 48, 165, 'Phone'], bag: [245, 402, 50, 56, 250, 'Handbag'],
-  book: [208, 510, 58, 30, 200, 'Address book'], chair: [355, 430, 125, 130, 470, 'Armchair'], laptop: [503, 410, 64, 46, 590, 'Laptop'],
+  book: [208, 510, 58, 30, 200, 'Address book'], chair: [355, 430, 125, 130, 410, 'Armchair'], laptop: [503, 410, 64, 46, 590, 'Laptop'],
   fridge: [675, 335, 78, 205, 770, 'Fridge'],
 };
 const SITE = 'https://who-is-at-the-door.pages.dev';
 const $ = s => document.querySelector(s);
-const ui = $('#ui'), hud = $('#hud'), cap = $('#cap'), world = $('#world'), juneEl = $('.june'), juneImg = juneEl.querySelector('img'), juneFade = juneEl.querySelector('.fade');
+const ui = $('#ui'), topbar = $('#topbar'), hud = $('#hud'), goalEl = $('#goal'), world = $('#world'), juneEl = $('.june'), juneImg = juneEl.querySelector('img'), juneFade = juneEl.querySelector('.fade');
+const arrow = $('.arrow'), sitImg = $('.sit'), titleEl = $('#title'), startEl = $('#start');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const money = v => '$' + v.toLocaleString('en-US');
+const WORDS = await fetch('voice/words.json').then(r => r.json()).catch(() => ({}));
 
-let scam, n, checks, caught, hasWord, lost, log, phase, cur, ringing, timers = [], clip;
+let scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
@@ -98,7 +104,6 @@ function walkTo(x) {
   june.to = x; const t = ++june.token;
   return new Promise(r => { june.done = () => r(t === june.token); if (Math.abs(x - june.x) < 4) june.done(); });
 }
-// a pose change crossfades; walk frames swap instantly, like a flip-book
 function pose(p) {
   if (p === 'walk') p = 'w2';
   if (june.pose === p) return;
@@ -108,21 +113,29 @@ function pose(p) {
   juneImg.src = `art/june-${p}.webp`;
   requestAnimationFrame(() => { juneFade.style.transition = 'opacity .14s'; juneFade.style.opacity = 0; });
 }
+async function sit() {
+  if (!(await walkTo(OX + SPOT.chair[4]))) return;
+  sitting = true; juneEl.classList.add('away'); sitImg.hidden = false; clearHints();
+  // resting is how to skip the wait for the next call
+  if (nextT) { clearTimeout(nextT); nextT = setTimeout(next, 2200); goal('Grandma puts her feet up.', 'The phone will ring soon'); }
+  else goal('Grandma puts her feet up for a minute.');
+}
+function stand() { if (!sitting) return; sitting = false; sitImg.hidden = true; juneEl.classList.remove('away'); }
 
 // ---- camera and loop
-let cam, tilt = { x: 0, y: 0 }, focusX = null, last = 0;
+let cam, focusX = null, last = 0, sub = null;
 function target() {
-  const wide = innerWidth >= 900, open = !ui.hidden;
-  const areaW = wide && open ? innerWidth - 390 - innerWidth * .05 - 30 : innerWidth;
-  const sheet = !wide && open ? ui.offsetHeight + 30 : 0, top = wide ? 0 : 40;
-  const areaH = innerHeight - sheet - top;
+  const wide = innerWidth >= 900, bars = !topbar.hidden;
+  let topH = bars ? topbar.offsetHeight : phase === 'intro' ? titleEl.getBoundingClientRect().bottom + 6 : 44;
+  let botH = !ui.hidden && !ui.classList.contains('end') ? ui.offsetHeight : phase === 'intro' ? innerHeight - startEl.getBoundingClientRect().top + 6 : wide ? 110 : 120;
+  if (phase === 'end') { topH = 10; botH = (ui.querySelector('.col')?.offsetHeight ?? innerHeight * .5) + (wide ? 70 : 40); }
+  const areaW = innerWidth, areaH = Math.max(150, innerHeight - topH - botH);
   // phones follow Grandma room by room instead of shrinking the whole house to fit
-  let s = wide ? Math.min(areaW / 1060, areaH / 640) : Math.max(.42, Math.min(.9, areaH / 620));
-  if (phase === 'end') s *= wide ? 1.7 : 1.3;  // close in on the fridge
-  // show the whole house when it fits, otherwise follow Grandma
+  let s = wide ? Math.min(areaW / 1060, areaH / 600) : Math.max(.36, Math.min(.9, areaH / 590));
+  if (phase === 'end') s *= wide ? 1.15 : 1.2;
   const L = OX - 10, span = 1000 * s, fx = focusX ?? june.x;
   const x = areaW >= span ? (areaW - span) / 2 - L * s : Math.max(areaW - (L + 1000) * s, Math.min(-L * s, areaW / 2 - fx * s));
-  const y = top + areaH * .5 - (phase === 'end' ? 430 : 370) * s;
+  const y = topH + areaH * .5 - 360 * s;
   return { x, y, s };
 }
 const sky = $('#sky');
@@ -130,7 +143,6 @@ function loop(now) {
   const dt = Math.min(50, now - (last || now)); last = now;
   const dx = june.to - june.x;
   if (Math.abs(dx) > .5) {
-    // ease in over ~150ms, ease out over the last 30px
     june.v = Math.min(.24, june.v + dt * .0016);
     const v = june.v * Math.min(1, Math.abs(dx) / 30 + .25);
     june.x += Math.sign(dx) * Math.min(Math.abs(dx), v * dt * (RM ? 3 : 1));
@@ -144,12 +156,12 @@ function loop(now) {
   juneEl.style.left = june.x + 'px';
   const t = target(), k = RM ? 1 : 1 - Math.pow(.92, dt / 16.7);
   for (const q of ['x', 'y', 's']) cam[q] += (t[q] - cam[q]) * k;
-  world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s}) rotateY(${tilt.x}deg) rotateX(${tilt.y}deg)`;
-  sky.style.transform = `translate(${cam.x * .06}px,${tilt.y * 4}px)`;
+  world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
+  sky.style.transform = `translate(${cam.x * .04}px,0)`;
   drawRain(dt);
+  karaoke(now);
   requestAnimationFrame(loop);
 }
-if (!RM) addEventListener('pointermove', e => { tilt.x = (e.clientX / innerWidth - .5) * 3; tilt.y = (e.clientY / innerHeight - .5) * -2; });
 
 // rain behind the house: a far layer and a near layer, plus splashes where it hits the ground
 const rc = $('#rain'), rg = rc.getContext('2d');
@@ -182,6 +194,64 @@ function drawRain(dt) {
   rg.globalAlpha = 1;
 }
 
+// ---- subtitles that follow the voice, word by word, from the clip's own word timings
+const norm = w => w.toLowerCase().replace(/[^a-z0-9]/g, '');
+const subHTML = text => `<p class="sub">${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`;
+function follow(el, key, audio) {
+  const spans = [...el.querySelectorAll('.w')], said = WORDS[key] || [], t = spans.map(() => null);
+  let j = 0;
+  spans.forEach((s, i) => {
+    const w = norm(s.textContent);
+    for (let k = j; k < Math.min(j + 4, said.length); k++) if (norm(said[k][0]) === w) { t[i] = said[k][1]; j = k + 1; break; }
+  });
+  // words the transcript spelled differently ("$900" said as "nine hundred dollars") take the gap between their neighbours
+  for (let i = 0; i < t.length; i++) if (t[i] == null) {
+    let a = i - 1; while (a >= 0 && t[a] == null) a--;
+    let b = i + 1; while (b < t.length && t[b] == null) b++;
+    const ta = a >= 0 ? t[a] : 0, tb = b < t.length ? t[b] : ta + .35 * (b - a);
+    for (let q = a + 1; q < b; q++) t[q] = ta + (tb - ta) * (q - a) / (b - a);
+  }
+  sub = { spans, t, audio, at: performance.now() };
+}
+function karaoke(now) {
+  if (!sub) return;
+  const { spans, t, audio } = sub;
+  if (!spans[0]?.isConnected) { sub = null; return; }
+  // no sound (blocked or failed): show the whole line
+  const all = audio.ended || audio.error || (audio.currentTime === 0 && now - sub.at > 2500);
+  spans.forEach((s, i) => s.classList.toggle('on', all || audio.currentTime >= t[i] - .08));
+}
+
+// ---- what Grandma is up to, and hints that get stronger the longer the player is stuck
+let goalNow = ['', ''], hintT = [];
+function goal(text, small = '') {
+  goalNow = [text, small];
+  goalEl.innerHTML = text ? `${esc(text)}${small ? `<small>${esc(small)}</small>` : ''}` : '';
+  goalEl.classList.toggle('on', !!text);
+}
+function clearHints() { hintT.forEach(clearTimeout); hintT = []; Object.values(spots).forEach(s => s.classList.remove('hint')); arrow.hidden = true; }
+function point(k) {
+  const [x, y, w] = SPOT[k];
+  Object.assign(arrow.style, { left: OX + x + w / 2 + 'px', top: OY + y - 98 + 'px' }); arrow.hidden = false;
+}
+function guide(mode) {
+  clearHints();
+  if (mode === 'ring') {
+    goal(cur.via === 'phone' ? 'The phone is ringing.' : 'A message on the laptop.', n < 2 ? `Click the ${cur.via} to answer` : '');
+    if (n < 2) point(cur.via); else hintT.push(setTimeout(() => point(cur.via), 7000));
+  } else if (mode === 'check') {
+    const way = WAY[cur.check];
+    goal(`Is it really ${cur.who}?`, 'Find a way to check. Click things in the house to use them.');
+    hintT.push(setTimeout(() => ['book', 'bag', 'laptop', 'fridge'].forEach(k => spots[k].classList.add('hint')), 7000));
+    hintT.push(setTimeout(() => { clearHints(); spots[way].classList.add('hint'); point(way); goal(`Is it really ${cur.who}?`, HINT[way]); }, 17000));
+  } else if (mode === 'wait') {
+    goal('A quiet moment.', 'Sit in the armchair to wait for the next call, or look around');
+    hintT.push(setTimeout(() => spots.chair.classList.add('hint'), 2500));
+  } else if (mode === 'door') {
+    goal('The doorbell. At this hour?', 'Click the front door'); point('door');
+  }
+}
+
 // ---- hotspots
 const spots = {};
 for (const [k, [x, y, w, h, , label]] of Object.entries(SPOT)) {
@@ -192,174 +262,220 @@ for (const [k, [x, y, w, h, , label]] of Object.entries(SPOT)) {
   $('.spots').append(b); spots[k] = b;
 }
 world.addEventListener('click', e => {
-  if (phase === 'busy' || phase === 'intro' || phase === 'end') return;
-  const r = world.getBoundingClientRect(); closeCard();
+  if (phase !== 'free' && phase !== 'epilogue') return;
+  const r = world.getBoundingClientRect(); closeCard(); stand();
   walkTo((e.clientX - r.left) / cam.s).then(() => pose('walk'));
 });
+// rings in pairs, then gives up and shows as missed: it can still be answered
 function alertSpot(k, label) {
   stopRinging();
-  spots[k].classList.add('alert'); spots[k].querySelector('.tag').textContent = label;
-  const ring = () => (k === 'laptop' ? ping : k === 'door' ? doorbell : ringtone)();
-  ring(); ringing = { k, iv: setInterval(ring, k === 'door' ? 3500 : 2600) };
+  const s = spots[k]; s.classList.add('alert'); s.classList.remove('missed'); s.querySelector('.tag').textContent = label;
+  const sound = k === 'laptop' ? ping : k === 'door' ? doorbell : ringtone;
+  let rings = 0;
+  const ring = () => { if (++rings > (k === 'phone' ? 5 : 3)) { clearInterval(ringing.iv); s.classList.add('missed'); s.querySelector('.tag').textContent = k === 'phone' ? 'Missed call' : k === 'door' ? 'Someone\'s waiting' : 'Unread message'; return; } sound(); };
+  ringing = { k, iv: setInterval(ring, k === 'phone' ? 4200 : 6000) }; ring();
 }
 function stopRinging() {
   if (!ringing) return;
-  clearInterval(ringing.iv); spots[ringing.k].classList.remove('alert'); spots[ringing.k].querySelector('.tag').textContent = SPOT[ringing.k][5]; ringing = null;
+  clearInterval(ringing.iv); const s = spots[ringing.k]; s.classList.remove('alert', 'missed'); s.querySelector('.tag').textContent = SPOT[ringing.k][5]; ringing = null;
 }
 
-// ---- cards and captions
-function card(html, cls = '') {
+// ---- the letterbox: caller on top, subtitles and choices below
+function bars(top, html, cls) {
+  clearTimeout(hideT);
   const was = !ui.hidden && !ui.classList.contains('out');
-  clearTimeout(hideT); ui.hidden = false; ui.className = cls; ui.innerHTML = html;
-  if (was && !RM) { ui.classList.add('swap'); }  // content change: a quick settle instead of a snap
-  ui.querySelector('h1,h2,[tabindex]')?.focus({ preventScroll: true });
+  topbar.hidden = !top; if (top) topbar.innerHTML = top;
+  ui.hidden = false; ui.className = cls + (was && !RM ? ' swap' : ''); ui.innerHTML = html;
+  document.body.classList.add('bars');
+  ui.querySelector('h2,[tabindex]')?.focus({ preventScroll: true });
 }
 let hideT;
 function hideCard() {
   if (ui.hidden) return;
+  topbar.hidden = true; document.body.classList.remove('bars');
+  goal(...goalNow);
   if (RM) { ui.hidden = true; return; }
-  ui.classList.add('out'); clearTimeout(hideT); hideT = setTimeout(() => { ui.hidden = true; ui.classList.remove('out'); }, 170);
+  ui.classList.add('out'); clearTimeout(hideT); hideT = setTimeout(() => { ui.hidden = true; ui.classList.remove('out'); }, 200);
 }
-function closeCard() { if (phase === 'busy') return; hideCard(); clip?.pause(); }
-let capT;
-function say(text, ms = 4200) { cap.textContent = text; cap.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => cap.classList.remove('on'), ms); }
-const money = v => '$' + v.toLocaleString('en-US');
+function closeCard() { if (phase === 'busy' || phase === 'call') return; hideCard(); clip?.pause(); clearInterval(callT); }
+const opt = (n, label, attr = '', cls = '') => `<button data-n="${n}" ${attr} class="${cls}"><kbd>${n}</kbd>${label}</button>`;
+const CLOSE = '<button class="quiet" data-x><kbd>Esc</kbd>Close</button>';
+const clock = () => { const m = 40 + n * 9; return `${9 + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} PM`; };
+const callTop = s => `<p class="id">${esc(s.id)}<b>${esc(s.who)}</b></p><p class="t"><span>Call ${n + 1} of ${CALLS.length}</span></p>`;
+
 let muted = false;
 const muteBtn = $('#mute');
-muteBtn.onclick = () => { muted = !muted; mute(muted); muteBtn.setAttribute('aria-pressed', muted); muteBtn.textContent = muted ? 'Sound off' : 'Sound on'; };
-const hudUpdate = () => { hud.innerHTML = n < CALLS.length ? `<span>Call ${n + 1} of ${CALLS.length}</span><span class="chips">${lost ? `<span class="chip lost">${money(lost)} lost</span>` : ''}${caught ? `<span class="chip">${caught} on the fridge</span>` : ''}</span>` : ''; };
-const head = (s, extra = '') => `<div class="head"><canvas class="portrait" width="300" height="376"></canvas><p class="who"><b>${s.who}</b><span>${extra || s.id}</span></p></div>`;
+muteBtn.onclick = () => { muted = !muted; mute(muted); muteBtn.setAttribute('aria-pressed', muted); muteBtn.querySelector('span').textContent = muted ? 'Sound off' : 'Sound on'; };
+const hudUpdate = () => {
+  hud.innerHTML = n < CALLS.length ? `<span class="clock">${clock()}</span><span>Call <b>${n + 1}</b> of ${CALLS.length}</span>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}${caught ? `<span><b>${caught}</b> on the fridge</span>` : ''}` : '';
+};
+
+// keys: numbers pick, R hears it again, Enter carries on, Esc closes
+addEventListener('keydown', e => {
+  if (e.target.matches('input') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (phase === 'intro' && e.key === 'Enter') return startEl.querySelector('[data-go]').click();
+  if (ui.hidden) return;
+  const k = e.key.toLowerCase();
+  const b = /^[1-9]$/.test(k) ? ui.querySelector(`[data-n="${k}"]`) : k === 'r' ? ui.querySelector('[data-replay]') : k === 'enter' ? ui.querySelector('[data-go]') : k === 'escape' ? ui.querySelector('[data-x]') : null;
+  if (b && !(ui.classList.contains('call') && !ui.classList.contains('ready'))) { e.preventDefault(); b.click(); }
+});
 
 // ---- the night
-function start() {
-  phase = 'intro';
-  card(`<h1 tabindex="-1">Who's at <em>the door?</em></h1>
-    <p>Seven calls reach Grandma June tonight. Some are family. Some only sound like it.</p>
-    <p class="fine">Click around the house to walk. Click things to use them. Sound on.</p>
-    <button class="go" data-go>Start the night</button>`, 'intro');
-  ui.querySelector('[data-go]').onclick = () => { night(); hideCard(); n = checks = caught = lost = 0; log = []; hasWord = false; hudUpdate(); phase = 'free'; say('A quiet night at Grandma June\'s. Have a look around.'); later(next, 6000); };
+function begin() {
+  night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); document.body.classList.add('playing');
+  n = checks = caught = lost = 0; log = []; hasWord = false; phase = 'free'; hudUpdate();
+  goal('A quiet night at Grandma June\'s.', 'Click anywhere to walk. Click things to use them.');
+  Object.values(spots).forEach(s => s.classList.add('peek')); setTimeout(() => Object.values(spots).forEach(s => s.classList.remove('peek')), 3500);
+  nextT = setTimeout(next, 6500);
 }
 
 function next() {
-  hudUpdate();
+  nextT = null; hudUpdate();
   if (n >= CALLS.length) return epilogue();
-  cur = { ...CALLS[n], heard: false, trapped: false };
+  cur = { ...CALLS[n], answered: false, trapped: false };
   alertSpot(cur.via, cur.via === 'phone' ? 'Ringing' : 'New message');
-  say(cur.via === 'phone' ? 'The phone is ringing.' : 'Something just came in on the laptop.');
+  guide('ring');
+}
+
+function callOpts() {
+  const acts = [['ask', cur.ask[0]], ...(cur.trap && !cur.trapped ? [['trap', cur.trap[0]]] : []), ...(hasWord && cur.family ? [['word', 'Ask for the family word']] : []),
+    ['hang', cur.via === 'phone' ? 'Hang up and check' : 'Close it and check']];
+  cur.order ??= shuffle(['ask', 'trap', 'word', 'hang']);
+  return cur.order.map(k => acts.find(a => a[0] === k)).filter(Boolean).map(([k, t], i) => opt(i + 1, esc(t), `data-k="${k}"`)).join('') + '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>';
+}
+function wireCall() {
+  ui.querySelectorAll('[data-k]').forEach(b => b.onclick = () => act(b.dataset.k));
+  ui.querySelector('[data-replay]').onclick = () => speak(cur.lastKey, true);
+}
+// plays a caller's line and lets the subtitles follow it
+function speak(key, replay) {
+  clip?.pause();
+  clip = scam = voice(`voice/${key}.mp3`, cur.via === 'phone' ? 'line' : 'laptop', cur.bed);
+  cur.lastKey = key;
+  if (replay) ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on'));
+  follow(ui.querySelector('.sub'), key, clip);
 }
 
 async function answer() {
-  stopRinging(); clearTimers();
-  phase = 'busy';
+  stopRinging(); clearTimers(); clearHints(); stand();
+  phase = 'busy'; goal('');
   await walkTo(OX + SPOT[cur.via][4]);
   pose(cur.via === 'phone' ? 'phone' : 'walk'); juneEl.classList.remove('left');
-  const first = !cur.heard; cur.heard = true;
-  const text = first ? cur.line : cur.again;
-  card(`${head(cur)}
-    <p class="line" aria-label="${esc(text)}">${text.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ')}</p>
-    <p class="ask">What does Grandma do?</p>
-    <div class="acts"></div>`, 'visit');
+  const first = !cur.answered; cur.answered = true;
+  const start = Date.now();
+  bars(`<p class="id">${esc(cur.id)}<b>${esc(cur.who)}</b></p><p class="t"><span>Call ${n + 1} of ${CALLS.length} · </span><i>●</i> <b class="tm">0:00</b></p>`,
+    `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
+    ${subHTML(first ? cur.line : cur.again)}
+    <div class="replies"></div>
+    <p class="label">What does Grandma do?</p>
+    <div class="opts">${callOpts()}</div></div></div>`, 'call');
+  clearInterval(callT); callT = setInterval(() => { const s = Math.floor((Date.now() - start) / 1000), el = topbar.querySelector('.tm'); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
   portrait(ui.querySelector('.portrait'), `art/${cur.art}.webp`);
-  const words = ui.querySelectorAll('.line span');
-  clip = scam = voice(`voice/${first ? '' : 'again-'}${cur.key}.mp3`, cur.via === 'phone' ? 'line' : 'laptop', cur.bed);
-  clip.onloadedmetadata = () => { const st = clip.duration * 1000 / words.length; words.forEach((w, i) => setTimeout(() => w.classList.add('on'), i * st)); };
-  const acts = [['ask', cur.ask[0]], ...(cur.trap && !cur.trapped ? [['trap', cur.trap[0]]] : []), ...(hasWord && cur.family ? [['word', 'Ask for the family word']] : []),
-    ['hang', cur.via === 'phone' ? 'Hang up and check' : 'Close it and check']];
-  ui.querySelector('.acts').innerHTML = shuffle(acts).map(([k, t]) => `<button data-k="${k}">${esc(t)}</button>`).join('');
-  setTimeout(() => ui.classList.add('ready'), first ? 1800 : 300);
-  ui.querySelectorAll('.acts button').forEach(b => b.onclick = () => act(b.dataset.k));
+  speak(first ? cur.key : `again-${cur.key}`);
+  wireCall();
+  setTimeout(() => ui.classList.add('ready'), first ? 1500 : 300);
+  phase = 'call';
 }
 
 function act(k) {
   if (k === 'ask') return resolve(false, cur.ask[0], cur.ask[1]);
-  if (k === 'word') return resolve(true, 'Ask for the family word', cur.word);
+  if (k === 'word') return resolve(true, 'Asked for the family word', cur.word);
   if (k === 'trap') {
     cur.trapped = true;
-    ui.querySelector('.ask').insertAdjacentHTML('beforebegin', `<p class="reply">${esc(cur.trap[1])}</p>`);
-    ui.querySelector('[data-k="trap"]').remove();
-    return say('That didn\'t prove anything. Scammers can find those answers.');
+    ui.querySelector('.replies').innerHTML = `<p class="reply"><b>${esc(cur.who)}</b>${esc(cur.trap[1])}</p><p class="nudge">That proves nothing. A scammer can find answers like that.</p>`;
+    ui.querySelector('.opts').innerHTML = callOpts(); wireCall();
+    return;
   }
   // hung up: free to check, and they will call back
-  clip?.pause(); phase = 'free'; hideCard(); pose('walk');
+  clip?.pause(); clearInterval(callT); phase = 'free'; hideCard(); pose('walk');
   if (cur.via === 'phone') play('hangup', { vol: .8 });
-  say('Grandma hangs up. How can she check?');
-  later(() => alertSpot(cur.via, cur.via === 'phone' ? 'Ringing again' : 'Another message'), 15000);
-  later(() => say(HINT[cur.check], 6000), 24000);
+  guide('check');
+  later(() => phase === 'free' && !ringing && alertSpot(cur.via, cur.via === 'phone' ? 'Ringing again' : 'Another message'), 32000);
 }
 
-// how a call to a real number plays out
+// a call to a real number
 async function dial(who) {
-  if (ringing?.k === 'phone' && cur) return answer();  // the phone is ringing: picking it up answers it
-  phase = 'busy'; hideCard();
+  if (ringing?.k === 'phone' && cur) return answer();
+  phase = 'busy'; stand();
+  const name = who === 'bank' ? 'Harbor Bank' : BOOK[who][0], num = who === 'bank' ? '1-800-555-0100' : BOOK[who][1];
+  const top = `<p class="id">${who === 'bank' ? 'The number on her card' : 'From her address book'}<b>${name}</b></p><p class="t">${num}</p>`;
+  bars(top, `<div class="inner"><div class="body"><p class="label">Calling</p><p class="sub">Ringing…</p></div></div>`, 'panel');
   await walkTo(OX + SPOT.phone[4]); pose('phone'); juneEl.classList.remove('left');
-  say(`Calling ${who === 'bank' ? 'the number on her card' : BOOK[who][0]}…`, 2400);
   play('pickup', { vol: .5 }); await wait(400); play('dial', { vol: .6 }); await wait(2900);
-  if (cur && cur.heard && cur.check === (who === 'bank' ? 'card' : 'call:' + who)) {
-    if (cur.voiced) clip = voice(`voice/${cur.voiced}.mp3`, 'line');
-    return resolve(true, who === 'bank' ? 'Called the number on her card' : `Called ${BOOK[who][0]}'s real number`, cur.found);
-  }
+  if (cur && cur.answered && cur.check === (who === 'bank' ? 'card' : 'call:' + who)) return resolve(true, who === 'bank' ? 'Called the number on her card' : `Called ${name}'s real number`, cur.heard, true);
   phase = 'free';
-  if (cur?.heard && !ringing) later(() => phase === 'free' && !ringing && alertSpot(cur.via, cur.via === 'phone' ? 'Ringing again' : 'Another message'), 12000);
-  card(`<p class="who"><b>${who === 'bank' ? 'Harbor Bank' : BOOK[who][0]}</b><span>${who === 'bank' ? 'The real number' : BOOK[who][1]}</span></p>
-    <p>${who === 'bank' ? '"Everything looks normal on your account."' : BOOK[who][2]}</p>
-    <button data-x>Hang up</button>`);
-  ui.querySelector('[data-x]').onclick = () => { hideCard(); pose('walk'); };
+  bars(top, `<div class="inner"><div class="body"><p class="sub">${esc(who === 'bank' ? 'Harbor Bank. Everything looks normal on your account.' : BOOK[who][2])}</p>
+    <div class="opts">${opt(1, 'Hang up', 'data-x')}</div></div></div>`, 'panel');
+  ui.querySelector('[data-x]').onclick = () => { hideCard(); pose('walk'); play('hangup', { vol: .7 }); };
 }
 
 async function use(k) {
-  if (phase === 'busy' || phase === 'intro' || phase === 'end') return;
-  if (phase === 'epilogue') { if (k === 'door') return openDoor(); return; }
+  if (phase === 'busy' || phase === 'intro' || phase === 'end' || phase === 'call') return;
+  if (phase === 'epilogue' && k === 'door') return openDoor();
   closeCard();
-  if (ringing?.k === k && cur) return answer();
+  if (ringing?.k === k && cur && phase === 'free') return answer();
+  if (k === 'chair') return sit();
+  stand();
   if (!(await walkTo(OX + SPOT[k][4]))) return;
   pose('walk');
   play({ book: 'page', bag: 'bag', fridge: 'note' }[k], { vol: .8 });
+  const top = (a, b, c = '') => `<p class="id">${a}<b>${b}</b></p><p class="t">${c}</p>`;
   if (k === 'book' || k === 'phone') {
-    card(`<h2 tabindex="-1">${k === 'book' ? 'Address book' : 'Who should Grandma call?'}</h2>
-      <div class="contacts">${Object.entries(BOOK).map(([id, [nm, num]]) => `<button data-c="${id}">${nm}<span>${num}</span></button>`).join('')}</div>
-      <button class="quiet" data-x>Close</button>`);
+    bars(top('Her real numbers', 'Address book'), `<div class="inner"><div class="body"><p class="label">Who should Grandma call?</p>
+      <div class="opts">${Object.entries(BOOK).map(([id, [nm, num]], i) => opt(i + 1, `${nm} <span class="num">${num}</span>`, `data-c="${id}"`)).join('')}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelectorAll('[data-c]').forEach(b => b.onclick = () => dial(b.dataset.c));
   } else if (k === 'bag') {
-    card(`<h2 tabindex="-1">Her bank card</h2><div class="card-back"><i></i><b>Harbor Bank</b>Questions or fraud? Call the number on this card: 1-800-555-0100</div>
-      <button data-call>Call the number on the card</button><button class="quiet" data-x>Close</button>`);
+    bars(top('In her handbag', 'Her bank card'), `<div class="inner"><div class="body"><div class="card-back"><i></i><b>Harbor Bank</b>Questions or fraud? Call the number on this card: 1-800-555-0100</div>
+      <div class="opts">${opt(1, 'Call the number on the card', 'data-call')}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelector('[data-call]').onclick = () => dial('bank');
   } else if (k === 'laptop') {
-    card(`<h2 tabindex="-1">Laptop</h2><p>The browser is open. Grandma can type an address herself.</p>
-      <button data-web>Type ssa.gov herself</button><button class="quiet" data-x>Close</button>`);
+    bars(top('The browser is open', 'Laptop'), `<div class="inner"><div class="body"><p class="sub">Grandma can type an address in herself.</p>
+      <div class="opts">${opt(1, 'Type ssa.gov herself', 'data-web')}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelector('[data-web]').onclick = async () => {
-      play('typing', { vol: .8 }); await wait(1300);
-      if (cur?.heard && cur.check === 'web:ssa') { phase = 'busy'; return resolve(true, 'Looked it up herself on ssa.gov', cur.found); }
-      hideCard(); say('ssa.gov: nothing wrong with her account.');
+      play('typing', { vol: .8 }); phase = 'busy'; await wait(1300);
+      if (cur?.answered && cur.check === 'web:ssa') return resolve(true, 'Looked it up herself on ssa.gov', cur.heard);
+      phase = 'free';
+      bars(top('ssa.gov', 'Social Security'), `<div class="inner"><div class="body"><p class="sub">Her account is fine. Nothing to do.</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
+      ui.querySelector('[data-x]').onclick = () => hideCard();
     };
   } else if (k === 'fridge') {
     hasWord = true;
-    card(`<div class="note" tabindex="-1">Our family word<b>tugboat</b>Never post it anywhere.</div>
-      <p class="fine">Grandma will remember it. If someone says they're family, she can ask for it.</p><button class="quiet" data-x>Close</button>`);
-  } else if (k === 'chair') say('Grandma sits for a minute. The rain gets heavier.');
-  else if (k === 'door') say('Nobody there. Just rain.');
-  ui.querySelector('[data-x]')?.addEventListener('click', () => { hideCard(); });
+    bars(top('On the fridge', 'A note'), `<div class="inner"><div class="body"><div class="note">Our family word<b>tugboat</b>Never post it anywhere.</div>
+      <p class="why">Grandma will remember it. If someone says they're family, she can ask for it.</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
+  } else if (k === 'door') { goal('Nobody there. Just rain.', goalNow[1]); return; }
+  ui.querySelector('[data-x]')?.addEventListener('click', () => hideCard());
 }
 
-function resolve(good, picked, out) {
-  stopRinging(); clearTimers(); phase = 'busy';
+function resolve(good, picked, out, voiced) {
+  stopRinging(); clearTimers(); clearHints(); clearInterval(callT); phase = 'busy';
   const s = cur, real = !s.fake;
   if (good) checks++;
   if (!good && !real) lost += s.lost;
   log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who]);
   const verdict = good ? (real ? `It really is ${s.who}.` : 'Mask off.') : real ? 'Lucky guess.' : 'Scammed.';
   const tone = good ? 'good' : real ? 'meh' : 'bad';
-  card(`${head(s)}<p class="picked">${esc(picked)}</p>
+  const quote = voiced ? `<p class="label">${esc(s.by)}</p>${subHTML(out)}` : out === s.heard ? `<p class="label">${esc(s.by)}</p><p class="sub">${esc(out)}</p>` : `<p class="sub">${esc(out)}</p>`;
+  bars(callTop(s), `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
+    <p class="label">${esc(picked)}</p>
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
-    <p>${esc(out)}</p>
+    ${quote}
     ${!good && !real && s.lost ? `<p class="cost">${money(s.lost)} gone</p>` : ''}
-    ${s.trapped && !good ? '<p class="fine">Asking a question didn\'t help: scammers can find those answers.</p>' : ''}
+    ${s.trapped && !good ? '<p class="nudge">Asking a question didn\'t help: a scammer can find those answers.</p>' : ''}
     <p class="why">${s.why}</p>
     ${s.src ? `<p class="src">${s.src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join('')}</p>` : ''}
-    <button class="go" data-go>Carry on</button>`, `result ${tone}${s.fake ? ' burning' : ''}`);
+    <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button>${voiced ? '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>' : ''}</div></div></div>`, `result ${tone}${s.fake ? ' burning' : ''}`);
   const p = portrait(ui.querySelector('.portrait'), `art/${s.art}.webp`);
+  if (voiced) {
+    const say = () => { clip?.pause(); clip = voice(`voice/${s.voiced}.mp3`, 'line'); ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on')); follow(ui.querySelector('.sub'), s.voiced, clip); };
+    say(); ui.querySelector('[data-replay]').onclick = say;
+  }
   setTimeout(() => (good ? win : real ? () => {} : lose)(), good ? 1700 : 900);
   if (s.fake) { setTimeout(() => { robot(scam); p.burn(good); play('static', { vol: .6 }); }, good ? 250 : 700); if (good) setTimeout(() => toFridge(s.art, ui.querySelector('.portrait')), 1900); }
-  ui.querySelector('[data-go]').onclick = () => { p.stop(); clip?.pause(); hideCard(); pose('walk'); phase = 'free'; n++; hudUpdate(); later(next, 5000); };
+  ui.querySelector('[data-go]').onclick = () => {
+    p.stop(); clip?.pause(); n++; cur = null; phase = 'free'; hideCard(); pose('walk'); hudUpdate();
+    if (n >= CALLS.length) { goal(''); nextT = setTimeout(next, 2500); return; }
+    guide('wait'); nextT = setTimeout(next, 9000);
+  };
 }
 
 function toFridge(art, from) {
@@ -372,7 +488,6 @@ function toFridge(art, from) {
   $('.fridge').append(m);
   const f = $('.fridge').getBoundingClientRect(), r = from?.isConnected ? from.getBoundingClientRect() : null;
   if (RM || !r) { pin(); return; }
-  // start where the portrait is on screen, in fridge-local world units
   const sx = (r.left + r.width / 2 - f.left) / cam.s - x - 22, sy = (r.top + r.height * .3 - f.top) / cam.s - y - 22, sc = r.width / cam.s / 44;
   m.animate([
     { transform: `translate(${sx}px,${sy}px) scale(${sc})`, offset: 0 },
@@ -386,50 +501,58 @@ function toFridge(art, from) {
 
 function epilogue() {
   phase = 'epilogue'; cur = null;
-  later(() => { alertSpot('door', 'Someone\'s here'); say('The doorbell. At this hour?'); }, 2500);
+  alertSpot('door', 'Someone\'s here'); guide('door');
 }
 
 async function openDoor() {
-  phase = 'busy'; stopRinging();
+  phase = 'busy'; stopRinging(); clearHints(); stand(); goal('');
   await walkTo(OX + 265); pose('walk'); juneEl.classList.add('left');
   play('door', { vol: .9 }); $('.door').classList.add('open'); await wait(650);
   $('.guest').classList.add('in'); await wait(350); $('.guest').classList.add('step'); await wait(500); juneEl.classList.add('left');
   const line = 'Hey Grandma, it\'s Danny. Did someone call pretending to be me? Aunt Carol got one too. Anyway, I came for the leftovers.';
-  say(line, 9000);
-  clip = voice('voice/danny-real.mp3', 'room');
+  bars(`<p class="id">At the front door<b>Danny</b></p><p class="t"></p>`, `<div class="inner"><div class="body">${subHTML(line)}</div></div>`, 'panel');
+  clip = voice('voice/danny-real.mp3', 'room'); follow(ui.querySelector('.sub'), 'danny-real', clip);
   await new Promise(r => { clip.onended = r; setTimeout(r, 11000); });
+  await wait(600); hideCard();
   end();
 }
 
 async function end() {
-  phase = 'busy'; hud.innerHTML = ''; say('');
+  phase = 'busy'; hud.innerHTML = ''; goal('');
   await walkTo(OX + 810); juneEl.classList.remove('left'); pose('proud');
   phase = 'end'; focusX = OX + 760;
-  await wait(600);
+  await wait(700);
   const T = CALLS.length;
   const line = checks === T ? 'Every call, every time.' : checks >= 5 ? 'Most of the time. The rest were guesses.' : 'The rest were guesses, and scammers count on guesses.';
-  card(`<p class="big" tabindex="-1">${checks} of ${T}</p>
-    <p class="under">calls Grandma checked before acting. ${caught} ${caught === 1 ? 'mask' : 'masks'} on her fridge.${lost ? ` ${money(lost)} lost.` : ''}</p>
-    <p>${line}</p>
+  bars('', `<div class="col"><p class="label">The night is over</p>
+    <p class="big" tabindex="-1">${checks} <i>of</i> ${T}</p>
+    <p class="label">calls checked before acting · ${caught} ${caught === 1 ? 'mask' : 'masks'} on the fridge${lost ? ` · ${money(lost)} lost` : ''}</p>
     <div class="recap">${log.map(([a, t, w]) => `<span class="${t}" title="${esc(w)}" style="background-image:url(art/${a}.webp)"></span>`).join('')}</div>
-    <div class="rule"><b>The habit:</b> when anyone asks for money, a code or secrecy, hang up and check another way.</div>
-    <div class="word"><label for="w">Pick a family word, one you never post anywhere</label>
-      <div class="row"><input id="w" placeholder="tugboat" autocomplete="off" spellcheck="false" maxlength="40"><button data-send>Send to family</button></div></div>
-    <div class="row"><button class="go" data-share>Share my score</button><button data-again>Play again</button></div>
-    <p class="fine copied" hidden></p>`, 'end');
+    <p class="rule">${line} When anyone asks for money, a code or secrecy, hang up and check another way.</p>
+    <div class="word"><label for="w">Pick a family word for your own family. Never post it anywhere.</label>
+      <div class="row"><input id="w" placeholder="tugboat" autocomplete="off" spellcheck="false" maxlength="40"><div class="opts"><button data-send><kbd>↵</kbd>Send to family</button></div></div></div>
+    <div class="opts">${opt(1, 'Share my score', 'data-share', 'go')}${opt(2, 'Play again', 'data-again')}</div>
+    <p class="label copied" hidden></p></div>`, 'end');
   const note = ui.querySelector('.copied');
   const share = async (text, url) => {
     if (navigator.share) { try { await navigator.share(url ? { text, url } : { text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    await navigator.clipboard?.writeText(url ? `${text} ${url}` : text); note.hidden = false; note.textContent = 'Copied.';
+    await navigator.clipboard?.writeText(url ? `${text} ${url}` : text); note.hidden = false; note.textContent = 'Copied';
   };
-  ui.querySelector('[data-send]').onclick = () => share(`Our family word is "${ui.querySelector('#w').value.trim() || 'tugboat'}". If anyone calls or texts as one of us asking for money, ask for it. Please don't post it anywhere.`);
+  const send = () => share(`Our family word is "${ui.querySelector('#w').value.trim() || 'tugboat'}". If anyone calls or texts as one of us asking for money, ask for it. Please don't post it anywhere.`);
+  ui.querySelector('[data-send]').onclick = send;
+  ui.querySelector('#w').onkeydown = e => { if (e.key === 'Enter') send(); };
   ui.querySelector('[data-share]').onclick = () => share(`Grandma June checked ${checks} of ${T} calls. Who's calling yours?`, `${SITE}/r/${checks}`);
   ui.querySelector('[data-again]').onclick = () => {
     $('.fridge').innerHTML = ''; $('.door').classList.remove('open'); $('.guest').classList.remove('in', 'step'); focusX = null; pose('walk');
-    phase = 'free'; hideCard(); n = checks = caught = lost = 0; log = []; hasWord = false; clearTimers(); hudUpdate(); later(next, 2500);
+    hideCard(); clearTimers(); begin();
   };
 }
 
-// preload the walk frames so the flip-book never flashes
-FRAMES.forEach(f => { new Image().src = `art/june-${f}.webp`; });
-Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => i.onload = i.onerror = r))).then(() => { start(); cam = target(); requestAnimationFrame(loop); });
+// preload the walk frames and the other poses so nothing flashes
+[...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp'].forEach(s => { new Image().src = s; });
+const go = startEl.querySelector('[data-go]');
+go.onclick = begin;
+Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => i.onload = i.onerror = r))).then(() => {
+  cam = target(); requestAnimationFrame(loop);
+  go.disabled = false; go.textContent = 'Start the night';
+});

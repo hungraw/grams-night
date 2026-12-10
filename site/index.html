@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#1c2740">
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Petrona:ital,wght@1,700&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Instrument+Serif:ital@0;1&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,14 +28,23 @@
     <img class="door" src="art/door.webp" alt="">
     <img class="house" src="art/house.webp" alt="Grandma June's house: a hallway, a living room and a kitchen">
     <div class="fridge"></div>
+    <img class="sit" src="art/june-sit.webp" alt="" hidden>
+    <div class="arrow" hidden></div>
     <div class="june"><img src="art/june-w2.webp" alt="Grandma June"><img class="fade" src="art/june-w2.webp" alt=""></div>
     <div class="spots"></div>
   </div>
 </div>
-<p id="hud" aria-live="polite"></p>
-<button id="mute" aria-pressed="false">Sound on</button>
-<p id="cap" aria-live="polite"></p>
-<main id="ui"><h1>Who's at <em>the door?</em></h1><p>Loading Grandma's house…</p></main>
+<p id="hud"></p>
+<button id="mute" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z"/><path class="on" d="M13 7.5a3.5 3.5 0 0 1 0 5M15 5a7 7 0 0 1 0 10"/></svg><span>Sound on</span></button>
+<section id="title">
+  <span class="kick">A rainy night at Grandma June's</span>
+  <h1><span style="--i:0;--r:-3deg">Who's</span> <span style="--i:1;--r:2deg;--y:4px">at</span> <span style="--i:2;--r:-1deg">the</span> <span style="--i:3;--r:3deg;--y:-3px">door?</span></h1>
+  <p>Seven calls tonight. Some are family. Some only sound like it.</p>
+</section>
+<div id="start"><button class="plaque" data-go disabled>Loading…</button><small>Sound on · about 6 minutes</small></div>
+<div id="topbar" hidden></div>
+<p id="goal" aria-live="polite"></p>
+<main id="ui" hidden></main>
 <footer><a href="https://poidh.xyz/base/bounty/1586" target="_blank" rel="noopener">Made for poidh bounty 1586</a> · <a href="https://github.com/hungraw/who-is-at-the-door" target="_blank" rel="noopener">Source</a></footer>
 <script type="module" src="game.js"></script>
 </body>
