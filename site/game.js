@@ -242,8 +242,9 @@ function guide(mode) {
   } else if (mode === 'check') {
     const way = WAY[cur.check];
     goal(`Is it really ${cur.who}?`, 'Find a way to check. Click things in the house to use them.');
-    hintT.push(setTimeout(() => ['book', 'bag', 'laptop', 'fridge'].forEach(k => spots[k].classList.add('hint')), 7000));
-    hintT.push(setTimeout(() => { clearHints(); spots[way].classList.add('hint'); point(way); goal(`Is it really ${cur.who}?`, HINT[way]); }, 17000));
+    const slow = n < 2 ? 1 : 2;
+    hintT.push(setTimeout(() => ['book', 'bag', 'laptop', 'fridge'].forEach(k => spots[k].classList.add('hint')), 7000 * slow));
+    hintT.push(setTimeout(() => { clearHints(); spots[way].classList.add('hint'); point(way); goal(`Is it really ${cur.who}?`, HINT[way]); }, 17000 * slow));
   } else if (mode === 'wait') {
     goal('A quiet moment.', 'Sit in the armchair to wait for the next call, or look around');
     hintT.push(setTimeout(() => spots.chair.classList.add('hint'), 2500));
@@ -345,7 +346,7 @@ function next() {
 
 function callOpts() {
   const acts = [['ask', cur.ask[0]], ...(cur.trap && !cur.trapped ? [['trap', cur.trap[0]]] : []), ...(hasWord && cur.family ? [['word', 'Ask for the family word']] : []),
-    ['hang', cur.via === 'phone' ? 'Hang up and check' : 'Close it and check']];
+    ['hang', cur.via === 'phone' ? 'Hang up' : 'Close it']];
   cur.order ??= shuffle(['ask', 'trap', 'word', 'hang']);
   return cur.order.map(k => acts.find(a => a[0] === k)).filter(Boolean).map(([k, t], i) => opt(i + 1, esc(t), `data-k="${k}"`)).join('') + '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>';
 }
@@ -372,11 +373,12 @@ async function answer() {
   bars(`<p class="id">${esc(cur.id)}<b>${esc(cur.who)}</b></p><p class="t"><span>Call ${n + 1} of ${CALLS.length} · </span><i>●</i> <b class="tm">0:00</b></p>`,
     `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
     ${subHTML(first ? cur.line : cur.again)}
-    <div class="replies"></div>
+    <div class="replies">${cur.justRedialed ? '<p class="nudge">She called back the number that rang, and reached the same caller. Caller ID can be faked: use a number you already have.</p>' : ''}</div>
     <p class="label">What does Grandma do?</p>
     <div class="opts">${callOpts()}</div></div></div>`, 'call');
   clearInterval(callT); callT = setInterval(() => { const s = Math.floor((Date.now() - start) / 1000), el = topbar.querySelector('.tm'); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
   portrait(ui.querySelector('.portrait'), `art/${cur.art}.webp`);
+  cur.justRedialed = false;
   speak(first ? cur.key : `again-${cur.key}`);
   wireCall();
   setTimeout(() => ui.classList.add('ready'), first ? 1500 : 300);
@@ -427,10 +429,15 @@ async function use(k) {
   pose('walk');
   play({ book: 'page', bag: 'bag', fridge: 'note' }[k], { vol: .8 });
   const top = (a, b, c = '') => `<p class="id">${a}<b>${b}</b></p><p class="t">${c}</p>`;
+  const redial = k === 'phone' && cur?.answered && cur.via === 'phone' && cur.fake && !cur.redialed;
   if (k === 'book' || k === 'phone') {
     bars(top('Her real numbers', 'Address book'), `<div class="inner"><div class="body"><p class="label">Who should Grandma call?</p>
-      <div class="opts">${Object.entries(BOOK).map(([id, [nm, num]], i) => opt(i + 1, `${nm} <span class="num">${num}</span>`, `data-c="${id}"`)).join('')}${CLOSE}</div></div></div>`, 'panel');
+      <div class="opts">${Object.entries(BOOK).map(([id, [nm, num]], i) => opt(i + 1, `${nm} <span class="num">${num}</span>`, `data-c="${id}"`)).join('')}${redial ? opt(5, 'Call back the number that just rang', 'data-redial') : ''}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelectorAll('[data-c]').forEach(b => b.onclick = () => dial(b.dataset.c));
+    ui.querySelector('[data-redial]')?.addEventListener('click', async () => {
+      phase = 'busy'; await walkTo(OX + SPOT.phone[4]); pose('phone'); play('pickup', { vol: .5 }); await wait(400); play('dial', { vol: .6 }); await wait(2200);
+      cur.redialed = cur.justRedialed = true; answer();
+    });
   } else if (k === 'bag') {
     bars(top('In her handbag', 'Her bank card'), `<div class="inner"><div class="body"><div class="card-back"><i></i><b>Harbor Bank</b>Questions or fraud? Call the number on this card: <span class="nw">1-800-555-0100</span></div>
       <div class="opts">${opt(1, 'Call the number on the card', 'data-call')}${CLOSE}</div></div></div>`, 'panel');
