@@ -393,7 +393,7 @@ function coldOpen() {
     clip?.pause(); ui.classList.add('revealed');
     faces.forEach(f => f.burn(false)); play('static', { vol: .6 }); setTimeout(lose, 600);
     ui.querySelector('.reveal').innerHTML = `<h2 tabindex="-1" class="verdict meh-v">Neither was Danny.</h2>
-      <p class="sub">An AI made both from a few seconds of his voice. Every voice you hear tonight was made the same way.</p>
+      <p class="sub">AI faked both from a short clip of his voice. So is every voice tonight.</p>
       <p class="why">You can't trust a voice. So tonight, before you send anything, you check.</p>
       <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Start the night</button></div>`;
     ui.querySelector('[data-go]').onclick = begin;
