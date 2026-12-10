@@ -74,15 +74,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #start small{font:500 14px Fredoka;color:var(--dim);text-shadow:0 1px 4px #000}
 
 /* ---- film credits in the corners */
-#hud{position:fixed;z-index:8;top:max(14px,env(safe-area-inset-top));left:20px;display:flex;gap:18px;font:600 12px Fredoka;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);pointer-events:none;text-shadow:0 1px 4px #000}
-#hud b{color:var(--cream);font-weight:600}
-#hud .lost{color:var(--coral)}
+/* the corners: little cut-paper slips, like the title's */
+#hud{position:fixed;z-index:8;top:max(12px,env(safe-area-inset-top));left:16px;display:flex;gap:10px;align-items:center;pointer-events:none}
+#hud span{font:600 14px Fredoka;color:var(--navy);background:var(--cream);padding:5px 12px 6px;clip-path:polygon(2% 0,100% 6%,98% 100%,0 92%);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45));rotate:-1.5deg}
+#hud span:nth-child(2n){rotate:1deg;clip-path:polygon(0 6%,98% 0,100% 94%,3% 100%)}
+#hud b{font-weight:700}
+#hud .lost{background:var(--coral);color:#fff}
+#hud .fridge-count{background:#b5dcae}
 body.bars #hud{display:none}
-#mute{position:fixed;z-index:8;right:16px;top:max(9px,env(safe-area-inset-top));display:flex;align-items:center;gap:7px;padding:5px 6px;font:600 12px Fredoka;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);text-shadow:0 1px 4px #000}
+#mute{position:fixed;z-index:8;right:16px;top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:7px;padding:5px 12px 6px;font:600 14px Fredoka;color:var(--navy);background:var(--cream);clip-path:polygon(0 4%,98% 0,100% 96%,2% 100%);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45));rotate:1.5deg;transition:transform .15s}
 #mute svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #mute svg path:first-child{fill:currentColor}
 #mute[aria-pressed=true] .on{opacity:0}
-#mute:hover{color:var(--cream)}
+#mute:hover{transform:translateY(-2px)}
+#mute[aria-pressed=true]{background:#c9c0b0}
 footer{position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:12px;color:var(--dim);text-shadow:0 1px 3px #000;z-index:1}
 body.bars footer,body.playing footer{display:none}
 
@@ -180,7 +185,7 @@ body.bars #goal{opacity:0}
   .opts kbd{display:none}
   .opts .quiet{text-align:center;justify-content:center}
   .call .inner,.panel .inner{grid-template-columns:1fr}.call .portrait,.panel .portrait{display:none}
-  #hud{left:14px;gap:12px;font-size:11px;letter-spacing:.16em}
+  #hud{left:12px;gap:7px}#hud span{font-size:13px;padding:4px 9px 5px}
   #hud .clock{display:none}
   #mute span{display:none}
   .verdict{font-size:40px}
@@ -190,3 +195,7 @@ body.bars #goal{opacity:0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .inner:has(>.body:only-child){grid-template-columns:1fr}
+
+.nw{white-space:nowrap}
+.spot .hit{position:absolute;inset:-12px -4px}
+@media (min-width:900px){#ui:not(.end){min-height:min(330px,40vh)}}
