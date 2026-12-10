@@ -204,3 +204,9 @@ body.bars #goal{opacity:0}
 .spot .hit{position:absolute;inset:-12px -4px}
 @media (min-width:900px){#ui:not(.end){min-height:min(330px,40vh)}}
 .replies{display:flex;flex-direction:column;gap:12px}.replies:empty{display:none}
+
+.end ul.missed{list-style:none;display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;max-width:600px;font:500 15px/1.35 Fredoka;color:var(--dim)}
+.end ul.missed li{padding-left:12px;border-left:3px solid var(--coral)}
+.end ul.missed li.meh{border-color:var(--amber)}
+.end ul.missed b{color:var(--cream);font-weight:600}
+.end ul.missed span{color:var(--cream)}
