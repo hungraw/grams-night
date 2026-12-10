@@ -6,9 +6,9 @@ const site=path.join(__dirname,'..','site'),url='file://'+path.join(__dirname,'o
 await g.setViewport({width:1200,height:630});fs.mkdirSync(path.join(site,'r'),{recursive:true});
 const shot=async(q,out)=>{await g.goto(url+q,{waitUntil:'networkidle0'});await g.evaluate(()=>document.fonts.ready);await g.screenshot({path:out});};
 await shot('',path.join(site,'og.png'));
-for(let n=0;n<=6;n++){await shot('?n='+n,path.join(site,'r',n+'.png'));
-fs.writeFileSync(path.join(site,'r',n+'.html'),`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Grandma June checked ${n} of 6 calls</title>
-<meta property="og:title" content="Grandma June checked ${n} of 6 calls. Who's calling yours?"><meta property="og:description" content="A short game about calls that only sound like family.">
+for(let n=0;n<=7;n++){await shot('?n='+n,path.join(site,'r',n+'.png'));
+fs.writeFileSync(path.join(site,'r',n+'.html'),`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Grandma June checked ${n} of 7 calls</title>
+<meta property="og:title" content="Grandma June checked ${n} of 7 calls. Who's calling yours?"><meta property="og:description" content="A short game about calls that only sound like family.">
 <meta property="og:image" content="${SITE}/r/${n}.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}/r/${n}.png">
 <meta http-equiv="refresh" content="0; url=/"></head><body><a href="/">Play</a></body></html>`);}
 await b.close()})();

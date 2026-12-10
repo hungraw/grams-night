@@ -23,10 +23,10 @@ const n=new URLSearchParams(location.search).get('n');
 const stage=document.getElementById('stage'), card=document.getElementById('card');
 if(n===null){
   stage.innerHTML='<img class="who" src="../site/art/june-proud.webp" style="left:300px">';
-  card.innerHTML='<h1>Who\'s at <em>the door?</em></h1><p>Six calls reach Grandma June tonight. Some only sound like family.</p><p class="foot">A scam game for poidh bounty #1586</p>';
+  card.innerHTML='<h1>Who\'s at <em>the door?</em></h1><p>Seven calls reach Grandma June tonight. Some only sound like family.</p><p class="foot">A scam game for poidh bounty #1586</p>';
 }else{
   const fakes=['danny','bank','mark','jim','ssa'].slice(0,Math.min(5,+n));
   stage.innerHTML='<img class="who" src="../site/art/june-proud.webp" style="left:290px">'+`<div class="masks">${fakes.map(f=>`<div style="background-image:url(../site/art/${f}.webp)"></div>`).join('')}</div>`;
-  card.innerHTML=`<div class="big">${n} of 6</div><p>calls Grandma June checked before acting.</p><p class="foot">Who's at the door? · poidh bounty #1586</p>`;
+  card.innerHTML=`<div class="big">${n} of 7</div><p>calls Grandma June checked before acting.</p><p class="foot">Who's at the door? · poidh bounty #1586</p>`;
 }
 </script></body></html>

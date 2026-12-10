@@ -24,11 +24,12 @@ export function voice(url) {
   drive.connect(ring); ring.connect(crush); crush.connect(wet); wet.connect(ctx.destination);
   const h = ctx.createBufferSource(); h.buffer = noise(1); h.loop = true; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3500; const hg = ctx.createGain(); hg.gain.value = .015;
   h.connect(hp); hp.connect(hg); hg.connect(ctx.destination); h.start(); el.onpause = el.onended = () => h.stop();
-  el.play();
+  el._dry = dry; el._wet = wet;
+  el.play().catch(() => {});
   return el;
 }
 
-export function robot() { if (!ctx || !dry) return; const t = ctx.currentTime; dry.gain.linearRampToValueAtTime(0, t + 1.2); wet.gain.linearRampToValueAtTime(1.5, t + .3); }
+export function robot(el) { if (!ctx || !el?._dry) return; const t = ctx.currentTime; el._dry.gain.linearRampToValueAtTime(0, t + 1.2); el._wet.gain.linearRampToValueAtTime(1.5, t + .3); }
 
 export function knock() {
   init();

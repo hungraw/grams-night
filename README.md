@@ -7,7 +7,7 @@
 
 ## How it plays
 
-A rainy night in Grandma June's paper dollhouse. Click to walk her around the hall, living room and kitchen. Six calls and messages come in: her grandson, her granddaughter, her bank, an old friend, her pastor and Social Security. Five are scams and one is real, and they all sound right.
+A rainy night in Grandma June's paper dollhouse. Click to walk her around the hall, living room and kitchen. Seven calls and messages come in: her grandson, her granddaughter, her bank (twice), an old friend, her pastor and Social Security. Five are scams and two are real, and they all sound right.
 
 She can do what they ask, ask a question that feels like a check, or hang up and check for real: ring the number in her address book, call the number on the back of her bank card, look up ssa.gov herself, or ask for the family word stuck to the fridge. Catch a fake and its face burns away into static and ends up pinned to the fridge. The score is how many calls she checked before acting.
 
