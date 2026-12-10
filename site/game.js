@@ -1,224 +1,143 @@
-// Six moments; every fake is flawless, so the only way to score is to check through another channel
+import * as P from './scene.js';
+import { voice, knock, ringtone, robot, rain } from './sound.js';
+
 const SRC = {
-  voice: ['FTC: scammers use AI to clone a family member\'s voice', 'https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes'],
-  fbi: ['FBI: criminals use AI voices and video; agree a family word', 'https://www.ic3.gov/PSA/2024/PSA241203'],
+  voice: ['FTC: scammers clone family voices with AI', 'https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes'],
+  fbi: ['FBI: agree a secret family word', 'https://www.ic3.gov/PSA/2024/PSA241203'],
   spoof: ['FCC: caller ID can be faked', 'https://www.fcc.gov/consumers/guides/spoofing-and-caller-id'],
-  code: ['FTC: why someone would ask for your verification code', 'https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it'],
-  gift: ['FTC: only scammers ask to be paid with gift cards', 'https://consumer.ftc.gov/consumer-alerts/2024/10/only-scammers-tell-you-buy-gift-card-pay-them'],
+  code: ['FTC: never share a verification code', 'https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it'],
+  gift: ['FTC: only scammers ask for gift cards', 'https://consumer.ftc.gov/consumer-alerts/2024/10/only-scammers-tell-you-buy-gift-card-pay-them'],
+  ssa: ['SSA: Social Security never suspends your number', 'https://oig.ssa.gov/scam-alerts/2025-07-17-warning-issued-for-widespread-social-security-phone-scams/'],
 };
 
-const MOMENTS = [
-  { time: '4:05 PM', kind: 'text', from: 'Emma', real: true,
-    bubbles: ['Hey! Can you Venmo me $40 for my half of Dad\'s birthday dinner?', 'I\'ll pay you back Sunday, love you'],
+// kind: check (the right move), trap (looks like checking, isn't), pay (falls for it), shut (turns away family)
+const VISITORS = [
+  { key: 'danny-fake', art: 'danny', who: 'Danny', how: 'Grandson · calling', real: false, src: ['voice', 'fbi'],
+    line: 'Grandma, it\'s me, Danny. I\'m okay, but I crashed the car. They\'re towing it and I need $900 right now. Please don\'t tell Mom. Can you send it to the driver\'s Zelle?',
     acts: [
-      { t: 'Send the $40', out: 'It really was Emma. Nothing in the message could have told you that, so this time you got lucky.' },
-      { t: 'Call Emma first', check: true, out: 'Emma picks up: "Yes, it\'s me, thanks Mom!" Twenty seconds, and you sent it knowing.' },
-      { t: 'Text back "Is this really you?"', out: 'Emma replies "lol yes". So would anyone holding her phone, or faking her number. A reply asks the same sender you are unsure about.' },
-    ],
-    why: 'Calling a real person back takes a few seconds and costs nothing.' },
-
-  { time: '6:42 PM', kind: 'voice', from: 'Daniel', real: false, audio: 'audio/daniel.mp3', len: '0:21',
-    quote: 'Mom, it\'s me. I\'m okay, but I\'ve been in a crash. They\'re about to tow the car and I need $900 for the tow, like, right now. Please don\'t tell Dad yet. Can you send it to the driver\'s Zelle?',
+      ['pay', 'Send the $900', 'Danny was home all night. Someone copied his voice from a video he posted.'],
+      ['trap', 'Ask what his dog is called', '"Biscuit!" He got it right. It\'s all over Danny\'s Instagram. You sent the $900.'],
+      ['check', 'Hang up and call Danny\'s number', 'Danny picks up at home. "Grandma? I\'m watching the game."'],
+    ], why: 'A voice you know isn\'t proof any more. Call the number you already have.' },
+  { key: 'emma', art: 'emma', who: 'Emma', how: 'Granddaughter · texting', real: true,
+    line: 'Hi Grandma! I\'m $40 short for my concert ticket. Could you Venmo me? I\'ll pay you back Sunday, promise.',
     acts: [
-      { t: 'Send $900 on Zelle', out: 'Daniel was never in a crash. A computer copied his voice from a few seconds of video he posted. The $900 is gone.' },
-      { t: 'Call Daniel on the number you have', check: true, out: 'Daniel picks up from his couch, confused. He\'s fine. Someone copied his voice from a video online.' },
-      { t: 'Ask for the family word', check: true, out: 'The line goes quiet, then: "Mom, there\'s no time for that." A copy of his voice can\'t know your word.' },
-      { t: 'Text back "Are you okay??"', out: 'The answer comes from the same scammer: "cant talk mom pls hurry". The text went to them, not to Daniel.' },
-    ],
-    why: 'A familiar voice is not proof any more. Hang up and call the number you already have.', src: ['voice', 'fbi'] },
-
-  { time: '7:15 PM', kind: 'call', from: 'Harbor Bank', sub: '1 (800) 555-0142, the number on your card', real: false, audio: 'audio/bank.mp3', len: '0:17',
-    quote: 'Hi, this is Mike with the fraud team at Harbor Bank. We just stopped a charge for $1,249 at a Best Buy in Phoenix. If that wasn\'t you, I can block it right now. I\'m sending a verification code to your phone. Just read it back to me.',
-    then: { from: 'Harbor Bank', text: 'Your Harbor Bank verification code is 482915. Do not share this code.' },
+      ['pay', 'Send the $40', 'It really was Emma. This time you got lucky.'],
+      ['check', 'Call Emma\'s number', 'Her phone buzzes in her pocket. "Grandma, it\'s me!" You send the $40.'],
+      ['shut', 'Say no and close the door', 'It really was Emma. She walks home in the rain.'],
+    ], why: 'Checking real family takes ten seconds. They won\'t mind.' },
+  { key: 'bank', art: 'bank', who: 'Harbor Bank', how: 'Calling from the number on your card', real: false, src: ['spoof', 'code'],
+    line: 'Good evening, this is Mike from the Harbor Bank fraud team. We just stopped a $1,249 charge in Phoenix. I\'m texting you a code now. Read it back so I know it\'s you.',
     acts: [
-      { t: 'Read him the code', out: 'Mike was not from your bank. The code let him sign in as you and empty your checking account. Your phone showed the bank\'s real number because he faked it.' },
-      { t: 'Hang up and call the number on your card', check: true, out: 'The real bank answers. No charge was stopped and nobody from their team called you. Your card is fine.' },
-      { t: 'Open the Harbor Bank app yourself', check: true, out: 'No blocked charge, no alerts. Whoever called was not your bank.' },
-      { t: 'Ask him to prove he\'s from the bank', out: 'He reads out your address and the last four digits of your card. Scammers buy those details. It proves nothing.' },
-    ],
-    why: 'Caller ID can show any name or number. Your bank will never ask you to read out a code.', src: ['spoof', 'code'] },
-
-  { time: '8:02 PM', kind: 'text', from: 'Mark Ruiz', real: false, earlier: ['June 14', 'Happy birthday!! Hope it\'s a good one'],
-    bubbles: ['Hey! Sorry, weird one. I was logging in and sent my code to your number by mistake', 'Can you send it back to me? It just came through'],
-    then: { from: 'Facebook', text: '739204 is your Facebook code. Don\'t share it with anyone.' },
+      ['pay', 'Read him the code', 'The code let him into your account, and your savings went with him.'],
+      ['trap', 'Ask him to confirm your address', 'He reads it out perfectly. Scammers buy those details. You read him the code.'],
+      ['check', 'Hang up and call the number on your card', 'The real bank answers. No charge was stopped, and nobody from the bank called you.'],
+    ], why: 'Caller ID can show any number. Your bank will never ask you to read out a code.' },
+  { key: 'mark', art: 'mark', who: 'Mark Ruiz', how: 'Old friend · texting', real: false, src: ['code'],
+    line: 'Hey June! Silly me, I sent my login code to your phone by mistake. Could you read it back to me? It just came through.',
     acts: [
-      { t: 'Send Mark the code', out: 'That was the code for your account, not his. Whoever took over Mark\'s account now has yours too, and your friends are next.' },
-      { t: 'Call Mark', check: true, out: 'Mark answers: his account was hacked yesterday and he\'s been trying to warn everyone.' },
-      { t: 'Text Mark "Is this really you?"', out: 'The reply comes straight back from the person using his account: "yes lol hurry it expires".' },
-    ],
-    why: 'A code sent to your phone opens your account. Never give it to anyone.', src: ['code'] },
-
-  { time: '8:40 PM', kind: 'email', from: 'Pastor Jim Whitaker', sub: 'jim@stmarkscommunity.org', subject: 'Quick favor tonight', real: false,
-    bubbles: ['Hi, are you around? I\'m in a meeting and can\'t take calls.', 'I promised gift cards to a family from our congregation who lost everything in the apartment fire, and I\'d love them to have them tonight. Could you pick up four $100 Apple gift cards and send me photos of the backs? The church will pay you back Sunday.', 'Thank you, and God bless.\nPastor Jim'],
+      ['pay', 'Send him the code', 'That code was for your account. Whoever took over Mark\'s account now has yours too.'],
+      ['trap', 'Text Mark to check', '"Yes it\'s me lol, hurry." The reply came from whoever took over his account.'],
+      ['check', 'Call Mark', 'Mark answers, confused. His account was hacked this morning.'],
+    ], why: 'A code sent to your phone unlocks your account. Never give it to anyone.' },
+  { key: 'jim', art: 'jim', who: 'Pastor Jim', how: 'Email from his real address', real: false, src: ['gift'],
+    line: 'June, I\'m in a meeting and can\'t talk long. A family from church lost everything in a fire. Could you buy four $100 Apple gift cards and send me photos of the backs?',
     acts: [
-      { t: 'Buy the cards and send photos', out: 'Pastor Jim\'s email was taken over. The $400 was gone the moment you sent the numbers.' },
-      { t: 'Call Pastor Jim or the church office', check: true, out: 'Pastor Jim picks up. There\'s no family from a fire. He has been locked out of his email since this morning.' },
-      { t: 'Reply to the email to ask', out: 'The reply goes to whoever has his email: "Thank you so much! Please hurry, they\'re waiting."' },
-    ],
-    why: 'His real address, name and way of writing can all be taken over. And anyone who asks for gift cards is a scammer.', src: ['gift'] },
-
-  { time: '9:10 PM', kind: 'text', from: 'Daniel', real: true,
-    bubbles: ['Mom did you get a weird voice message from me tonight? Aunt Carol got one too. It wasn\'t me', 'Also can you Zelle me $60 for Dad\'s dinner? I put it on my card'],
+      ['pay', 'Buy the cards and send photos', '$400 gone the moment you sent the numbers. Someone had taken over Pastor Jim\'s email.'],
+      ['trap', 'Reply to the email to ask', 'The reply comes from whoever has his email: "Bless you, June. Please hurry."'],
+      ['check', 'Call the church office', 'Pastor Jim picks up. There was no fire. He has been locked out of his email all day.'],
+    ], why: 'Anyone who asks to be paid in gift cards is a scammer.' },
+  { key: 'ssa', art: 'ssa', who: 'Social Security', how: 'Calling with a link', real: false, src: ['ssa'],
+    line: 'This is the Social Security Administration. Your Social Security number has been suspended because of suspicious activity. Log in at the link I\'m sending you today, or your benefits will stop.',
     acts: [
-      { t: 'Send the $60', out: 'It really was Daniel. After tonight, it could just as easily not have been.' },
-      { t: 'Call Daniel first', check: true, out: 'Daniel picks up: "Yeah it\'s me. Good call, Mom." Then you send it.' },
-      { t: 'Text back "Is this really you?"', out: 'He writes "yes it\'s really me". Which is exactly what a scammer would write.' },
-    ],
-    why: 'Real messages can look odd and fake ones can look perfect. Calling back works for both.' },
+      ['pay', 'Log in at his link', 'The site was a copy. He now has your Social Security number and password.'],
+      ['trap', 'Ask for his badge number', 'He gives one straight away. Anyone can make one up.'],
+      ['check', 'Hang up and call Social Security yourself', 'Social Security has no problem with your number. They never suspend it.'],
+    ], why: 'Social Security will never threaten to suspend your number.' },
+  { key: 'danny-real', art: 'danny', who: 'Danny', how: 'Grandson · at the door', real: true,
+    line: 'Hey Grandma, it\'s Danny. Did someone call pretending to be me? Aunt Carol got one too. Anyway, I came for the leftovers.',
+    acts: [
+      ['pay', 'Let him in', 'It really was Danny. After tonight, that was a guess.'],
+      ['check', 'Call Danny\'s number', 'His phone rings in his pocket. "See? Me." He gets the leftovers.'],
+      ['shut', 'Keep the door shut', 'It really was Danny. He eats the leftovers in his car.'],
+    ], why: 'Real family won\'t mind you checking.' },
 ];
 
-const OPEN = 'Hi! My card got declined at the pharmacy. Can you send $85 so I can pick up my prescription? Pay you back tonight';
-const SITE = 'https://dont-guess-check.pages.dev';
-const app = document.getElementById('app');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let picks = [];
-
+const SITE = 'https://who-is-at-the-door.pages.dev';
+const ui = document.getElementById('ui'), hud = document.getElementById('hud');
+let i = 0, checks = 0, caught = 0, timer;
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const ICON = {
-  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
-  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>',
-  phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5 9 3l1.6 4.2-2 1.5a12 12 0 0 0 6.7 6.7l1.5-2L21 15l-.5 2.4a2 2 0 0 1-2 1.6A15.5 15.5 0 0 1 5 5.5a2 2 0 0 1 1.6-2z"/></svg>',
-};
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+const set = (html, cls = '') => { ui.className = cls; ui.innerHTML = html; ui.querySelector('h1,h2')?.focus({ preventScroll: true }); };
 
-function show(html) {
-  app.innerHTML = html;
-  scrollTo(0, 0);
-  app.querySelector('h1, h2')?.focus({ preventScroll: true });
+function start() {
+  set(`<h1 tabindex="-1">Who's at <em>the door?</em></h1>
+    <p>Seven visitors knock on Grandma June's door tonight. Some are family. Some are wearing their faces.</p>
+    <button class="go" data-go>Answer the door</button>
+    <p class="fine">Sound on. About three minutes.</p>`, 'intro');
+  ui.querySelector('[data-go]').onclick = () => { rain(); next(); };
 }
 
-function intro() {
-  picks = [];
-  show(`<section class="screen intro">
-    <h1 tabindex="-1">Don't guess. <em>Check.</em></h1>
-    <p class="lede">Six messages arrive on your phone tonight. Some are from your family. Some aren't.</p>
-    <div class="notes" aria-hidden="true">
-      <p><b>Emma</b><span>Can you Venmo me $40 for my half of…</span></p>
-      <p><b>Daniel</b><span>Voice message, 0:21</span></p>
-      <p><b>Harbor Bank</b><span>Incoming call</span></p>
-    </div>
-    <button class="primary" data-go>Start</button>
-    <p class="small">About three minutes. Sound on for two of them.</p>
-  </section>`);
-  app.querySelector('[data-go]').onclick = opening;
+async function next() {
+  const v = VISITORS[i];
+  hud.innerHTML = `<span>Visitor ${i + 1} of ${VISITORS.length}</span>${caught ? `<span class="chip">${caught} mask${caught > 1 ? 's' : ''} off</span>` : ''}`;
+  set(`<p class="wait">Someone's knocking…</p>`, 'waiting');
+  knock();
+  await P.show(`art/${v.art}.webp`);
+  const clip = voice(`voice/${v.key}.mp3`);
+  set(`<p class="who"><b>${v.who}</b><span>${v.how}</span></p>
+    <p class="line" aria-label="${esc(v.line)}">${v.line.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ')}</p>
+    <p class="ask">What does Grandma do?</p>
+    <div class="acts">${shuffle(v.acts.map((a, k) => [a, k])).map(([a, k]) => `<button data-k="${k}">${esc(a[1])}</button>`).join('')}</div>`, 'visit');
+  // reveal the words in step with the voice
+  const words = ui.querySelectorAll('.line span');
+  clip.onloadedmetadata = () => { const step = clip.duration * 1000 / words.length; words.forEach((w, n) => setTimeout(() => w.classList.add('on'), n * step)); };
+  setTimeout(() => ui.classList.add('ready'), 1800);
+  ui.querySelectorAll('.acts button').forEach(b => b.onclick = () => choose(v, v.acts[+b.dataset.k], clip));
 }
 
-function opening() {
-  const stranger = Math.random() < .5 ? 0 : 1;
-  const bubble = i => `<button class="pickmsg" data-i="${i}"><span class="who">Emma</span><span class="bubble">${OPEN}</span><span class="tag"></span></button>`;
-  show(`<section class="screen">
-    <h2 tabindex="-1">Which one is <em>fake</em>?</h2>
-    <p class="lede">One came from your daughter. One came from a stranger. Tap the stranger's.</p>
-    <div class="pair">${bubble(0)}${bubble(1)}</div>
-    <div class="after" hidden></div>
-  </section>`);
-  const btns = app.querySelectorAll('.pickmsg');
-  btns.forEach(b => b.onclick = () => {
-    const right = +b.dataset.i === stranger;
-    btns.forEach(x => { x.disabled = true; x.querySelector('.tag').textContent = +x.dataset.i === stranger ? 'Sent by a stranger' : 'Sent by Emma'; x.classList.toggle('fake', +x.dataset.i === stranger); });
-    b.classList.add('chosen');
-    const after = app.querySelector('.after');
-    after.hidden = false;
-    after.innerHTML = `<p class="verdict">${right ? 'Right, but only by luck.' : 'That one was Emma.'}</p>
-      <p>They are the same message, word for word, under the same saved name. Scammers can fake the number a text or call comes from, and AI can copy the way someone writes and talks. <a href="${SRC.spoof[1]}">The FCC says</a> you may not be able to tell.</p>
-      <p>So this game won't ask you to spot the fake. It asks what you do next.</p>
-      <button class="primary" data-go>Start the evening</button>`;
-    after.querySelector('[data-go]').onclick = () => moment(0);
-    after.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
-  });
-}
-
-function item(m) {
-  if (m.kind === 'voice' || m.kind === 'call') {
-    const head = m.kind === 'call'
-      ? `<div class="callhead">${ICON.phone}<div><p class="name">${m.from}</p><p class="sub">${m.sub}</p></div></div>`
-      : `<div class="thread"><p class="name">${m.from}</p><p class="sub">Voice message</p></div>`;
-    return `<div class="card voice">${head}
-      <div class="player"><button class="play" aria-label="Play">${ICON.play}</button><div class="bars" aria-hidden="true">${'<i></i>'.repeat(34)}</div><span class="len">${m.len}</span></div>
-      <p class="quote">"${esc(m.quote)}"</p>
-      ${m.then ? `<div class="incoming" hidden><p class="sub">${m.then.from} · now</p><p>${m.then.text}</p></div>` : ''}
-      <audio src="${m.audio}" preload="auto"></audio></div>`;
+function choose(v, [kind, text, out], clip) {
+  const good = kind === 'check';
+  if (good) checks++;
+  if (!v.real) {
+    if (good) { caught++; robot(); P.unmask(true); P.dropMask(`art/${v.art}.webp`, caught - 1); }
+    else { P.pay(); setTimeout(() => { robot(); P.unmask(false); }, 900); }
+    setTimeout(() => clip.pause(), 2400);
+  } else {
+    clip.pause();
+    if (good) { ringtone(); P.real(); } else if (kind === 'shut') P.sad(); else P.real();
   }
-  if (m.kind === 'email') {
-    return `<div class="card email"><p class="subject">${m.subject}</p><p class="name">${m.from}</p><p class="sub">${m.sub}</p>
-      <div class="body">${m.bubbles.map(b => `<p>${esc(b).replace('\n', '<br>')}</p>`).join('')}</div></div>`;
-  }
-  return `<div class="card text"><div class="thread"><p class="name">${m.from}</p><p class="sub">Saved contact</p></div>
-    ${m.earlier ? `<p class="day">${m.earlier[0]}</p><p class="bubble old">${esc(m.earlier[1])}</p><p class="day">Today ${m.time}</p>` : ''}
-    ${m.bubbles.map(b => `<p class="bubble">${esc(b)}</p>`).join('')}
-    ${m.then ? `<div class="incoming"><p class="sub">${m.then.from} · now</p><p>${m.then.text}</p></div>` : ''}</div>`;
-}
-
-function moment(i) {
-  const m = MOMENTS[i];
-  show(`<section class="screen moment">
-    <p class="status"><span>${m.time}</span><span>${i + 1} of ${MOMENTS.length}</span></p>
-    <h2 tabindex="-1" class="sr">${m.from}, ${m.time}</h2>
-    ${item(m)}
-    <div class="choose"><p class="ask">What do you do?</p><div class="acts">${m.acts.map((a, k) => `<button data-k="${k}">${esc(a.t)}</button>`).join('')}</div></div>
-  </section>`);
-  wirePlayer(m);
-  app.querySelectorAll('.acts button').forEach(b => b.onclick = () => outcome(i, +b.dataset.k));
-}
-
-function wirePlayer(m) {
-  const a = app.querySelector('audio'), btn = app.querySelector('.play');
-  if (!a) return;
-  const bars = app.querySelector('.bars'), inc = app.querySelector('.incoming');
-  btn.onclick = () => a.paused ? a.play() : a.pause();
-  a.onplay = () => { btn.innerHTML = ICON.pause; btn.setAttribute('aria-label', 'Pause'); };
-  a.onpause = () => { btn.innerHTML = ICON.play; btn.setAttribute('aria-label', 'Play'); };
-  a.ontimeupdate = () => bars.style.setProperty('--p', (a.currentTime / a.duration * 100 || 0) + '%');
-  a.onended = () => { if (inc) inc.hidden = false; };
-  // the code text arrives part way through the call even if they don't listen
-  if (inc) setTimeout(() => { inc.hidden = false; }, 9000);
-}
-
-function outcome(i, k) {
-  const m = MOMENTS[i], a = m.acts[k];
-  app.querySelector('audio')?.pause();
-  picks[i] = !!a.check;
-  const head = a.check ? 'You checked.' : m.real ? 'You guessed.' : 'It was a scam.';
-  const choose = app.querySelector('.choose');
-  choose.classList.add('done');
-  choose.innerHTML = `<div class="result ${a.check ? 'good' : m.real ? 'meh' : 'bad'}">
-    <p class="picked">${esc(a.t)}</p>
-    <p class="verdict">${head}</p>
-    <p>${esc(a.out)}</p>
-    <p class="why">${m.why}</p>
-    ${m.src ? `<p class="src">${m.src.map(s => `<a href="${SRC[s][1]}">${SRC[s][0]}</a>`).join('')}</p>` : ''}
-    <button class="primary" data-go>${i + 1 < MOMENTS.length ? 'Next message' : 'See how you did'}</button></div>`;
-  choose.querySelector('[data-go]').onclick = () => i + 1 < MOMENTS.length ? moment(i + 1) : end();
-  choose.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  const head = good ? (v.real ? `It really is ${v.who}.` : 'Mask off.') : kind === 'shut' ? 'Door closed on family.' : v.real ? 'Lucky guess.' : kind === 'trap' ? 'Not a real check.' : 'Scammed.';
+  const tone = good ? 'good' : v.real && kind === 'pay' ? 'meh' : 'bad';
+  set(`<p class="picked">${esc(text)}</p>
+    <h2 tabindex="-1" class="verdict">${head}</h2>
+    <p>${esc(out)}</p>
+    <p class="why">${v.why}</p>
+    ${v.src ? `<p class="src">${v.src.map(s => `<a href="${SRC[s][1]}" target="_blank" rel="noopener">${SRC[s][0]}</a>`).join('')}</p>` : ''}
+    <button class="go" data-go>${i + 1 < VISITORS.length ? 'Next knock' : 'See the porch'}</button>`, `result ${tone}`);
+  ui.querySelector('[data-go]').onclick = () => { P.hide(); i++; clearTimeout(timer); timer = setTimeout(i < VISITORS.length ? next : end, 500); };
 }
 
 function end() {
-  const n = picks.filter(Boolean).length;
-  const line = n === 6 ? 'Every time.' : n >= 4 ? 'Most of the time. The rest were guesses, even the ones that turned out fine.' : 'The rest were guesses, even the ones that turned out fine.';
-  show(`<section class="screen end">
-    <p class="big" tabindex="-1">${n} of 6</p>
-    <p class="under">times you checked instead of guessing</p>
-    <p class="line">${line} Two of the six were real: Emma at 4:05 and Daniel at 9:10. Checking cost nothing either way.</p>
-    <div class="rule"><h2>The one rule</h2><p>When a message asks for money, a code or a secret, check another way. Call the number you already have, open the app yourself, or ask for your family word.</p></div>
-    <div class="word"><h2>Pick a family word</h2>
-      <p>A word only your family knows, never posted anywhere. If "family" calls in a panic, ask for it. <a href="${SRC.fbi[1]}">The FBI recommends it.</a></p>
-      <label class="sr" for="w">Family word</label><input id="w" placeholder="marmalade" autocomplete="off" spellcheck="false" maxlength="40">
-      <button class="primary" data-send>Send it to my family</button>
-    </div>
-    <div class="row"><button data-share>Share my result</button><button data-again>Play again</button></div>
-    <p class="small copied" hidden></p>
-  </section>`);
-  const note = app.querySelector('.copied');
+  P.ending();
+  hud.innerHTML = '';
+  const line = checks === 7 ? 'Every visitor, every time.' : checks >= 5 ? 'Most of the time. The rest were guesses.' : 'The rest were guesses, and scammers count on guesses.';
+  set(`<p class="big" tabindex="-1">${checks} of 7</p>
+    <p class="under">visitors Grandma checked before acting. ${caught} masks left on her porch.</p>
+    <p>${line}</p>
+    <div class="rule"><b>The habit:</b> when anyone asks for money, a code or secrecy, hang up and check another way.</div>
+    <div class="word"><label for="w">Pick a family word, one you never post anywhere</label>
+      <div class="row"><input id="w" placeholder="tugboat" autocomplete="off" spellcheck="false" maxlength="40"><button data-send>Send to family</button></div></div>
+    <div class="row"><button class="go" data-share>Share my porch</button><button data-again>Play again</button></div>
+    <p class="fine copied" hidden></p>`, 'end');
+  const note = ui.querySelector('.copied');
   const share = async (text, url) => {
     if (navigator.share) { try { await navigator.share(url ? { text, url } : { text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    await navigator.clipboard?.writeText(url ? text + ' ' + url : text);
-    note.hidden = false; note.textContent = 'Copied. Paste it wherever you like.';
+    await navigator.clipboard?.writeText(url ? `${text} ${url}` : text); note.hidden = false; note.textContent = 'Copied.';
   };
-  app.querySelector('[data-send]').onclick = () => {
-    const w = app.querySelector('#w').value.trim() || 'marmalade';
-    share(`Our family word is "${w}". If anyone calls or texts as one of us asking for money, ask for it. Please don't post it anywhere.`);
-  };
-  app.querySelector('[data-share]').onclick = () => share(`I checked ${n} of 6 times. Could you tell a real message from a fake one?`, `${SITE}/r/${n}`);
-  app.querySelector('[data-again]').onclick = intro;
+  ui.querySelector('[data-send]').onclick = () => share(`Our family word is "${ui.querySelector('#w').value.trim() || 'tugboat'}". If anyone calls or texts as one of us asking for money, ask for it. Please don't post it anywhere.`);
+  ui.querySelector('[data-share]').onclick = () => share(`Grandma June checked ${checks} of 7 visitors. Who's at your door?`, `${SITE}/r/${checks}`);
+  ui.querySelector('[data-again]').onclick = () => { P.reset(); i = checks = caught = 0; next(); };
 }
 
-intro();
+start();
