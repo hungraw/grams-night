@@ -387,7 +387,7 @@ function act(k) {
   if (k === 'ask') return resolve(false, cur.ask[0], cur.ask[1]);
   if (k === 'word') return resolve(true, 'Asked for the family word', cur.word);
   if (k === 'trap') {
-    cur.trapped = true;
+    cur.trapped = true; ui.classList.add('trapped');
     ui.querySelector('.replies').innerHTML = `<p class="reply"><b>${esc(cur.who)}</b>${esc(cur.trap[1])}</p><p class="nudge">That proves nothing. A scammer can find answers like that.</p>`;
     ui.querySelector('.opts').innerHTML = callOpts(); wireCall();
     return;
@@ -472,10 +472,9 @@ function resolve(good, picked, out, voiced) {
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
     ${quote}
     ${!good && !real && s.lost ? `<p class="cost">${money(s.lost)} gone</p>` : ''}
-    ${s.trapped && !good ? '<p class="nudge">Asking a question didn\'t help: a scammer can find those answers.</p>' : ''}
     <p class="why">${s.why}</p>
-    ${s.src ? `<p class="src">${s.src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join('')}</p>` : ''}
-    <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button>${voiced ? '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>' : ''}</div></div></div>`, `result ${tone}${s.fake ? ' burning' : ''}`);
+    <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button>${voiced ? '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>' : ''}
+    ${s.src ? `<p class="src">Sources ${s.src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].split(':')[0]}</a>`).join(' · ')}</p>` : ''}</div></div></div>`, `result ${tone}${s.fake ? ' burning' : ''}`);
   const p = portrait(ui.querySelector('.portrait'), `art/${s.art}.webp`);
   if (voiced) {
     const say = () => { clip?.pause(); clip = voice(`voice/${s.voiced}.mp3`, 'line'); ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on')); follow(ui.querySelector('.sub'), s.voiced, clip); };

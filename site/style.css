@@ -13,7 +13,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #view{position:fixed;inset:0;overflow:hidden}
 #world{position:absolute;left:0;top:0;width:1300px;height:720px;transform-origin:0 0;cursor:pointer}
 #world>*{position:absolute}
-.ground{left:-4000px;right:-4000px;top:655px;height:3000px;background:linear-gradient(#1d2c44,#141f33 220px);border-top:2px solid #34496b}
+.ground{left:-4000px;right:-4000px;top:600px;height:3000px;background:radial-gradient(560px 46px at 4790px 56px,rgba(0,0,0,.55),transparent),linear-gradient(transparent,rgba(6,9,16,.6) 90px,rgba(6,9,16,.92) 300px);pointer-events:none}
 .house{left:300px;top:60px;width:978px;filter:drop-shadow(8px 10px 0 rgba(0,0,0,.32));pointer-events:none;z-index:1}
 .sit{left:620px;top:440px;width:200px;z-index:2;pointer-events:none}
 .sit[hidden]{display:none}
@@ -119,7 +119,13 @@ body.bars #goal{opacity:0}
 .sub .w:not(.on){color:#f4e9d444}
 .reply{font:400 italic clamp(19px,1.9vw,25px)/1.3 var(--serif);color:var(--cream)}
 .reply b{font:600 12px Fredoka;font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-right:8px}
-.nudge{font:500 16px Fredoka;color:var(--amber)}
+.nudge,.why{align-self:flex-start;max-width:640px;font:600 18px/1.35 Fredoka;color:var(--navy);background:var(--cream);padding:10px 16px 11px;clip-path:polygon(0 3%,99% 0,100% 95%,1% 100%);filter:drop-shadow(4px 5px 0 rgba(0,0,0,.55));rotate:-.4deg}
+.why{font-size:clamp(18px,1.7vw,21px)}
+.why::before,.nudge::before{content:'Remember';display:block;font:600 11px Fredoka;letter-spacing:.2em;text-transform:uppercase;color:#1d2b4799;margin-bottom:2px}
+.nudge::before{content:'Careful';color:#c4432a}
+/* after a trap question the original line has been heard: let the reply and the lesson lead */
+.trapped .body>.sub{font-size:clamp(17px,1.5vw,20px);opacity:.5}
+.trapped .body>.label{display:none}
 .opts{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}
 .call .opts{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}
 .call.ready .opts{opacity:1;transform:none;pointer-events:auto}
@@ -152,8 +158,7 @@ body.bars #goal{opacity:0}
 .verdict{font:400 italic clamp(40px,4.6vw,64px)/.95 var(--serif)}
 .good .verdict{color:var(--mint)}.bad .verdict{color:var(--coral)}.meh .verdict{color:var(--amber)}
 .cost{font:600 13px Fredoka;letter-spacing:.2em;text-transform:uppercase;color:var(--coral)}
-.why{font:500 18px/1.4 Fredoka;color:var(--cream)}
-.src{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--dim)}
+.src{margin-left:auto;font:500 12px Fredoka;color:#f4e9d466}.src a{color:#f4e9d499;text-decoration-color:#f4e9d433;text-underline-offset:3px}.src a:hover{color:var(--cream)}
 .result.burning .body>*{animation:fade .45s 1.4s both}
 
 /* ---- the end: credits over the house */
@@ -198,3 +203,4 @@ body.bars #goal{opacity:0}
 .nw{white-space:nowrap}
 .spot .hit{position:absolute;inset:-12px -4px}
 @media (min-width:900px){#ui:not(.end){min-height:min(330px,40vh)}}
+.replies{display:flex;flex-direction:column;gap:12px}.replies:empty{display:none}
