@@ -24,8 +24,10 @@ export function loop(name, vol, to = amb) {
 }
 
 // starts once the player has clicked: rain, music, and the odd roll of thunder
+let started = false;
 export function night() {
   init(); ctx.resume();
+  if (started) return; started = true;  // once per visit: Play again must not stack a second rain and music
   const go = () => {
     if (!buf.rain) return setTimeout(go, 300);
     rainSrc = loop('rain', .55);

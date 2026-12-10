@@ -562,6 +562,9 @@ async function end() {
 
 // preload the walk frames and the other poses so nothing flashes
 [...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp'].forEach(s => { new Image().src = s; });
+// browsers only allow sound after a click, tap or key, so the first one anywhere starts the rain and music
+const wake = () => { night(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); };
+addEventListener('pointerdown', wake); addEventListener('keydown', wake);
 const go = startEl.querySelector('[data-go]');
 go.onclick = begin;
 Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => i.onload = i.onerror = r))).then(() => {
