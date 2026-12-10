@@ -2,13 +2,13 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:var(--night);font:17px/1.4 Fredoka,system-ui,sans-serif;color:var(--ink)}
 ::selection{background:var(--coral);color:#fff}
-#sky{position:fixed;inset:-8%;background:url(art/street.webp) center 70%/cover;filter:brightness(.45) saturate(.8) blur(1.5px);will-change:transform}
+#sky{position:fixed;inset:-8%;background:url(art/street.webp) center 70%/cover;filter:brightness(.45) saturate(.8) blur(2.5px);will-change:transform}
 #rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #view{position:fixed;inset:0;perspective:1400px;overflow:hidden}
 #world{position:absolute;left:0;top:0;width:1300px;height:720px;transform-origin:0 0;cursor:pointer}
 #world>*{position:absolute}
 .ground{left:-4000px;right:-4000px;top:655px;height:3000px;background:linear-gradient(#1d2c44,#141f33 220px);border-top:2px solid #34496b}
-.reflect{left:300px;top:676px;width:978px;transform:scaleY(-1);transform-origin:50% 0;opacity:.24;filter:blur(2.5px) saturate(.8);-webkit-mask-image:linear-gradient(to top,#000,transparent 55%);mask-image:linear-gradient(to top,#000,transparent 55%);pointer-events:none}
+.reflect{left:300px;top:665px;width:978px;transform:scaleY(-1);opacity:.32;filter:blur(2px) saturate(.85);-webkit-mask-image:linear-gradient(to top,#000,transparent 55%);mask-image:linear-gradient(to top,#000,transparent 55%);pointer-events:none}
 .house{left:300px;top:60px;width:978px;filter:drop-shadow(8px 10px 0 rgba(0,0,0,.32));pointer-events:none;z-index:1}
 .doorway{left:369px;top:389px;width:56px;height:240px;background:linear-gradient(#0a1220,#1f3150 70%,#2a3d5e);box-shadow:inset 6px 0 10px rgba(0,0,0,.5)}
 .door{left:369px;top:389px;width:56px;height:240px;transform-origin:0 50%;transition:transform 1s cubic-bezier(.35,1.25,.45,1);z-index:2;pointer-events:none;border-right:0 solid #10182a}
