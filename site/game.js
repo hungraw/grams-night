@@ -11,58 +11,78 @@ const SRC = {
   ssa: ['SSA: Social Security never suspends your number', 'https://oig.ssa.gov/scam-alerts/2025-07-17-warning-issued-for-widespread-social-security-phone-scams/'],
 };
 
-// check: what actually proves it. call:<name> = ring their real number, card = the bank's number, web:ssa = look it up yourself
-// voiced/heard: the clip and words of whoever answers the real number
+// check: the main way to prove it (hints point here). also: other ways that work. call:<name> = their real number, card = the bank's number,
+// web:ssa / web:bank = look it up on the laptop, chat = the family chat. stall: [reply when you say you'll call back, true if that gives the scam away]
+// voiced/heard: the clip and words of whoever answers the real number. fell: what went wrong, for the end screen
 const CALLS = [
   { key: 'danny-fake', bed: 'road', voiced: 'found-danny', by: 'Danny, at home', lost: 900, art: 'danny', who: 'Danny', via: 'phone', id: 'Grandson · new number', fake: true, family: true, src: ['voice', 'fbi'],
     line: 'Grandma, it\'s me, Danny. I\'m okay, but I crashed the car. They\'re towing it and I need $900 right now. Please don\'t tell Mom. Can you send it to the driver\'s Zelle?',
     ask: ['Send the $900', 'Danny was home all night. Someone copied his voice from a video he posted.'],
     trap: ['Ask what his dog is called', 'Biscuit! Grandma, please, they\'re waiting.'],
-    check: 'call:danny', heard: 'Grandma? Hey! I\'m at home watching the game. I didn\'t crash anything. Are you okay?',
+    stall: ['No! Grandma, it has to be now. Please!', true],
+    check: 'call:danny', also: ['chat'], heard: 'Grandma? Hey! I\'m at home watching the game. I didn\'t crash anything. Are you okay?',
+    chat: 'Danny, 10 minutes ago: "Watching the game at home. Go Bears!"',
     word: '"Our what? Grandma, there\'s no time for games!" The line goes dead.',
     again: 'Grandma? Please, they\'re about to tow it!',
-    why: 'A voice you know isn\'t proof any more. Call the number you already have.' },
+    why: 'A voice you know is not proof. Call them on the number you already have.',
+    fell: 'You sent $900 to a fake Danny.' },
   { key: 'emma', voiced: 'found-emma', by: 'Emma, on her own phone', lost: 0, art: 'emma', who: 'Emma', via: 'laptop', id: 'Granddaughter · voice message', fake: false, family: true,
     line: 'Hi Grandma! I\'m $40 short for my concert ticket. Could you Venmo me? I\'ll pay you back Sunday, promise.',
-    ask: ['Send the $40', 'It really was Emma. This time you got lucky.'],
-    check: 'call:emma', heard: 'Gran, it\'s me! Yes, that was me. Thank you, you\'re the best!',
-    word: '"Tugboat! Love you, Gran." You send the $40.',
+    ask: ['Send the $40', 'It really was Emma. You were lucky this time.'],
+    stall: ['Sure, Gran, no rush! Whenever you can.', false],
+    check: 'call:emma', also: ['chat'], heard: 'Gran, it\'s me! Yes, that was me. Thank you, you\'re the best!',
+    chat: 'Emma, this morning: "Concert on Friday!! Still $40 short lol"',
+    word: '"Tugboat! Love you, Gran." It\'s really her. You send the $40.',
     again: 'Grandma? Did you get my message?',
-    why: 'Checking real family takes ten seconds. They won\'t mind.' },
+    why: 'Checking takes ten seconds. Real family won\'t mind.',
+    fell: 'You sent Emma $40 without checking. It was really her, but you couldn\'t know that.' },
   { key: 'mark', voiced: 'found-mark', by: 'Mark, on his real number', lost: 0, art: 'mark', who: 'Mark Ruiz', via: 'laptop', id: 'Old friend · message', fake: true, src: ['code'],
     line: 'Hey June! Silly me, I sent my login code to your phone by mistake. Could you read it back to me? It just came through.',
     ask: ['Send him the code', 'That code was for your account. Whoever took over Mark\'s account now has yours too.'],
     trap: ['Reply "Is this really you?"', 'Yes it\'s me lol, hurry.'],
-    check: 'call:mark', heard: 'June! No, that wasn\'t me. My account got hacked this morning. Don\'t send anybody anything!',
+    stall: ['ok no worries, whenever you can :)', false],
+    check: 'call:mark', also: ['chat'], heard: 'June! No, that wasn\'t me. My account got hacked this morning. Don\'t send anybody anything!',
+    chat: 'Mark, this morning: "Someone hacked my account. Ignore any messages from me!"',
     again: 'June? The code, quick, it expires!',
-    why: 'A code sent to your phone unlocks your account. Never give it to anyone.' },
+    why: 'Never share a code sent to your phone. Not with anyone.',
+    fell: 'You sent the code to whoever hacked Mark. Now they have your account too.' },
   { key: 'jim', voiced: 'found-jim', by: 'Pastor Jim, on his real number', lost: 400, art: 'jim', who: 'Pastor Jim', via: 'laptop', id: 'Email from his real address', fake: true, src: ['gift'],
     line: 'June, I\'m in a meeting and can\'t talk long. A family from church lost everything in a fire. Could you buy four Apple gift cards, $100 each, and send me photos of the backs?',
-    ask: ['Buy the gift cards', '$400 gone the moment you sent the numbers. Someone had taken over Pastor Jim\'s email.'],
+    ask: ['Buy the gift cards', 'Someone had taken over Pastor Jim\'s email. The $400 was gone the moment you sent the card numbers.'],
     trap: ['Reply to the email to ask', 'Bless you, June. Please hurry.'],
+    stall: ['Bless you. Tomorrow is fine, June.', false],
     check: 'call:jim', heard: 'June? There was no fire, thank God. Someone has been in my email all day. Please don\'t buy anything.',
     again: 'June, did you get the cards?',
-    why: 'Anyone who asks to be paid in gift cards is a scammer.' },
+    why: 'Only scammers ask to be paid in gift cards.',
+    fell: 'You bought $400 of gift cards for a fake Pastor Jim.' },
   { key: 'ssa', bed: 'callcentre', by: 'ssa.gov, typed in yourself', lost: 0, art: 'ssa', who: 'Social Security', via: 'phone', id: 'Caller ID: SSA', fake: true, src: ['ssa'],
     line: 'This is the Social Security Administration. Your Social Security number has been suspended because of suspicious activity. Log in at the link I\'m sending you today, or your benefits will stop.',
     ask: ['Log in at his link', 'The site was a copy. He now has your Social Security number and password.'],
     trap: ['Ask for his badge number', 'Badge 4471. Now log in, Ma\'am.'],
+    stall: ['Ma\'am, if you hang up, your benefits stop today.', true],
     check: 'web:ssa', heard: 'Your account is fine. Social Security never suspends numbers.',
     again: 'Ma\'am, your benefits stop today unless you log in.',
-    why: 'Social Security will never threaten to suspend your number.' },
+    why: 'Social Security never threatens to stop your benefits. Look it up yourself.',
+    fell: 'You logged in on a fake Social Security site.' },
   { key: 'bank', bed: 'callcentre', voiced: 'found-bank', by: 'The real Harbor Bank', lost: 4800, art: 'bank', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank', fake: true, src: ['spoof', 'code'],
     line: 'Good evening, this is Mike from the Harbor Bank fraud team. We just stopped a $1,249 charge in Phoenix. I\'m texting you a code now. Read it back so I know it\'s you.',
     ask: ['Read him the code', 'The code let him into your account, and your savings went with him.'],
     trap: ['Ask him to confirm your address', 'Of course. 14 Alder Lane, Ma\'am. Now, the code?'],
-    check: 'card', heard: 'Harbor Bank, how can I help? No, we haven\'t called you tonight, and we\'d never ask you for a code. Your account is fine.',
+    stall: ['Ma\'am, the code expires in two minutes. We must do this now.', true],
+    check: 'card', also: ['web:bank'], heard: 'Harbor Bank, how can I help? No, we haven\'t called you tonight, and we\'d never ask you for a code. Your account is fine.',
+    web: 'No charge in Phoenix. No fraud alert. Everything is normal.',
     again: 'Ma\'am, the code expires in two minutes.',
-    why: 'Caller ID can show any number. Your bank will never ask you to read out a code.' },
+    why: 'Caller ID can be faked. Your bank will never ask you to read out a code.',
+    fell: 'You read your code to a fake bank. They emptied your account.' },
   { key: 'bank-real', voiced: 'found-bankreal', by: 'Harbor Bank, the number on your card', lost: 0, art: 'bankrep', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank · automated', fake: false,
     line: 'Hello. This is an automated fraud alert from Harbor Bank about a charge on your card. We will never ask for a code or your PIN. Please call the number on the back of your card.',
-    ask: ['Press 1: "That charge wasn\'t me"', 'It really was Harbor Bank, and the card is frozen. This time you got lucky.'],
-    check: 'card', heard: 'Harbor Bank. Yes, that alert was from us. We\'ve frozen the card, and a new one is in the post.',
+    ask: ['Press 1: "That charge wasn\'t me"', 'It really was Harbor Bank. You were lucky this time.'],
+    stall: ['This message will repeat. Please call the number on the back of your card.', false],
+    check: 'card', also: ['web:bank'], heard: 'Harbor Bank. Yes, that alert was from us. We\'ve frozen the card, and a new one is in the post.',
+    web: 'Fraud alert: a $1,249 charge in Phoenix, blocked. Your card is frozen and a new one is on its way.',
     again: 'This is Harbor Bank. Please call the number on the back of your card.',
-    why: 'A real bank tells you to call the number on your card. A scammer keeps you on the line.' },
+    why: 'A real bank tells you to call the number on your card. So do that.',
+    fell: 'You pressed 1 without checking. It was really your bank, but you couldn\'t know that.' },
 ];
 const BOOK = {
   danny: ['Danny', '555-0142', 'Hey Grandma! All good?'],
@@ -241,12 +261,12 @@ function guide(mode) {
     if (n < 2) point(cur.via); else hintT.push(setTimeout(() => point(cur.via), 7000));
   } else if (mode === 'check') {
     const way = WAY[cur.check];
-    goal(`Is it really ${cur.who}?`, 'Find a way to check. Click things in the house to use them.');
+    goal(`Is it really ${cur.who}?`, 'Find a way to check. Try things around the house.');
     const slow = n < 2 ? 1 : 2;
     hintT.push(setTimeout(() => ['book', 'bag', 'laptop', 'fridge'].forEach(k => spots[k].classList.add('hint')), 7000 * slow));
     hintT.push(setTimeout(() => { clearHints(); spots[way].classList.add('hint'); point(way); goal(`Is it really ${cur.who}?`, HINT[way]); }, 17000 * slow));
   } else if (mode === 'wait') {
-    goal('A quiet moment.', 'Sit in the armchair to wait for the next call, or look around');
+    goal('A quiet moment.', 'Sit in the armchair to wait for the next call.');
     hintT.push(setTimeout(() => spots.chair.classList.add('hint'), 2500));
   } else if (mode === 'door') {
     goal('The doorbell. At this hour?', 'Click the front door'); point('door');
@@ -346,8 +366,9 @@ function next() {
 
 function callOpts() {
   const acts = [['ask', cur.ask[0]], ...(cur.trap && !cur.trapped ? [['trap', cur.trap[0]]] : []), ...(hasWord && cur.family ? [['word', 'Ask for the family word']] : []),
+    ...(cur.stall && !cur.stalled ? [['stall', cur.via === 'phone' ? 'Say you\'ll call back later' : 'Reply "Can it wait till tomorrow?"']] : []),
     ['hang', cur.via === 'phone' ? 'Hang up' : 'Close it']];
-  cur.order ??= shuffle(['ask', 'trap', 'word', 'hang']);
+  cur.order ??= shuffle(['ask', 'trap', 'word', 'stall', 'hang']);
   return cur.order.map(k => acts.find(a => a[0] === k)).filter(Boolean).map(([k, t], i) => opt(i + 1, esc(t), `data-k="${k}"`)).join('') + '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>';
 }
 function wireCall() {
@@ -388,9 +409,18 @@ async function answer() {
 function act(k) {
   if (k === 'ask') return resolve(false, cur.ask[0], cur.ask[1]);
   if (k === 'word') return resolve(true, 'Asked for the family word', cur.word);
+  if (k === 'stall') {
+    cur.stalled = true;
+    const [reply, tell] = cur.stall;
+    // a scammer can't wait: the pressure gives them away
+    if (tell) { cur.whyNow = 'Real family and real banks can always wait. A caller who can\'t is a scammer.'; return resolve(true, 'Said you\'d call back later', reply, false, cur.who); }
+    ui.querySelector('.replies').innerHTML = `<p class="reply"><b>${esc(cur.who)}</b>${esc(reply)}</p><p class="nudge">${cur.fake ? 'They\'re happy to wait. That still doesn\'t prove who they are.' : 'Real people can wait. Still, check before you pay.'}</p>`;
+    ui.classList.add('trapped'); ui.querySelector('.opts').innerHTML = callOpts(); wireCall();
+    return;
+  }
   if (k === 'trap') {
     cur.trapped = true; ui.classList.add('trapped');
-    ui.querySelector('.replies').innerHTML = `<p class="reply"><b>${esc(cur.who)}</b>${esc(cur.trap[1])}</p><p class="nudge">That proves nothing. A scammer can find answers like that.</p>`;
+    ui.querySelector('.replies').innerHTML = `<p class="reply"><b>${esc(cur.who)}</b>${esc(cur.trap[1])}</p><p class="nudge">That proves nothing. Scammers can find things like that online.</p>`;
     ui.querySelector('.opts').innerHTML = callOpts(); wireCall();
     return;
   }
@@ -413,7 +443,7 @@ async function dial(who) {
   if (cur && cur.answered && cur.check === (who === 'bank' ? 'card' : 'call:' + who)) return resolve(true, who === 'bank' ? 'Called the number on your card' : `Called ${name}'s real number`, cur.heard, true);
   phase = 'free';
   bars(top, `<div class="inner"><div class="body"><p class="sub">${esc(who === 'bank' ? 'Harbor Bank. Everything looks normal on your account.' : BOOK[who][2])}</p>
-    ${cur?.answered ? `<p class="nudge">That doesn't tell you who just called. Who did the caller say they were?</p>` : ''}
+    ${cur?.answered ? `<p class="nudge">That doesn't tell you who just called. Call the person they said they were.</p>` : ''}
     <div class="opts">${opt(1, 'Hang up', 'data-x')}</div></div></div>`, 'panel');
   ui.querySelector('[data-x]').onclick = () => { hideCard(); pose('walk'); play('hangup', { vol: .7 }); };
 }
@@ -443,43 +473,48 @@ async function use(k) {
       <div class="opts">${opt(1, 'Call the number on the card', 'data-call')}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelector('[data-call]').onclick = () => dial('bank');
   } else if (k === 'laptop') {
-    bars(top('The browser is open', 'Laptop'), `<div class="inner"><div class="body"><p class="sub">Type an address in yourself.</p>
-      <div class="opts">${opt(1, 'Open your email', 'data-site="mail"')}${opt(2, 'Type harborbank.com', 'data-site="bank"')}${opt(3, 'Type ssa.gov', 'data-web')}${CLOSE}</div></div></div>`, 'panel');
-    ui.querySelectorAll('[data-site]').forEach(b => b.onclick = () => {
-      const mail = b.dataset.site === 'mail';
-      bars(top(mail ? 'Your inbox' : 'harborbank.com', mail ? 'Email' : 'Harbor Bank'), `<div class="inner"><div class="body"><p class="sub">${mail ? 'Nothing new since this morning.' : 'Your accounts look normal. The website can\'t tell you who has been calling.'}</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
+    bars(top('Your laptop', 'What do you look up?'), `<div class="inner"><div class="body">
+      <div class="opts">${opt(1, 'The family chat', 'data-site="chat"')}${opt(2, 'Your bank account', 'data-site="web:bank"')}${opt(3, 'ssa.gov', 'data-web data-site="web:ssa"')}${CLOSE}</div></div></div>`, 'panel');
+    const LOOK = {
+      chat: ['Family chat', 'Opened the family chat', 'Nothing new from anyone tonight.'],
+      'web:bank': ['harborbank.com', 'Checked your bank account yourself', 'Everything looks normal.'],
+      'web:ssa': ['ssa.gov', 'Looked it up yourself on ssa.gov', 'Your account is fine.'],
+    };
+    ui.querySelectorAll('[data-site]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.site, [title, picked, plain] = LOOK[id];
+      play('typing', { vol: .8 }); phase = 'busy'; await wait(1100);
+      if (cur?.answered && (cur.check === id || cur.also?.includes(id)))
+        return resolve(true, picked, id === 'web:ssa' ? cur.heard : id === 'chat' ? cur.chat : cur.web, false, title);
+      phase = 'free';
+      bars(top('Your laptop', title), `<div class="inner"><div class="body"><p class="sub">${plain}</p>
+        ${cur?.answered ? `<p class="nudge">That doesn't tell you who just ${cur.via === 'phone' ? 'called' : 'wrote'}. Try another way.</p>` : ''}
+        <div class="opts">${CLOSE}</div></div></div>`, 'panel');
       ui.querySelector('[data-x]').onclick = () => hideCard();
     });
-    ui.querySelector('[data-web]').onclick = async () => {
-      play('typing', { vol: .8 }); phase = 'busy'; await wait(1300);
-      if (cur?.answered && cur.check === 'web:ssa') return resolve(true, 'Looked it up yourself on ssa.gov', cur.heard);
-      phase = 'free';
-      bars(top('ssa.gov', 'Social Security'), `<div class="inner"><div class="body"><p class="sub">Your account is fine. Nothing to do.</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
-      ui.querySelector('[data-x]').onclick = () => hideCard();
-    };
   } else if (k === 'fridge') {
     hasWord = true;
     bars(top('On the fridge', 'A note'), `<div class="inner"><div class="body"><div class="note">Our family word<b>tugboat</b>Never post it anywhere.</div>
-      <p class="why">Remember it. If someone says they're family, you can ask for it.</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
+      <p class="why">If a caller says they're family, ask them for it.</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
   } else if (k === 'door') { goal('Nobody there. Just rain.', goalNow[1]); return; }
   ui.querySelector('[data-x]')?.addEventListener('click', () => hideCard());
 }
 
-function resolve(good, picked, out, voiced) {
+function resolve(good, picked, out, voiced, saidBy) {
   stopRinging(); clearTimers(); clearHints(); clearInterval(callT); phase = 'busy';
   const s = cur, real = !s.fake;
   if (good) checks++;
   if (!good && !real) lost += s.lost;
-  log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who, picked, s.why]);
+  log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who, s.fell, s.why]);
   const verdict = good ? (real ? `It really is ${s.who}.` : 'Mask off.') : real ? 'Lucky guess.' : 'Scammed.';
   const tone = good ? 'good' : real ? 'meh' : 'bad';
-  const quote = voiced ? `<p class="label">${esc(s.by)}</p>${subHTML(out)}` : out === s.heard ? `<p class="label">${esc(s.by)}</p><p class="sub">${esc(out)}</p>` : `<p class="sub">${esc(out)}</p>`;
+  const by = voiced || out === s.heard ? s.by : saidBy;
+  const quote = `${by ? `<p class="label">${esc(by)}</p>` : ''}${voiced ? subHTML(out) : `<p class="sub">${esc(out)}</p>`}`;
   bars(callTop(s), `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
     <p class="label">${esc(picked)}</p>
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
     ${quote}
     ${!good && !real && s.lost ? `<p class="cost">${money(s.lost)} gone</p>` : ''}
-    <p class="why">${s.why}</p>
+    <p class="why">${s.whyNow || s.why}</p>
     <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button>${voiced ? '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>' : ''}
     ${s.src ? `<p class="src">Sources ${s.src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].split(':')[0]}</a>`).join(' · ')}</p>` : ''}</div></div></div>`, `result ${tone}${s.fake ? ' burning' : ''}`);
   const p = portrait(ui.querySelector('.portrait'), `art/${s.art}.webp`);
@@ -541,13 +576,15 @@ async function end() {
   phase = 'end'; focusX = OX + 760;
   await wait(700);
   const T = CALLS.length, missed = log.filter(l => l[1] !== 'good');
-  const line = checks === T ? 'Every call, every time.' : checks >= 5 ? 'Most of the time. The rest were guesses.' : 'The rest were guesses, and scammers count on guesses.';
+  const line = checks === T ? 'You checked every call. That is exactly what to do.' : checks >= 5 ? 'Good night\'s work. The calls below are the ones to learn from.' : 'Most calls went unchecked. Here is what to do next time.';
   bars('', `<div class="col"><p class="label">The night is over</p>
     <p class="big" tabindex="-1">${checks} <i>of</i> ${T}</p>
-    <p class="label">calls checked before acting · ${caught} ${caught === 1 ? 'mask' : 'masks'} on the fridge${lost ? ` · ${money(lost)} lost` : ''}</p>
+    <p class="caption">calls checked</p>
     <div class="recap">${log.map(([a, t, w]) => `<span class="${t}" title="${esc(w)}" style="background-image:url(art/${a}.webp)"></span>`).join('')}</div>
-    ${missed.length ? `<ul class="missed">${missed.map(([a, t, w, p, why]) => `<li class="${t}"><b>${esc(w)}</b> ${t === 'bad' ? `You chose “${esc(p)}”.` : 'You didn\'t check. It was real this time.'} <span>${why}</span></li>`).join('')}</ul>` : ''}
-    <p class="rule">${line} When anyone asks for money, a code or secrecy, hang up and check another way.</p>
+    <p class="stats"><span>${caught} ${caught === 1 ? 'scammer' : 'scammers'} caught</span>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}</p>
+    <p class="rule">${line}</p>
+    ${missed.length ? `<ul class="missed">${missed.map(([a, t, w, fell, why]) => `<li class="${t}"><i style="background-image:url(art/${a}.webp)"></i><p><b>${esc(fell)}</b>${why}</p></li>`).join('')}</ul>` : ''}
+    <p class="why">If anyone asks for money, a code or secrecy, hang up and check another way.</p>
     <div class="word"><label for="w">Pick a family word for your own family. Never post it anywhere.</label>
       <div class="row"><input id="w" placeholder="tugboat" autocomplete="off" spellcheck="false" maxlength="40"><div class="opts"><button data-send><kbd>↵</kbd>Send to family</button></div></div></div>
     <div class="opts">${opt(1, 'Share my score', 'data-share', 'go')}${opt(2, 'Play again', 'data-again')}</div>
