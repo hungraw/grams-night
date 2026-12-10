@@ -31,7 +31,7 @@ html,body{height:100%;overflow:hidden;background:var(--night);font:17px/1.4 Fred
 .spot:hover .tag,.spot:focus-visible .tag{opacity:1}
 .spot.alert .tag{opacity:1;background:#ffe1d8;color:var(--red);animation:nudge .5s ease-in-out infinite alternate}
 .spot.alert{animation:glow 1s ease-in-out infinite alternate}
-@keyframes glow{from{box-shadow:0 0 0 2px rgba(255,107,74,.2)}to{box-shadow:0 0 0 4px var(--coral),0 0 30px rgba(255,107,74,.6)}}
+@keyframes glow{from{box-shadow:0 0 0 2px var(--paper)}to{box-shadow:0 0 0 5px var(--paper)}}
 @keyframes nudge{to{translate:-50% -12px}}
 #cap{position:fixed;z-index:3;left:50%;translate:-50% 0;bottom:34px;max-width:min(560px,92vw);text-align:center;color:var(--paper);font-weight:500;font-size:17px;background:rgba(20,30,50,.72);padding:8px 16px;border-radius:14px;opacity:0;transition:opacity .4s;pointer-events:none}
 #cap.on{opacity:1}
