@@ -336,14 +336,13 @@ function hideCard() {
 function closeCard() { if (phase === 'busy' || phase === 'call') return; hideCard(); clip?.pause(); clearInterval(callT); }
 const opt = (n, label, attr = '', cls = '') => `<button data-n="${n}" ${attr} class="${cls}"><kbd>${n}</kbd>${label}</button>`;
 const CLOSE = '<button class="quiet" data-x><kbd>Esc</kbd>Close</button>';
-const clock = () => { const m = 40 + n * 9; return `${9 + Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} PM`; };
 const callTop = s => `<p class="id">${esc(s.id)}<b>${esc(s.who)}</b></p><p class="t"><span>Call ${n + 1} of ${CALLS.length}</span></p>`;
 
 let muted = false;
 const muteBtn = $('#mute');
 muteBtn.onclick = () => { muted = !muted; mute(muted); muteBtn.setAttribute('aria-pressed', muted); muteBtn.querySelector('span').textContent = muted ? 'Sound off' : 'Sound on'; };
 const hudUpdate = () => {
-  hud.innerHTML = n < CALLS.length ? `<span class="clock">${clock()}</span><span>Call <b>${n + 1}</b> of ${CALLS.length}</span>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}${caught ? `<span class="fridge-count">Caught: <b>${caught}</b></span>` : ''}` : '';
+  hud.innerHTML = n < CALLS.length ? `<span>Call <b>${n + 1}</b> of ${CALLS.length}</span>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}${caught ? `<span class="fridge-count">Caught: <b>${caught}</b></span>` : ''}` : '';
 };
 
 // keys: numbers pick, R hears it again, Enter carries on, Esc closes
@@ -361,31 +360,26 @@ function coldOpen() {
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); phase = 'cold'; document.body.classList.add('coldopen');
   const top = '';
   const card = k => `<div class="vm" data-card="${k}">
-      <p class="label">Voicemail ${k.toUpperCase()}</p>
-      <canvas class="portrait" width="300" height="376"></canvas>
-      <button class="play" data-vm="${k}" aria-label="Play voicemail ${k.toUpperCase()}"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg></button>
-      <i class="bar"><i></i></i>
-      <button class="pick" data-pick="${k}" data-n="${k === 'a' ? 1 : 2}" disabled><kbd>${k === 'a' ? 1 : 2}</kbd>This is Danny</button>
+      <div class="face"><canvas class="portrait" width="300" height="376"></canvas>
+        <button class="play" data-vm="${k}" aria-label="Play voicemail ${k.toUpperCase()}"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg></button>
+        <i class="bar"><i></i></i></div>
+      <button class="pick" data-pick="${k}" data-n="${k === 'a' ? 1 : 2}"><kbd>${k === 'a' ? 1 : 2}</kbd>This is Danny</button>
     </div>`;
   bars(top, `<div class="inner"><div class="body">
-    <p class="label">Two voicemails from Danny</p>
-    <p class="ask">Which one is really Danny?</p>
-    <p class="label">Play both, then choose</p>
+    <p class="ask">Two voicemails. Which one is really Danny?</p>
     <div class="vms">${card('a')}${card('b')}</div>
-    <p class="sub vm-sub"></p>
     <div class="opts"><button class="quiet" data-skip><kbd>S</kbd>Skip</button></div><div class="reveal"></div></div></div>`, 'panel cold');
   const faces = [...ui.querySelectorAll('.vm .portrait')].map(c => portrait(c, 'art/danny.webp'));
   const heard = new Set();
   const listen = k => {
     clip?.pause(); ui.querySelectorAll('.vm').forEach(c => c.classList.toggle('on', c.dataset.card === k));
-    ui.querySelector('.vm-sub').outerHTML = subHTML('Hi Grandma, it\'s Danny. Just calling to say hi. Call me back when you get this. Love you!').replace('class="sub"', 'class="sub vm-sub"');
-    clip = voice(`voice/vm-${k}.mp3`, 'line'); follow(ui.querySelector('.vm-sub'), `vm-${k}`, clip);
+    clip = voice(`voice/vm-${k}.mp3`, 'line');
     const bar = ui.querySelector(`[data-card="${k}"] .bar i`), a = clip;
     const tick = () => { if (a !== clip || !bar.isConnected) return; bar.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%'; if (!a.ended) requestAnimationFrame(tick); else { ui.querySelector(`[data-card="${k}"]`)?.classList.remove('on'); done(k); } };
     tick();
   };
   // you can choose once you have heard both
-  const done = k => { heard.add(k); if (heard.size === 2) ui.querySelectorAll('.pick').forEach(b => b.disabled = false); };
+  const done = k => { heard.add(k); if (heard.size === 2) ui.classList.add('heard'); };
   ui.querySelectorAll('[data-vm]').forEach(b => b.onclick = () => listen(b.dataset.vm));
   ui.querySelector('[data-skip]').onclick = begin;
   // whichever you pick, both burn away: neither was him
@@ -449,7 +443,6 @@ async function answer() {
     `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
     ${subHTML(first ? cur.line : cur.again)}
     <div class="replies">${cur.justRedialed ? '<p class="nudge">You called back the number that rang, and reached the same caller. Caller ID can be faked: use a number you already have.</p>' : ''}</div>
-    <p class="label">What do you do?</p>
     <div class="opts">${callOpts()}</div></div></div>`, 'call');
   clearInterval(callT); callT = setInterval(() => { const s = Math.floor((Date.now() - start) / 1000), el = topbar.querySelector('.tm'); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
   portrait(ui.querySelector('.portrait'), `art/${cur.art}.webp`);
@@ -565,7 +558,6 @@ function resolve(good, picked, out, voiced, saidBy) {
   const by = voiced || out === s.heard ? s.by : saidBy;
   const quote = `${by ? `<p class="label">${esc(by)}</p>` : ''}${voiced ? subHTML(out) : `<p class="sub">${esc(out)}</p>`}`;
   bars(callTop(s), `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
-    <p class="label">${esc(picked)}</p>
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
     ${good && s.fake && !caught ? '<p class="label">Their photo goes on your fridge, with every scammer you catch</p>' : ''}
     ${quote}
@@ -638,10 +630,9 @@ async function end() {
     <p class="big" tabindex="-1">${checks} <i>of</i> ${T}</p>
     <p class="caption">calls checked</p>
     <div class="recap">${log.map(([a, t, w]) => `<span class="${t}" title="${esc(w)}" style="background-image:url(art/${a}.webp)"></span>`).join('')}</div>
-    <p class="stats"><span>${caught} ${caught === 1 ? 'scammer' : 'scammers'} caught</span>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}</p>
+    ${lost ? `<p class="stats"><span class="lost">${money(lost)} lost</span></p>` : ''}
     <p class="rule">${line}</p>
     ${missed.length ? `<ul class="missed">${missed.map(([a, t, w, fell, why]) => `<li class="${t}"><i style="background-image:url(art/${a}.webp)"></i><p><b>${esc(fell)}</b>${why}</p></li>`).join('')}</ul>` : ''}
-    <p class="why">If anyone asks for money, a code or secrecy, hang up and check another way.</p>
     <div class="word"><label for="w">Pick a family word for your own family. Never post it anywhere.</label>
       <div class="row"><input id="w" placeholder="tugboat" autocomplete="off" spellcheck="false" maxlength="40"><div class="opts"><button data-send><kbd>↵</kbd>Send to family</button></div></div></div>
     <div class="opts">${opt(1, 'Share my score', 'data-share', 'go')}${opt(2, 'Play again', 'data-again')}</div>

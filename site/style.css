@@ -256,3 +256,18 @@ body.coldopen #world{opacity:0}
 @media (max-width:899px){.vm .portrait{width:110px;height:138px}#ui.cold{align-items:flex-start;padding-top:96px}}
 #ui.cold .vm .portrait{display:block}
 .revealed .ask,.revealed .ask~.label{display:none}
+
+/* opening, simplified: tap a face to hear it */
+.vm{background:none;box-shadow:none;padding:0;gap:14px}
+.vm .face{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1.5px #f4e9d422;transition:box-shadow .2s}
+.vm.on .face{box-shadow:0 0 0 3px var(--amber)}
+.vm .face .portrait{display:block;border-radius:0}
+.vm .face .play{position:absolute;left:50%;bottom:16px;translate:-50% 0;width:54px;height:54px}
+.vm .face .bar{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0}
+.revealed .vm .play,.revealed .vm .bar{display:none}
+.cold .vm .pick{visibility:hidden;opacity:0;transition:opacity .4s}
+.cold.heard .vm .pick{visibility:visible;opacity:1}
+.revealed .vm .pick{display:none}
+.vm .face .portrait{width:170px;height:213px}
+@media (max-width:899px){.vm .face .portrait{width:140px;height:175px}}
+#ui.cold[hidden]{display:none}
