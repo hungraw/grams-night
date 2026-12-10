@@ -216,3 +216,9 @@ body.bars #goal{opacity:0}
 .end ul.missed p{font:500 15px/1.35 Fredoka;color:var(--dim)}
 .end ul.missed b{display:block;color:var(--cream);font-weight:600}
 .end .why{align-self:center;text-align:left}
+
+/* pressure texts from a scammer */
+.bubble{position:absolute;z-index:4;transform:translate(-50%,-100%);max-width:230px;font:600 15px/1.3 Fredoka;color:var(--navy);background:#fff;padding:8px 12px 9px;clip-path:polygon(0 4%,99% 0,100% 94%,1% 100%);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45));animation:pop .3s cubic-bezier(.2,1.4,.4,1) both;pointer-events:none}
+.bubble.loud{background:var(--coral);color:#fff;font-size:17px}
+.bubble.out{opacity:0;transition:opacity .4s}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-80%) scale(.7)}}

@@ -15,7 +15,7 @@ const SRC = {
 // web:ssa / web:bank = look it up on the laptop, chat = the family chat. stall: [reply when you say you'll call back, true if that gives the scam away]
 // voiced/heard: the clip and words of whoever answers the real number. fell: what went wrong, for the end screen
 const CALLS = [
-  { key: 'danny-fake', bed: 'road', voiced: 'found-danny', by: 'Danny, at home', lost: 900, art: 'danny', who: 'Danny', via: 'phone', id: 'Grandson · new number', fake: true, family: true, src: ['voice', 'fbi'],
+  { key: 'danny-fake', push: ["Grandma??", "Please pick up, they're taking the car", "Grandma I'm scared. PLEASE"], bed: 'road', voiced: 'found-danny', by: 'Danny, at home', lost: 900, art: 'danny', who: 'Danny', via: 'phone', id: 'Grandson · new number', fake: true, family: true, src: ['voice', 'fbi'],
     line: 'Grandma, it\'s me, Danny. I\'m okay, but I crashed the car. They\'re towing it and I need $900 right now. Please don\'t tell Mom. Can you send it to the driver\'s Zelle?',
     ask: ['Send the $900', 'Danny was home all night. Someone copied his voice from a video he posted.'],
     trap: ['Ask what his dog is called', 'Biscuit! Grandma, please, they\'re waiting.'],
@@ -36,7 +36,7 @@ const CALLS = [
     again: 'Grandma? Did you get my message?',
     why: 'Checking takes ten seconds. Real family won\'t mind.',
     fell: 'You sent Emma $40 without checking. It was really her, but you couldn\'t know that.' },
-  { key: 'mark', voiced: 'found-mark', by: 'Mark, on his real number', lost: 0, art: 'mark', who: 'Mark Ruiz', via: 'laptop', id: 'Old friend · message', fake: true, src: ['code'],
+  { key: 'mark', push: ["June??", "code pls, quick", "it runs out in 1 min!!"], voiced: 'found-mark', by: 'Mark, on his real number', lost: 0, art: 'mark', who: 'Mark Ruiz', via: 'laptop', id: 'Old friend · message', fake: true, src: ['code'],
     line: 'Hey June! Silly me, I sent my login code to your phone by mistake. Could you read it back to me? It just came through.',
     ask: ['Send him the code', 'That code was for your account. Whoever took over Mark\'s account now has yours too.'],
     trap: ['Reply "Is this really you?"', 'Yes it\'s me lol, hurry.'],
@@ -46,7 +46,7 @@ const CALLS = [
     again: 'June? The code, quick, it expires!',
     why: 'Never share a code sent to your phone. Not with anyone.',
     fell: 'You sent the code to whoever hacked Mark. Now they have your account too.' },
-  { key: 'jim', voiced: 'found-jim', by: 'Pastor Jim, on his real number', lost: 400, art: 'jim', who: 'Pastor Jim', via: 'laptop', id: 'Email from his real address', fake: true, src: ['gift'],
+  { key: 'jim', push: ["June, are you there?", "The family is waiting. Please hurry.", "June, please. They have nothing tonight."], voiced: 'found-jim', by: 'Pastor Jim, on his real number', lost: 400, art: 'jim', who: 'Pastor Jim', via: 'laptop', id: 'Email from his real address', fake: true, src: ['gift'],
     line: 'June, I\'m in a meeting and can\'t talk long. A family from church lost everything in a fire. Could you buy four Apple gift cards, $100 each, and send me photos of the backs?',
     ask: ['Buy the gift cards', 'Someone had taken over Pastor Jim\'s email. The $400 was gone the moment you sent the card numbers.'],
     trap: ['Reply to the email to ask', 'Bless you, June. Please hurry.'],
@@ -55,7 +55,7 @@ const CALLS = [
     again: 'June, did you get the cards?',
     why: 'Only scammers ask to be paid in gift cards.',
     fell: 'You bought $400 of gift cards for a fake Pastor Jim.' },
-  { key: 'ssa', bed: 'callcentre', by: 'ssa.gov, typed in yourself', lost: 0, art: 'ssa', who: 'Social Security', via: 'phone', id: 'Caller ID: SSA', fake: true, src: ['ssa'],
+  { key: 'ssa', push: ["FINAL NOTICE: your benefits stop today", "Call back now or face arrest"], bed: 'callcentre', by: 'ssa.gov, typed in yourself', lost: 0, art: 'ssa', who: 'Social Security', via: 'phone', id: 'Caller ID: SSA', fake: true, src: ['ssa'],
     line: 'This is the Social Security Administration. Your Social Security number has been suspended because of suspicious activity. Log in at the link I\'m sending you today, or your benefits will stop.',
     ask: ['Log in at his link', 'The site was a copy. He now has your Social Security number and password.'],
     trap: ['Ask for his badge number', 'Badge 4471. Now log in, Ma\'am.'],
@@ -64,7 +64,7 @@ const CALLS = [
     again: 'Ma\'am, your benefits stop today unless you log in.',
     why: 'Social Security never threatens to stop your benefits. Look it up yourself.',
     fell: 'You logged in on a fake Social Security site.' },
-  { key: 'bank', bed: 'callcentre', voiced: 'found-bank', by: 'The real Harbor Bank', lost: 4800, art: 'bank', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank', fake: true, src: ['spoof', 'code'],
+  { key: 'bank', push: ["Harbor Bank: URGENT, call us back", "Your account locks in 10 minutes"], bed: 'callcentre', voiced: 'found-bank', by: 'The real Harbor Bank', lost: 4800, art: 'bank', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank', fake: true, src: ['spoof', 'code'],
     line: 'Good evening, this is Mike from the Harbor Bank fraud team. We just stopped a $1,249 charge in Phoenix. I\'m texting you a code now. Read it back so I know it\'s you.',
     ask: ['Read him the code', 'The code let him into your account, and your savings went with him.'],
     trap: ['Ask him to confirm your address', 'Of course. 14 Alder Lane, Ma\'am. Now, the code?'],
@@ -307,6 +307,15 @@ function stopRinging() {
   clearInterval(ringing.iv); const s = spots[ringing.k]; s.classList.remove('alert', 'missed'); s.querySelector('.tag').textContent = SPOT[ringing.k][5]; ringing = null;
 }
 
+// a text from the caller, popping up over the phone or laptop
+function bubble(k, text, i) {
+  if (!cur || phase === 'end') return;
+  const [x, y, w] = SPOT[k], b = document.createElement('div');
+  b.className = 'bubble' + (i > 1 ? ' loud' : ''); b.textContent = text;
+  Object.assign(b.style, { left: OX + x + w / 2 + 'px', top: OY + y - 64 - i * 8 + 'px', rotate: [-3, 2, -1.5][i % 3] + 'deg' });
+  world.append(b); ping(); setTimeout(() => b.classList.add('out'), 4200); setTimeout(() => b.remove(), 4700);
+}
+
 // ---- the letterbox: caller on top, subtitles and choices below
 function bars(top, html, cls) {
   clearTimeout(hideT);
@@ -429,7 +438,8 @@ function act(k) {
   if (cur.via === 'phone') play('hangup', { vol: .8 });
   guide('check');
   const back = () => { if (!cur || !cur.answered) return; if (phase !== 'free' || ringing || !ui.hidden) return later(back, 6000); alertSpot(cur.via, cur.via === 'phone' ? 'Ringing again' : 'Another message'); };
-  later(back, 32000);
+  later(back, Math.max(18000, 32000 - n * 2500));
+  (cur.push || []).forEach((t, i) => later(() => bubble(cur.via, t, i), 7000 + i * Math.max(5000, 8000 - n * 600)));
 }
 
 // a call to a real number
