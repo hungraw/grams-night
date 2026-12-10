@@ -223,5 +223,22 @@ body.bars #goal{opacity:0}
 .bubble.out{opacity:0;transition:opacity .4s}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-80%) scale(.7)}}
 .fridge .fhead{position:absolute;left:-6px;top:-22px;white-space:nowrap;font:600 11px Fredoka;letter-spacing:.06em;color:#fff;background:var(--coral);padding:2px 7px 3px;rotate:-4deg;clip-path:polygon(0 6%,100% 0,98% 100%,2% 92%)}
-.verdict.meh-v{color:var(--amber)}.verdict.bad-v{color:var(--coral)}
+.verdict.meh-v{color:var(--amber)}
 .verdict.good-v{color:var(--mint)}
+
+/* cold open: two voicemails side by side */
+.cold .ask{font:400 clamp(28px,3vw,40px)/1.1 var(--serif);color:var(--cream)}
+.vms{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:620px}
+.vm{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 14px;background:#141c2e;border-radius:14px;box-shadow:0 0 0 1.5px #f4e9d422;transition:box-shadow .2s}
+.vm.on{box-shadow:0 0 0 2.5px var(--amber)}
+.vm .play{width:64px;height:64px;border-radius:50%;background:var(--coral);display:grid;place-items:center;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.5));transition:transform .15s}
+.vm .play:hover{transform:scale(1.06)}
+.vm .play svg{width:26px;height:26px;fill:#fff;margin-left:3px}
+.vm .bar{display:block;width:100%;height:4px;border-radius:2px;background:#f4e9d422;overflow:hidden}
+.vm .bar i{display:block;height:100%;width:0;background:var(--amber)}
+.vm .pick{display:flex;align-items:center;gap:8px;font:600 16px Fredoka;color:var(--navy);background:#9fcbe9;padding:9px 14px 10px;clip-path:polygon(0 4%,99% 0,100% 94%,1% 100%);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.5))}
+.vm[data-card=b] .pick{background:#b5dcae}
+.vm .pick kbd{font:600 12px Fredoka;min-width:22px;height:22px;border-radius:5px;display:grid;place-items:center;background:var(--navy);color:var(--cream)}
+.vm .pick:disabled{opacity:.35;filter:none;cursor:default}
+.vm-sub:empty{display:none}
+@media (max-width:899px){.vms{gap:10px}.vm{padding:12px 8px}.vm .pick{font-size:14px;padding:8px 10px}.vm .pick kbd{display:none}}

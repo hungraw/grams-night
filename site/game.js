@@ -112,7 +112,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const money = v => '$' + v.toLocaleString('en-US');
 const WORDS = await fetch('voice/words.json').then(r => r.json()).catch(() => ({}));
 
-let flipped = false, scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
+let scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
@@ -352,7 +352,7 @@ addEventListener('keydown', e => {
   if (phase === 'intro' && e.key === 'Enter') return startEl.querySelector('[data-go]').click();
   if (ui.hidden) return;
   const k = e.key.toLowerCase();
-  const b = k === 's' ? ui.querySelector('[data-skip]') : /^[1-9]$/.test(k) ? ui.querySelector(`[data-n="${k}"]`) : k === 'r' ? ui.querySelector('[data-replay]') : k === 'enter' ? ui.querySelector('[data-go]') : k === 'escape' ? ui.querySelector('[data-x]') : null;
+  const b = k === 's' ? ui.querySelector('[data-skip]') : (k === 'a' || k === 'b') && phase === 'cold' ? ui.querySelector(`[data-vm="${k}"]`) : /^[1-9]$/.test(k) ? ui.querySelector(`[data-n="${k}"]`) : k === 'r' ? ui.querySelector('[data-replay]') : k === 'enter' ? ui.querySelector('[data-go]') : k === 'escape' ? ui.querySelector('[data-x]') : null;
   if (b && !(ui.classList.contains('call') && !ui.classList.contains('ready'))) { e.preventDefault(); b.click(); }
 });
 
@@ -360,19 +360,35 @@ addEventListener('keydown', e => {
 function coldOpen() {
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); phase = 'cold';
   const top = `<p class="id">Before the night starts<b>Two voicemails from Danny</b></p><p class="t"></p>`;
-  const say = k => { clip?.pause(); ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on')); clip = voice(`voice/vm-${k}.mp3`, 'line'); follow(ui.querySelector('.sub'), `vm-${k}`, clip); };
+  const card = k => `<div class="vm" data-card="${k}">
+      <p class="label">Voicemail ${k.toUpperCase()}</p>
+      <button class="play" data-vm="${k}" aria-label="Play voicemail ${k.toUpperCase()}"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg></button>
+      <i class="bar"><i></i></i>
+      <button class="pick" data-pick="${k}" data-n="${k === 'a' ? 1 : 2}" disabled><kbd>${k === 'a' ? 1 : 2}</kbd>This is Danny</button>
+    </div>`;
   bars(top, `<div class="inner"><div class="body">
-    <p class="label">Listen to both</p>
-    ${subHTML('Hi Grandma, it\'s Danny. Just calling to say hi. Call me back when you get this. Love you!')}
-    <div class="opts">${opt(1, '▶ Play A', 'data-vm="a"')}${opt(2, '▶ Play B', 'data-vm="b"')}</div>
-    <p class="label">Which one is really Danny?</p>
-    <div class="opts">${opt(3, 'A is Danny', 'data-pick')}${opt(4, 'B is Danny', 'data-pick')}${opt(5, 'Neither', 'data-pick="none"')}<button class="quiet" data-skip><kbd>S</kbd>Skip</button></div></div></div>`, 'panel');
-  ui.querySelectorAll('[data-vm]').forEach(b => b.onclick = () => say(b.dataset.vm));
+    <p class="ask">Which one is really Danny?</p>
+    <p class="label">Play both, then choose</p>
+    <div class="vms">${card('a')}${card('b')}</div>
+    <p class="sub vm-sub"></p>
+    <div class="opts"><button class="quiet" data-skip><kbd>S</kbd>Skip</button></div></div></div>`, 'panel cold');
+  const heard = new Set(), sub = ui.querySelector('.vm-sub');
+  const play = k => {
+    clip?.pause(); ui.querySelectorAll('.vm').forEach(c => c.classList.toggle('on', c.dataset.card === k));
+    sub.outerHTML = subHTML('Hi Grandma, it\'s Danny. Just calling to say hi. Call me back when you get this. Love you!').replace('class="sub"', 'class="sub vm-sub"');
+    clip = voice(`voice/vm-${k}.mp3`, 'line'); follow(ui.querySelector('.vm-sub'), `vm-${k}`, clip);
+    const bar = ui.querySelector(`[data-card="${k}"] .bar i`), a = clip;
+    const tick = () => { if (a !== clip) return; bar.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%'; if (!a.ended) requestAnimationFrame(tick); else { ui.querySelector(`[data-card="${k}"]`)?.classList.remove('on'); done(k); } };
+    tick();
+  };
+  // you can choose once you have heard both
+  const done = k => { heard.add(k); if (heard.size === 2) ui.querySelectorAll('.pick').forEach(b => b.disabled = false); };
+  ui.querySelectorAll('[data-vm]').forEach(b => b.onclick = () => play(b.dataset.vm));
   ui.querySelector('[data-skip]').onclick = begin;
-  ui.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
-    clip?.pause(); const right = b.dataset.pick === 'none';
+  ui.querySelectorAll('.pick').forEach(b => b.onclick = () => {
+    clip?.pause();
     bars(top, `<div class="inner"><div class="body">
-      <h2 tabindex="-1" class="verdict ${right ? 'good-v' : 'meh-v'}">${right ? 'Right. Neither.' : 'Neither was Danny.'}</h2>
+      <h2 tabindex="-1" class="verdict meh-v">Neither was Danny.</h2>
       <p class="sub">An AI made both from a few seconds of his voice. Every voice you hear tonight was made the same way.</p>
       <p class="why">You can't trust a voice. So tonight, before you send anything, you check.</p>
       <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Start the night</button></div></div></div>`, 'panel');
@@ -380,47 +396,9 @@ function coldOpen() {
   });
 }
 
-// ---- after the last call: switch sides and build a scam yourself
-const FLIP = {
-  who: [['Her grandson Danny', 'Grandma, it\'s me, Danny. I\'m in trouble.', 'danny'], ['Her bank', 'This is the Harbor Bank fraud team. There\'s a problem with your account.', 'bank'], ['Her old friend Mark', 'Hey June! It\'s Mark. I need a quick favor.', 'mark']],
-  rush: [['"It has to be right now"', 'It has to be right now.'], ['"Don\'t tell anyone"', 'Please don\'t tell anyone about this.'], ['"You have two minutes"', 'You only have two minutes.']],
-  pay: [['Send money by Zelle', 'Send it by Zelle.'], ['Buy gift cards', 'Buy gift cards and send me the numbers.'], ['Read out a code', 'Read me the code we just texted you.']],
-};
-function flip() {
-  flipped = true; phase = 'busy'; goal('');
-  const top = `<p class="id">Switch sides<b>You are the scammer</b></p><p class="t"></p>`, picks = [];
-  const steps = [['who', 'Who will you pretend to be?'], ['rush', 'How will you rush her?'], ['pay', 'How should she pay you?']];
-  const step = i => {
-    if (i === steps.length) return call();
-    const [k, q] = steps[i];
-    bars(top, `<div class="inner"><div class="body">
-      ${i === 0 ? '<p class="sub">You\'ve seen every trick tonight. Now build a scam of your own and try it on Grandma June.</p>' : `<p class="sub">${picks.map(p => esc(p[1])).join(' ')}</p>`}
-      <p class="label">${q}</p>
-      <div class="opts">${FLIP[k].map((o, j) => opt(j + 1, esc(o[0]), `data-f="${j}"`)).join('')}</div></div></div>`, 'panel');
-    ui.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { picks.push(FLIP[k][+b.dataset.f]); step(i + 1); });
-  };
-  const call = async () => {
-    const as = picks[0][2], real = CALLS.find(c => c.key === (as === 'danny' ? 'danny-fake' : as));
-    bars(top, `<div class="inner"><div class="body"><p class="label">Your call to Grandma June</p>
-      <p class="sub">${picks.map(p => esc(p[1])).join(' ')}</p></div></div>`, 'panel');
-    await walkTo(OX + SPOT.phone[4]); pose('phone'); juneEl.classList.remove('left'); ringtone(); await wait(3200);
-    play('hangup', { vol: .8 }); await wait(700);
-    bars(top, `<div class="inner"><div class="body">
-      <h2 tabindex="-1" class="verdict bad-v">Your scam failed.</h2>
-      <p class="label">She hung up and called ${as === 'bank' ? 'the number on her card' : `${as === 'danny' ? 'Danny' : 'Mark'}'s real number`}</p>
-      ${subHTML(real.heard)}
-      <p class="why">Every scam uses the same tricks: someone you trust, a rush, and a strange way to pay. Spot them, and you can beat any scam.</p>
-      <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button><button class="quiet" data-replay><kbd>R</kbd>Hear it again</button></div></div></div>`, 'panel');
-    const say = () => { clip?.pause(); ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on')); clip = voice(`voice/${real.voiced}.mp3`, 'line'); follow(ui.querySelector('.sub'), real.voiced, clip); };
-    say(); ui.querySelector('[data-replay]').onclick = say;
-    ui.querySelector('[data-go]').onclick = () => { clip?.pause(); hideCard(); pose('walk'); phase = 'free'; nextT = setTimeout(next, 1500); };
-  };
-  step(0);
-}
-
 // ---- the night
 function begin() {
-  clip?.pause(); hideCard(); flipped = false;
+  clip?.pause(); hideCard();
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); document.body.classList.add('playing');
   n = checks = caught = lost = 0; log = []; hasWord = false; phase = 'free'; hudUpdate();
   goal('You are Grandma June. A quiet night at home.', 'Click anywhere to walk. Click things to use them.');
@@ -430,7 +408,7 @@ function begin() {
 
 function next() {
   nextT = null; hudUpdate();
-  if (n >= CALLS.length) return flipped ? epilogue() : flip();
+  if (n >= CALLS.length) return epilogue();
   cur = { ...CALLS[n], answered: false, trapped: false };
   alertSpot(cur.via, cur.via === 'phone' ? 'Ringing' : 'New message');
   guide('ring');
