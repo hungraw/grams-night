@@ -1,70 +1,87 @@
-// Everything heard through Grandma's doorbell speaker: radio-thin voices that turn robotic when a mask comes off
-let ctx, dry, wet;
+// The night's sound: rain and music beds, recorded effects, and voices heard through the phone or the laptop
+let ctx, master, music, amb, fx, musicEl, rainSrc;
+const buf = {}, NAMES = ['rain', 'thunder', 'ring', 'pickup', 'hangup', 'doorbell', 'door', 'step', 'page', 'bag', 'typing', 'static', 'magnet', 'note', 'road', 'callcentre', 'ping', 'dial'];
 const curve = k => Float32Array.from({ length: 1024 }, (_, i) => { const x = i / 512 - 1; return Math.tanh(k * x) / Math.tanh(k); });
 const steps = n => Float32Array.from({ length: 1024 }, (_, i) => Math.round((i / 512 - 1) * n) / n);
-const noise = s => { const b = ctx.createBuffer(1, ctx.sampleRate * s, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
+const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
+const ramp = (g, v, s = .6) => { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + s); };
 
-function init() {
+export function init() {
   if (ctx) return;
   ctx = new AudioContext();
+  master = gain(1, ctx.destination); music = gain(.3, master); amb = gain(.5, master); fx = gain(.8, master);
+  NAMES.forEach(n => fetch(`sfx/${n}.mp3`).then(r => r.arrayBuffer()).then(a => ctx.decodeAudioData(a)).then(b => buf[n] = b).catch(() => {}));
+}
+export function play(name, { vol = 1, rate = 1, to } = {}) {
+  if (!ctx || !buf[name]) return;
+  const s = ctx.createBufferSource(); s.buffer = buf[name]; s.playbackRate.value = rate;
+  s.connect(gain(vol, to || fx)); s.start(); return s;
+}
+export function loop(name, vol, to = amb) {
+  if (!ctx || !buf[name]) return { stop() {} };
+  const s = ctx.createBufferSource(), g = gain(0, to); s.buffer = buf[name]; s.loop = true; s.connect(g); s.start(); ramp(g, vol, 1.5);
+  return { gain: g, stop() { ramp(g, 0, .5); setTimeout(() => s.stop(), 600); } };
 }
 
-export function voice(url) {
+// starts once the player has clicked: rain, music, and the odd roll of thunder
+export function night() {
+  init(); ctx.resume();
+  const go = () => {
+    if (!buf.rain) return setTimeout(go, 300);
+    rainSrc = loop('rain', .55);
+    musicEl = new Audio('sfx/music.mp3'); musicEl.loop = true; musicEl.volume = 1;
+    ctx.createMediaElementSource(musicEl).connect(music); musicEl.play().catch(() => {});
+    (function storm() { setTimeout(() => { play('thunder', { vol: .5 + Math.random() * .3, rate: .85 + Math.random() * .2 }); storm(); }, 35000 + Math.random() * 40000); })();
+  };
+  go();
+}
+// voices pull the beds down so every word is clear
+export function duck(on) { if (!ctx) return; ramp(music, on ? .08 : .3, on ? .4 : 1.4); ramp(amb, on ? .22 : .5, on ? .4 : 1.4); }
+export function mute(off) { if (ctx) ramp(master, off ? 0 : 1, .25); }
+
+// how: 'line' = an old phone, 'laptop' = small speakers, 'room' = in person. bed = what the caller's mic picks up behind them
+export function voice(url, how = 'line', bed) {
   init();
-  const el = new Audio(url);
-  const src = ctx.createMediaElementSource(el);
-  const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.frequency.value = 1600; band.Q.value = .8;
-  const drive = ctx.createWaveShaper(); drive.curve = curve(4);
-  dry = ctx.createGain(); dry.gain.value = 1;
-  const ring = ctx.createGain(); ring.gain.value = 0;
+  const el = new Audio(url), src = ctx.createMediaElementSource(el);
+  const sum = ctx.createGain(), out = gain(1, master);
+  const dry = ctx.createGain(), ring = ctx.createGain(), wet = ctx.createGain(); wet.gain.value = 0; ring.gain.value = 0;
+  src.connect(sum);
+  let bedSrc;
+  if (bed && buf[bed]) { bedSrc = ctx.createBufferSource(); bedSrc.buffer = buf[bed]; bedSrc.loop = true; bedSrc.connect(gain(bed === 'road' ? .35 : .28, sum)); bedSrc.start(); }
+  let chain = sum;
+  if (how !== 'room') {
+    const hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), drive = ctx.createWaveShaper();
+    hp.type = 'highpass'; lp.type = 'lowpass';
+    hp.frequency.value = how === 'line' ? 320 : 180; lp.frequency.value = how === 'line' ? 3400 : 7000;
+    drive.curve = curve(how === 'line' ? 2.6 : 1.3);
+    sum.connect(hp); hp.connect(lp); lp.connect(drive); chain = drive;
+  }
+  chain.connect(dry); dry.connect(out);
+  // the unmasking: ring-modulated and bit-crushed
   const osc = ctx.createOscillator(); osc.frequency.value = 52; osc.connect(ring.gain); osc.start();
   const crush = ctx.createWaveShaper(); crush.curve = steps(5);
-  wet = ctx.createGain(); wet.gain.value = 0;
-  src.connect(band); band.connect(drive); drive.connect(dry); dry.connect(ctx.destination);
-  drive.connect(ring); ring.connect(crush); crush.connect(wet); wet.connect(ctx.destination);
-  const h = ctx.createBufferSource(); h.buffer = noise(1); h.loop = true; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3500; const hg = ctx.createGain(); hg.gain.value = .015;
-  h.connect(hp); hp.connect(hg); hg.connect(ctx.destination); h.start(); el.onpause = el.onended = () => h.stop();
+  chain.connect(ring); ring.connect(crush); crush.connect(wet); wet.connect(out);
   el._dry = dry; el._wet = wet;
+  duck(true);
+  const done = () => { duck(false); bedSrc?.stop(); osc.stop(); };
+  el.onpause = done; el.addEventListener('ended', done);
+  if (how === 'line') play('pickup', { vol: .5 });
   el.play().catch(() => {});
   return el;
 }
-
-export function robot(el) { if (!ctx || !el?._dry) return; const t = ctx.currentTime; el._dry.gain.linearRampToValueAtTime(0, t + 1.2); el._wet.gain.linearRampToValueAtTime(1.5, t + .3); }
-
-export function knock() {
-  init();
-  [0, .2, .4].forEach(o => {
-    const s = ctx.createBufferSource(); s.buffer = noise(.12);
-    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 240;
-    const g = ctx.createGain(); g.gain.setValueAtTime(2.5, ctx.currentTime + o); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + o + .12);
-    s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(ctx.currentTime + o);
-  });
-}
-
-export function ringtone() {
-  init();
-  for (let r = 0; r < 2; r++) [0, .12].forEach(o => {
-    const t = ctx.currentTime + r * .7 + o, a = ctx.createOscillator(), b = ctx.createOscillator(), g = ctx.createGain();
-    a.frequency.value = 1300; b.frequency.value = 1700; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .01); g.gain.linearRampToValueAtTime(0, t + .1);
-    a.connect(g); b.connect(g); g.connect(ctx.destination); a.start(t); b.start(t); a.stop(t + .12); b.stop(t + .12);
-  });
-}
-
-export function rain() {
-  init();
-  const s = ctx.createBufferSource(); s.buffer = noise(3); s.loop = true;
-  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100;
-  const g = ctx.createGain(); g.gain.value = .05;
-  s.connect(f); f.connect(g); g.connect(ctx.destination); s.start();
-}
+export function robot(el) { if (!ctx || !el?._dry) return; const t = ctx.currentTime; el._dry.gain.linearRampToValueAtTime(0, t + 1.2); el._wet.gain.linearRampToValueAtTime(1.3, t + .3); }
 
 const tone = (f, at, len, vol = .08, type = 'sine') => {
-  init();
+  if (!ctx) return;
   const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + len);
-  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + len);
+  o.connect(g); g.connect(fx); o.start(t); o.stop(t + len);
 };
-export const ping = () => { tone(880, 0, .25); tone(1320, .12, .4); };
-export const doorbell = () => { tone(659, 0, 1.2, .12, 'triangle'); tone(523, .55, 1.6, .12, 'triangle'); };
-export const step = () => tone(90 + Math.random() * 30, 0, .08, .05, 'triangle');
-export const pin = () => tone(1900, 0, .08, .05, 'square');
+export const ringtone = () => play('ring', { vol: .7 });
+export const ping = () => play('ping', { vol: .8 });
+export const doorbell = () => play('doorbell', { vol: .8 });
+export const step = () => play('step', { vol: .35 + Math.random() * .15, rate: .9 + Math.random() * .2 });
+export const pin = () => play('magnet', { vol: .9 });
+// stingers: a music-box lift when a mask comes off, a low fall when a scam lands
+export const win = () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .09, 1.4, .05, 'triangle'));
+export const lose = () => [220, 207.6, 196].forEach((f, i) => tone(f, i * .28, 1.2, .07, 'triangle'));

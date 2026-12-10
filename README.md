@@ -16,7 +16,8 @@ Every scam follows a public warning from the [FBI](https://www.ic3.gov/PSA/2024/
 ## How it's made
 
 - Plain HTML, CSS and JS: a paper dollhouse in a CSS 3D scene with a following camera, canvas rain, and a canvas burn effect for unmasking.
-- Art drawn with Gemini (Nano Banana), cut out with macOS Vision. Voices are synthetic (Gemini TTS) and run through a Web Audio doorbell-speaker chain that turns robotic when a mask comes off.
+- Art drawn with Gemini (Nano Banana), cut out with macOS Vision.
+- Voices and sound effects made with ElevenLabs. Calls play through a Web Audio phone-line chain, with what the caller's microphone picks up behind them (a wet roadside, a call centre); the voice turns robotic when a mask comes off.
 - Static files in `site/`, no build step.
 
 ```sh

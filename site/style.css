@@ -65,7 +65,7 @@ button.go{background:var(--coral);color:#fff;border-color:var(--ink);text-align:
 :focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 h1:focus,h2:focus,.big:focus{outline:none}
 
-#hud{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:center;color:var(--paper);font-weight:500;font-size:15px;pointer-events:none}
+#hud{position:fixed;top:max(14px,env(safe-area-inset-top));left:16px;right:118px;z-index:2;display:flex;justify-content:space-between;align-items:center;color:var(--paper);font-weight:500;font-size:15px;pointer-events:none}
 #hud .chip{background:rgba(255,247,234,.18);padding:4px 10px;border-radius:99px}
 footer{position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:12px;color:var(--paper);text-shadow:0 1px 3px #000;z-index:1}
 
@@ -119,3 +119,6 @@ h1 em{font-family:Petrona,Georgia,serif;font-style:italic;font-weight:700;color:
 .recap span{width:38px;height:38px;border-radius:50%;background-size:230% auto;background-position:50% 5%;border:3px solid;background-color:#fff}
 .recap .good{border-color:var(--mint)}.recap .bad{border-color:var(--red)}.recap .meh{border-color:var(--amber)}
 @media (max-width:899px){.recap span{width:30px;height:30px;border-width:2.5px}.end .under+p{display:none}.end{gap:9px}.end .big{font-size:52px}}
+#mute{position:fixed;z-index:4;right:14px;top:max(10px,env(safe-area-inset-top));padding:6px 12px;font-size:14px;border-radius:99px;background:rgba(255,247,234,.14);color:var(--paper);border:1.5px solid rgba(255,247,234,.5);box-shadow:none}
+#mute:hover{background:rgba(255,247,234,.24);transform:none;box-shadow:none}
+#mute[aria-pressed=true]{opacity:.7}
