@@ -358,47 +358,51 @@ addEventListener('keydown', e => {
 
 // ---- before the night: can you tell which voice is Danny?
 function coldOpen() {
-  night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); phase = 'cold';
-  const top = `<p class="id">Before the night starts<b>Two voicemails from Danny</b></p><p class="t"></p>`;
+  night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); phase = 'cold'; document.body.classList.add('coldopen');
+  const top = '';
   const card = k => `<div class="vm" data-card="${k}">
       <p class="label">Voicemail ${k.toUpperCase()}</p>
+      <canvas class="portrait" width="300" height="376"></canvas>
       <button class="play" data-vm="${k}" aria-label="Play voicemail ${k.toUpperCase()}"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg></button>
       <i class="bar"><i></i></i>
       <button class="pick" data-pick="${k}" data-n="${k === 'a' ? 1 : 2}" disabled><kbd>${k === 'a' ? 1 : 2}</kbd>This is Danny</button>
     </div>`;
   bars(top, `<div class="inner"><div class="body">
+    <p class="label">Two voicemails from Danny</p>
     <p class="ask">Which one is really Danny?</p>
     <p class="label">Play both, then choose</p>
     <div class="vms">${card('a')}${card('b')}</div>
     <p class="sub vm-sub"></p>
-    <div class="opts"><button class="quiet" data-skip><kbd>S</kbd>Skip</button></div></div></div>`, 'panel cold');
-  const heard = new Set(), sub = ui.querySelector('.vm-sub');
-  const play = k => {
+    <div class="opts"><button class="quiet" data-skip><kbd>S</kbd>Skip</button></div><div class="reveal"></div></div></div>`, 'panel cold');
+  const faces = [...ui.querySelectorAll('.vm .portrait')].map(c => portrait(c, 'art/danny.webp'));
+  const heard = new Set();
+  const listen = k => {
     clip?.pause(); ui.querySelectorAll('.vm').forEach(c => c.classList.toggle('on', c.dataset.card === k));
-    sub.outerHTML = subHTML('Hi Grandma, it\'s Danny. Just calling to say hi. Call me back when you get this. Love you!').replace('class="sub"', 'class="sub vm-sub"');
+    ui.querySelector('.vm-sub').outerHTML = subHTML('Hi Grandma, it\'s Danny. Just calling to say hi. Call me back when you get this. Love you!').replace('class="sub"', 'class="sub vm-sub"');
     clip = voice(`voice/vm-${k}.mp3`, 'line'); follow(ui.querySelector('.vm-sub'), `vm-${k}`, clip);
     const bar = ui.querySelector(`[data-card="${k}"] .bar i`), a = clip;
-    const tick = () => { if (a !== clip) return; bar.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%'; if (!a.ended) requestAnimationFrame(tick); else { ui.querySelector(`[data-card="${k}"]`)?.classList.remove('on'); done(k); } };
+    const tick = () => { if (a !== clip || !bar.isConnected) return; bar.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%'; if (!a.ended) requestAnimationFrame(tick); else { ui.querySelector(`[data-card="${k}"]`)?.classList.remove('on'); done(k); } };
     tick();
   };
   // you can choose once you have heard both
   const done = k => { heard.add(k); if (heard.size === 2) ui.querySelectorAll('.pick').forEach(b => b.disabled = false); };
-  ui.querySelectorAll('[data-vm]').forEach(b => b.onclick = () => play(b.dataset.vm));
+  ui.querySelectorAll('[data-vm]').forEach(b => b.onclick = () => listen(b.dataset.vm));
   ui.querySelector('[data-skip]').onclick = begin;
+  // whichever you pick, both burn away: neither was him
   ui.querySelectorAll('.pick').forEach(b => b.onclick = () => {
-    clip?.pause();
-    bars(top, `<div class="inner"><div class="body">
-      <h2 tabindex="-1" class="verdict meh-v">Neither was Danny.</h2>
+    clip?.pause(); ui.classList.add('revealed');
+    faces.forEach(f => f.burn(false)); play('static', { vol: .6 }); setTimeout(lose, 600);
+    ui.querySelector('.reveal').innerHTML = `<h2 tabindex="-1" class="verdict meh-v">Neither was Danny.</h2>
       <p class="sub">An AI made both from a few seconds of his voice. Every voice you hear tonight was made the same way.</p>
       <p class="why">You can't trust a voice. So tonight, before you send anything, you check.</p>
-      <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Start the night</button></div></div></div>`, 'panel');
+      <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Start the night</button></div>`;
     ui.querySelector('[data-go]').onclick = begin;
   });
 }
 
 // ---- the night
 function begin() {
-  clip?.pause(); hideCard();
+  clip?.pause(); hideCard(); document.body.classList.remove('coldopen');
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); document.body.classList.add('playing');
   n = checks = caught = lost = 0; log = []; hasWord = false; phase = 'free'; hudUpdate();
   goal('You are Grandma June. A quiet night at home.', 'Click anywhere to walk. Click things to use them.');

@@ -242,3 +242,17 @@ body.bars #goal{opacity:0}
 .vm .pick:disabled{opacity:.35;filter:none;cursor:default}
 .vm-sub:empty{display:none}
 @media (max-width:899px){.vms{gap:10px}.vm{padding:12px 8px}.vm .pick{font-size:14px;padding:8px 10px}.vm .pick kbd{display:none}}
+
+/* the opening takes the whole screen: the house waits behind the dark */
+body.coldopen #world{opacity:0}
+#world{transition:opacity .8s}
+#ui.cold{top:0;max-height:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1a2440ee,var(--bar) 70%)}
+#ui.cold .inner{grid-template-columns:1fr;justify-items:center;text-align:center}
+#ui.cold .body{align-items:center}
+.vm .portrait{width:150px;height:188px;background:#1b2436}
+.reveal:empty{display:none}
+.reveal{display:flex;flex-direction:column;align-items:center;gap:12px;animation:fade .5s 1.3s both}
+.revealed .ask,.revealed .ask+.label,.revealed .vm-sub,.revealed .pick,.revealed .play,.revealed .bar,.revealed [data-skip]{display:none}
+@media (max-width:899px){.vm .portrait{width:110px;height:138px}#ui.cold{align-items:flex-start;padding-top:96px}}
+#ui.cold .vm .portrait{display:block}
+.revealed .ask,.revealed .ask~.label{display:none}
