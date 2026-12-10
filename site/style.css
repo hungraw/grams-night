@@ -79,7 +79,7 @@ footer{position:fixed;bottom:6px;left:0;right:0;text-align:center;font-size:12px
 @keyframes settle{from{opacity:.35;transform:translateY(6px) scale(.985)}}
 @media (min-width:900px){#cap{bottom:40px}#ui{left:auto;right:5vw;bottom:auto;top:50%;translate:0 -50%;width:390px;max-height:86vh}}
 h1{font-size:40px;line-height:1;font-weight:700;letter-spacing:-.01em}
-h1 em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;color:var(--coral);letter-spacing:-.01em}
+h1 em{font-family:Petrona,Georgia,serif;font-style:italic;font-weight:700;color:var(--coral);letter-spacing:-.01em}
 .fine{font-size:14px;color:var(--ink2)}
 .intro p{font-size:18px}
 .who{display:flex;flex-direction:column}
@@ -92,7 +92,7 @@ h1 em{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;color
 .acts{display:flex;flex-direction:column;gap:9px}
 .visit .acts,.visit .ask{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;pointer-events:none}
 .visit.ready .acts,.visit.ready .ask{opacity:1;transform:none;pointer-events:auto}
-.result .verdict{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:36px;line-height:1.02;font-weight:600}
+.result .verdict{font-family:Petrona,Georgia,serif;font-style:italic;font-size:36px;line-height:1.02;font-weight:700}
 .result.good{background:var(--mint-bg)}.result.good .verdict{color:var(--mint)}
 .result.bad{background:var(--red-bg)}.result.bad .verdict{color:var(--red)}
 .result.meh{background:var(--amber-bg)}.result.meh .verdict{color:var(--amber)}
