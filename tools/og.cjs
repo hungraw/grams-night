@@ -1,7 +1,7 @@
 // Renders site/og.png and site/r/0..7.png, plus a share page per score with its own preview image
 const fs=require('fs'),path=require('path');
 const p=require(require('child_process').execSync('npm root -g').toString().trim()+'/puppeteer-core');
-const site=path.join(__dirname,'..','site'),url='file://'+path.join(__dirname,'og.html'),SITE='https://who-is-at-the-door.pages.dev';
+const site=path.join(__dirname,'..','site'),url='file://'+path.join(__dirname,'og.html'),SITE='https://grams-night.pages.dev';
 (async()=>{const b=await p.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--allow-file-access-from-files']});const g=await b.newPage();
 await g.setViewport({width:1200,height:630});fs.mkdirSync(path.join(site,'r'),{recursive:true});
 const shot=async(q,out)=>{await g.goto(url+q,{waitUntil:'networkidle0'});await g.evaluate(()=>document.fonts.ready);await g.screenshot({path:out});};

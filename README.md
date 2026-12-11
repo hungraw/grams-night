@@ -1,9 +1,9 @@
-<p align="center"><img src="site/og.png" alt="Who's at the door?" width="720"></p>
+<p align="center"><img src="site/og.png" alt="Gram's Night" width="720"></p>
 
-<h1 align="center">Who's at the door?</h1>
+<h1 align="center">Gram's Night</h1>
 
 <p align="center">A short point-and-click game about calls that only sound like family.<br>
-<a href="https://who-is-at-the-door.pages.dev"><b>Play it</b></a> · made for <a href="https://poidh.xyz/base/bounty/1586">poidh bounty #1586</a></p>
+<a href="https://grams-night.pages.dev"><b>Play it</b></a> · made for <a href="https://poidh.xyz/base/bounty/1586">poidh bounty #1586</a></p>
 
 ## How it plays
 

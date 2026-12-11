@@ -101,7 +101,7 @@ const SPOT = {
   book: [208, 510, 58, 30, 200, 'Address book'], chair: [355, 430, 125, 130, 410, 'Armchair'], laptop: [503, 410, 64, 46, 590, 'Laptop'],
   fridge: [675, 335, 78, 205, 770, 'Fridge'],
 };
-const SITE = 'https://who-is-at-the-door.pages.dev';
+const SITE = 'https://grams-night.pages.dev';
 const $ = s => document.querySelector(s);
 const ui = $('#ui'), topbar = $('#topbar'), hud = $('#hud'), goalEl = $('#goal'), world = $('#world'), juneEl = $('.june'), juneImg = juneEl.querySelector('img'), juneFade = juneEl.querySelector('.fade');
 const cat = $('.cat'), photo = $('#photo'), arrow = $('.arrow'), sitImg = $('.sit'), titleEl = $('#title'), startEl = $('#start');
