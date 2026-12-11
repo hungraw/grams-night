@@ -146,6 +146,7 @@ function pose(p) {
   requestAnimationFrame(() => { juneFade.style.transition = 'opacity .14s'; juneFade.style.opacity = 0; });
 }
 async function sit() {
+  stand();
   if (!(await walkTo(OX + SPOT.chair[4]))) return;
   sitting = true; juneEl.classList.add('away'); sitImg.hidden = false;
   // resting is how to skip the wait for the next call
@@ -176,12 +177,12 @@ function target() {
   return { x, y, s };
 }
 const sky = $('#sky'), dawnEl = $('#dawn'), sayEl = $('#say'), clockEl = $('.clock');
-let sayT, idleT, saidIdle = new Set();
+let sayT, idleT, mutClip, saidIdle = new Set();
 // a line with no recording passes its words as text
 function mutter(k, text) {
   if (phase === 'end' || !ui.hidden) return;
   clearTimeout(sayT); sayEl.textContent = text ?? SAY[k]; sayEl.hidden = false; sayEl.classList.remove('out');
-  if (!text) voice(`voice/g-${k}.mp3`, 'room');
+  mutClip?.pause(); mutClip = text ? null : voice(`voice/g-${k}.mp3`, 'room');
   sayT = setTimeout(() => { sayEl.classList.add('out'); sayT = setTimeout(() => { sayEl.hidden = true; }, 400); }, 3400);
 }
 function idle() {
@@ -242,7 +243,8 @@ const drops = [...Array.from({ length: 220 }, () => [Math.random(), Math.random(
 const splashes = [];
 function drawRain(dt) {
   const dpr = Math.min(2, devicePixelRatio || 1), W = VW(), H = VH();
-  if (rc.width !== W * dpr || rc.height !== H * dpr) { rc.width = W * dpr; rc.height = H * dpr; }
+  const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+  if (rc.width !== cw || rc.height !== ch) { rc.width = cw; rc.height = ch; }
   rg.setTransform(dpr, 0, 0, dpr, 0, 0); rg.clearRect(0, 0, W, H);
   if (RM) return;
   const ground = cam.y + 655 * cam.s;
@@ -343,7 +345,7 @@ for (const [k, [x, y, w, h, , label]] of Object.entries(SPOT)) {
   $('.spots').append(b); spots[k] = b;
 }
 world.addEventListener('click', e => {
-  if (phase !== 'free' && phase !== 'epilogue') return;
+  if ((phase !== 'free' && phase !== 'epilogue') || porchBusy) return;
   const r = world.getBoundingClientRect(), x = (e.clientX - r.left) / cam.s; closeCard(); stand(); ownWalks++; nudgeLater();
   if (onPorch && x > 262) return goInside().then(() => walkTo(x)).then(() => pose('walk'));
   walkTo(x).then(() => pose('walk'));
@@ -471,9 +473,9 @@ catHit.onclick = e => {
   const roll = Math.random();
   if (taps.length < 3 && !cat.classList.contains('awake') && roll < .45) return catWake();
   if (taps.length >= 3 || roll > .82) {
-    taps = []; mrrp(); const from = catX; catX = catX > 700 ? 455 : 842; placeCat(); cat.classList.toggle('flip', catX < from);
+    const many = taps.length >= 3; taps = []; mrrp(); const from = catX; catX = catX > 700 ? 455 : 842; placeCat(); cat.classList.toggle('flip', catX < from);
     if (!RM) cat.animate([{ translate: `${from - catX}px 0` }, { translate: `${(from - catX) / 2}px -46px` }, { translate: '0 0' }], { duration: 560, easing: 'ease-in-out' });
-    if (taps.length) { taps = []; return mutter('cat2'); }
+    if (many) return mutter('cat2');
     return setTimeout(catWake, 600);
   }
   purr();
@@ -507,7 +509,10 @@ const callTop = s => `<p class="id">${esc(s.id)}<b>${esc(s.who)}</b></p><p class
 
 // how to play
 const helpEl = $('#helpcard'), helpBtn = $('#help');
-const helpOpen = open => { helpEl.hidden = !open; helpBtn.setAttribute('aria-expanded', open); };
+const helpOpen = open => {
+  helpEl.hidden = !open; helpBtn.setAttribute('aria-expanded', open);
+  (open ? helpEl.querySelector('[data-close]') : helpBtn).focus();
+};
 helpBtn.onclick = () => helpOpen(helpEl.hidden);
 helpEl.onclick = e => { if (e.target === helpEl || e.target.closest('[data-close]')) helpOpen(false); };
 const placeHelp = () => { helpBtn.style.right = VW() - muteBtn.getBoundingClientRect().left + 8 + 'px'; };
@@ -549,7 +554,7 @@ hud.addEventListener('click', e => {
 // keys: numbers pick, R hears it again, Enter carries on, Esc closes
 addEventListener('keydown', e => {
   if (e.target.matches('input') || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (!helpEl.hidden) { if (e.key === 'Escape' || e.key === 'Enter') helpOpen(false); return; }
+  if (!helpEl.hidden) { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); helpOpen(false); } return; }
   if (phase === 'intro' && e.key === 'Enter') return startEl.querySelector('[data-go]').click();
   if (ui.hidden) return;
   const k = e.key.toLowerCase();
@@ -559,7 +564,7 @@ addEventListener('keydown', e => {
 
 // ---- before the night: can you tell which voice is Danny?
 function coldOpen() {
-  night(); hush(true); titleEl.classList.add('gone'); startEl.classList.add('gone'); phase = 'cold'; document.body.classList.add('coldopen');
+  night(); hush(true); titleEl.classList.add('gone'); startEl.classList.add('gone'); startEl.inert = true; phase = 'cold'; document.body.classList.add('coldopen');
   const top = '';
   const card = k => `<div class="vm" data-card="${k}">
       <div class="face"><canvas class="portrait" width="300" height="376"></canvas>
@@ -577,7 +582,7 @@ function coldOpen() {
     clip?.pause(); clip = voice(`voice/vm-${k}.mp3`, 'line');
     const bar = ui.querySelector(`[data-card="${k}"] .bar i`), a = clip;
     const tick = () => {
-      if (a !== clip || !bar.isConnected) return;
+      if (a !== clip || !bar.isConnected || phase !== 'cold') return;
       const f = a.duration ? a.currentTime / a.duration : 0; bar.style.width = f * 100 + '%';
       // you can choose once you've heard most of both
       if (f > .8 || a.ended) { heard.add(k); if (heard.size === 2) ui.querySelectorAll('.pick').forEach(b => b.disabled = false); }
@@ -602,7 +607,7 @@ function coldOpen() {
 // ---- the night
 function begin() {
   clip?.pause(); hideCard(); document.body.classList.remove('coldopen'); hush(false);
-  night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); document.body.classList.add('playing');
+  night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); startEl.inert = true; document.body.classList.add('playing');
   n = checks = caught = lost = 0; log = []; hasWord = false; phase = 'free'; hudUpdate();
   goal('You are Grandma June. A quiet night at home.', 'Click anywhere to walk. Click things to use them.');
   Object.values(spots).forEach(s => s.classList.add('peek')); setTimeout(() => Object.values(spots).forEach(s => s.classList.remove('peek')), 3500);
@@ -612,11 +617,12 @@ function begin() {
 // on phones, two big arrows show how to walk until the player has moved her a few times
 const nudge = $('#nudge'); let ownWalks = 0, stillT;
 function nudgeLater() {
-  clearTimeout(stillT); nudge.classList.remove('on');
-  if (TOUCH && ownWalks < 3) stillT = setTimeout(() => phase === 'free' && ui.hidden && !onPorch ? nudge.classList.add('on') : nudgeLater(), 5000);
+  clearTimeout(stillT); nudge.classList.remove('on'); nudge.inert = true;
+  if (TOUCH && ownWalks < 3) stillT = setTimeout(() => phase === 'free' && ui.hidden && !onPorch ? (nudge.classList.add('on'), nudge.inert = false) : nudgeLater(), 5000);
 }
 nudge.querySelectorAll('button').forEach(b => b.onclick = e => {
-  e.stopPropagation(); closeCard(); stand(); ownWalks++; walkTo(june.x + b.dataset.dir * 180).then(() => pose('walk')); nudgeLater();
+  e.stopPropagation(); if (phase !== 'free' || !ui.hidden || porchBusy) return nudgeLater();
+  closeCard(); stand(); ownWalks++; walkTo(june.x + b.dataset.dir * 180).then(() => pose('walk')); nudgeLater();
 });
 
 function next() {
@@ -713,14 +719,15 @@ function act(k) {
 
 // a call to a real number
 async function dial(who) {
-  phase = 'busy'; stand();
+  if (phase !== 'free' && phase !== 'epilogue') return;
+  const was = phase; phase = 'busy'; stand();
   const name = who === 'bank' ? 'Harbor Bank' : BOOK[who][0], num = who === 'bank' ? '1-800-555-0100' : BOOK[who][1];
   const top = `<p class="id">${who === 'bank' ? 'The number on your card' : 'From your address book'}<b>${name}</b></p><p class="t">${num}</p>`;
   bars(top, `<div class="inner"><div class="body"><p class="label">Calling</p><p class="sub">Ringing…</p></div></div>`, 'panel');
   await walkTo(OX + SPOT.phone[4]); pose('phone'); juneEl.classList.remove('left');
   play('pickup', { vol: .5 }); await wait(400); play('dial', { vol: .6 }); await wait(2900);
   if (cur && cur.answered && cur.check === (who === 'bank' ? 'card' : 'call:' + who)) return resolve(true, who === 'bank' ? 'Called the number on your card' : `Called ${name}'s real number`, cur.heard, true);
-  phase = 'free';
+  phase = was;
   bars(top, `<div class="inner"><div class="body"><p class="sub">${esc(who === 'bank' ? 'Harbor Bank. Everything looks normal on your account.' : BOOK[who][2])}</p>
     ${cur?.answered ? `<p class="nudge">That doesn't tell you who just called. Call the person they said they were.</p>` : ''}
     <div class="opts">${opt(1, 'Hang up', 'data-x')}</div></div></div>`, 'panel');
@@ -728,7 +735,7 @@ async function dial(who) {
 }
 
 async function use(k) {
-  if (phase === 'busy' || phase === 'intro' || phase === 'end' || phase === 'call') return;
+  if (phase === 'busy' || phase === 'intro' || phase === 'end' || phase === 'call' || porchBusy) return;
   if (onPorch) { await goInside(); if (k === 'door' && phase !== 'epilogue') return; }
   if (phase === 'epilogue' && k === 'door') return openDoor();
   closeCard();
@@ -746,6 +753,7 @@ async function use(k) {
       <div class="opts">${Object.entries(BOOK).map(([id, [nm, num]], i) => opt(i + 1, `${nm} <span class="num">${num}</span>`, `data-c="${id}"`)).join('')}${redial ? opt(5, 'Call back the number that just rang', 'data-redial') : ''}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelectorAll('[data-c]').forEach(b => b.onclick = () => dial(b.dataset.c));
     ui.querySelector('[data-redial]')?.addEventListener('click', async () => {
+      if (phase !== 'free') return;
       phase = 'busy'; await walkTo(OX + SPOT.phone[4]); pose('phone'); play('pickup', { vol: .5 }); await wait(400); play('dial', { vol: .6 }); await wait(2200);
       cur.redialed = cur.justRedialed = true; answer();
     });
@@ -763,11 +771,12 @@ async function use(k) {
       'web:ssa': ['ssa.gov', 'Looked it up yourself on ssa.gov', 'Your account is fine.'],
     };
     ui.querySelectorAll('[data-site]').forEach(b => b.onclick = async () => {
-      const id = b.dataset.site, [title, picked, plain] = LOOK[id];
+      if (phase !== 'free' && phase !== 'epilogue') return;
+      const id = b.dataset.site, [title, picked, plain] = LOOK[id], was = phase;
       play('typing', { vol: .8 }); phase = 'busy'; await wait(1100);
       if (cur?.answered && (cur.check === id || cur.also?.includes(id)))
         return resolve(true, picked, id === 'web:ssa' ? cur.heard : id === 'chat' ? cur.chat : cur.web, false, title);
-      phase = 'free';
+      phase = was;
       bars(top('Your laptop', title), `<div class="inner"><div class="body"><p class="sub">${plain}</p>
         ${cur?.answered ? `<p class="nudge">That doesn't tell you who just ${cur.via === 'phone' ? 'called' : 'wrote'}. Try another way.</p>` : ''}
         <div class="opts">${CLOSE}</div></div></div>`, 'panel');
@@ -781,6 +790,7 @@ async function use(k) {
   ui.querySelector('[data-x]')?.addEventListener('click', () => hideCard());
 }
 
+let sayLater;
 function resolve(good, picked, out, voiced, saidBy) {
   stopRinging(); clearTimers(); clearHints(); clearInterval(callT); phase = 'busy';
   const s = cur, real = !s.fake;
@@ -790,7 +800,7 @@ function resolve(good, picked, out, voiced, saidBy) {
   const verdict = good ? (real ? `It really was ${s.who}.` : 'Scammer caught!') : real ? 'Lucky guess.' : 'You got scammed.';
   const tone = good ? 'good' : real ? 'meh' : 'bad';
   // once the call is over, a fake caller's own words are labelled for what they were
-  const exposed = s.fake && !voiced && out !== s.heard && (!saidBy || saidBy === s.who);
+  const exposed = s.fake && !voiced && out !== s.heard && out !== s.ask[1] && (!saidBy || saidBy === s.who);
   const by = voiced || out === s.heard ? s.by : exposed ? 'Scammer' : saidBy;
   const quote = voiced ? subHTML(out, by) : `<p class="sub">${by ? spk(by, exposed ? 'scam' : '') : ''}${esc(out)}</p>`;
   bars(callTop(s), `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
@@ -803,7 +813,7 @@ function resolve(good, picked, out, voiced, saidBy) {
   const p = portrait(ui.querySelector('.portrait'), `art/${s.art}.webp`);
   if (voiced) {
     const say = () => { clip?.pause(); clip = voice(`voice/${s.voiced}.mp3`, 'line'); ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on')); follow(ui.querySelector('.sub'), s.voiced, clip); };
-    setTimeout(say, s.fake ? 1400 : 0); ui.querySelector('[data-replay]').onclick = say;
+    sayLater = setTimeout(say, s.fake ? 1400 : 0); ui.querySelector('[data-replay]').onclick = say;
   }
   setTimeout(() => (good ? win : real ? () => {} : lose)(), good ? 1700 : 900);
   pose(good ? 'relief' : real ? 'phone' : 'upset');
@@ -814,6 +824,8 @@ function resolve(good, picked, out, voiced, saidBy) {
   if (good && s.fake && !RM) setTimeout(() => cat.animate([{ translate: '0 0' }, { translate: '0 -14px' }, { translate: '0 0' }, { translate: '0 -9px' }, { translate: '0 0' }], { duration: 700, easing: 'ease-out' }), 1900);
   if (s.fake) { setTimeout(() => { robot(scam); p.burn(good); play('static', { vol: .6 }); }, good ? 250 : 700); if (good) setTimeout(() => toFridge(s.art, ui.querySelector('.portrait')), 1900); }
   ui.querySelector('[data-go]').onclick = () => {
+    if (cur !== s) return;
+    clearTimeout(sayLater);
     const les = ghost(ui.querySelector('.why')), ver = good && s.fake ? ghost(ui.querySelector('.verdict')) : null;
     p.stop(); clip?.pause(); photo.hidden = true; n++; cur = null; phase = 'free'; hideCard(); pose('walk'); hudUpdate();
     const chip = hud.querySelector(`[data-les="${log.length - 1}"]`);

@@ -82,7 +82,8 @@ export function voice(url, how = 'line', bed) {
   chain.connect(ring); ring.connect(crush); crush.connect(wet); wet.connect(out);
   el._dry = dry; el._wet = wet;
   duck(true);
-  const done = () => { duck(false); bedSrc?.stop(); osc.stop(); };
+  let over = false;
+  const done = () => { if (over) return; over = true; duck(false); bedSrc?.stop(); osc.stop(); setTimeout(() => out.disconnect(), 300); };
   el.onpause = done; el.addEventListener('ended', done);
   if (how === 'line') play('pickup', { vol: .5 });
   el.play().catch(() => {});
