@@ -110,7 +110,7 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const money = v => '$' + v.toLocaleString('en-US');
-const WORDS = await fetch('voice/words.json').then(r => r.json()).catch(() => ({}));
+let WORDS = {}; fetch('voice/words.json').then(r => r.json()).then(w => WORDS = w).catch(() => {});
 
 // Grandma talking to herself
 const SAY = {
@@ -871,14 +871,20 @@ async function end() {
   };
 }
 
-// preload the walk frames and the other poses so nothing flashes
-[...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', 'art/cat-awake.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
+// on the title she rests in her armchair
+june.x = june.to = OX + SPOT.chair[4]; sitting = true; juneEl.classList.add('away'); sitImg.hidden = false;
+cam = target(); requestAnimationFrame(loop);
+// the house shows once its own pictures are in, so nothing jumps into place
+const shown = [$('.house'), sitImg, $('.door'), cat].map(i => i.decode().catch(() => {}));
+Promise.all(shown).then(() => document.body.classList.add('loaded'));
+// everything else loads after the first paint, so nothing flashes later
+const preloadRest = () => [...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', 'art/cat-awake.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
+(window.requestIdleCallback || setTimeout)(preloadRest);
 // browsers only allow sound after a click, tap or key, so the first one anywhere starts the rain and music
 const wake = () => { night(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); };
 addEventListener('pointerdown', wake); addEventListener('keydown', wake);
 const go = startEl.querySelector('[data-go]');
 go.onclick = coldOpen;
-Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => i.onload = i.onerror = r))).then(() => {
-  cam = target(); requestAnimationFrame(loop);
+Promise.all(shown).then(() => {
   go.disabled = false; go.textContent = 'Play as Grandma June';
 });

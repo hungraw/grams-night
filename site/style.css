@@ -371,3 +371,6 @@ body.dawn #dawn{opacity:1}
 
 .convo>p{padding-left:var(--nw,0);text-indent:calc(-1 * var(--nw,0))}
 .convo .spk{display:inline-block;width:var(--nw,auto);text-indent:0;margin:0;vertical-align:baseline}
+
+#view{opacity:0;transition:opacity .45s}
+body.loaded #view{opacity:1}
