@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-11T12:33:43.483Z",
+        "reason": "dawn street layer starts hidden and fades in at the end of the night"
+      },
+      {
+        "rule": "organic-clip-path",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-11T12:33:43.507Z",
+        "reason": "torn-paper slips are the game's cut-paper look, used across every slip"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "site/style.css"
+        ],
+        "createdAt": "2026-12-11T12:33:43.526Z",
+        "reason": "the border is a CSS triangle for the note's arrow, not an accent"
+      }
+    ]
+  }
+}
