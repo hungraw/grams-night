@@ -342,19 +342,19 @@ body.coldopen #world{opacity:0}
 body.dawn #dawn{opacity:1}
 
 /* the porch, to the left of the hallway: a breather from the calls */
-.porch{left:65px;top:303px;width:270px;pointer-events:none;filter:drop-shadow(-6px 10px 0 rgba(0,0,0,.32))}
+.porch{left:-49px;top:228px;width:432px;pointer-events:none;filter:drop-shadow(-6px 10px 0 rgba(0,0,0,.32))}
 /* the porch stays out of sight: near the door it shows faintly through the gap, outside it comes into focus */
 .porch,.rocker,.chime{opacity:0;transition:opacity .7s,translate .7s}
 #world.peek .porch,#world.peek .rocker,#world.peek .chime{opacity:.42;filter:blur(2.5px)}
 #world.out .porch,#world.out .rocker,#world.out .chime{opacity:1}
 #world:not(.out) .pspot{display:none}
 .door.ajar:not(.open){transform:perspective(420px) rotateY(-22deg);filter:brightness(.85)}
-.rocker{left:108px;top:465px;width:145px;height:175px;z-index:2;pointer-events:none;transform-origin:45% 96%}
+.rocker{left:40px;top:458px;width:145px;height:175px;z-index:2;pointer-events:none;transform-origin:45% 96%}
 .rocker img{position:absolute;left:0;top:0;width:100%}
 .rocker .pcat{width:58px;left:46px;top:70px}
 .rocker.rock{animation:rock 2.6s ease-in-out infinite}
 @keyframes rock{0%,100%{rotate:-3deg}50%{rotate:3deg}}
-.chime{left:150px;top:383px;width:55px;z-index:2;pointer-events:none;transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite}
+.chime{left:130px;top:370px;width:55px;z-index:2;pointer-events:none;transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite}
 .chime.ring{animation:ring 1s ease-out}
 @keyframes sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}
 @keyframes ring{0%{rotate:0deg}20%{rotate:13deg}45%{rotate:-9deg}70%{rotate:5deg}100%{rotate:0deg}}

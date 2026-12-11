@@ -130,7 +130,7 @@ const june = { x: OX + 260, to: OX + 260, v: 0, token: 0, done: null, pose: 'w2'
 const FRAMES = ['w1', 'w2', 'w3', 'w4'];
 function walkTo(x) {
   // keep her whole body inside the outer walls
-  x = onPorch ? Math.max(170, Math.min(290, x)) : Math.max(OX + 100, Math.min(OX + 880, x));
+  x = onPorch ? Math.max(75, Math.min(290, x)) : Math.max(OX + 100, Math.min(OX + 880, x));
   june.to = x; hintX = null; const t = ++june.token;
   return new Promise(r => { june.done = () => r(t === june.token); if (Math.abs(x - june.x) < 4) june.done(); });
 }
@@ -163,7 +163,7 @@ function target() {
   // phones follow Grandma room by room instead of shrinking the whole house to fit
   let s = wide ? Math.min(areaW / 1060, areaH / 600) : Math.max(.36, Math.min(.9, areaH / 590));
   if (phase === 'end') s *= wide ? 1.15 : 1.2;
-  const L = onPorch ? 10 : OX - 10, W = onPorch ? 1300 : 1000, span = W * s, fx = focusX ?? hintX ?? june.x;
+  const L = onPorch ? -60 : OX - 10, W = onPorch ? 1360 : 1000, span = W * s, fx = focusX ?? hintX ?? june.x;
   const x = areaW >= span ? (areaW - span) / 2 - L * s : Math.max(areaW - (L + W) * s, Math.min(-L * s, areaW / 2 - fx * s));
   const y = topH + areaH * (wide ? .5 : .44) - 360 * s;
   return { x, y, s };
@@ -393,7 +393,7 @@ async function goPorch() {
   play('door', { vol: .6 }); $('.door').classList.add('open'); await wait(450);
   juneEl.style.opacity = 0; await wait(350); $('.door').classList.remove('open');
   onPorch = true; world.classList.add('out'); june.x = june.to = 285; juneEl.style.opacity = 1; porchAir(true); porchBusy = false;
-  await walkTo(250); pose('walk');
+  await walkTo(225); pose('walk');
   if (!saidPorch) { saidPorch = true; mutter('porch'); }
   catT = setTimeout(catOut, 5000);
   (function breeze() { chimeT = setTimeout(() => { if (onPorch) { ringChime(.35); breeze(); } }, 9000 + Math.random() * 8000); })();
@@ -420,10 +420,10 @@ const porchSpot = (label, x, y, w, h, fn) => {
   b.onclick = async e => { e.stopPropagation(); if (phase !== 'free' && phase !== 'epilogue') return; if (!onPorch) await goPorch(); if (onPorch) fn(); };
   $('.spots').append(b);
 };
-porchSpot('Wind chime', 148, 383, 60, 125, () => ringChime());
-porchSpot('Rocking chair', 108, 470, 145, 168, () => {
+porchSpot('Wind chime', 128, 368, 60, 125, () => ringChime());
+porchSpot('Rocking chair', 40, 462, 145, 168, () => {
   if (!pcat.hidden) {
-    purr(); const h = document.createElement('i'); h.className = 'heart'; Object.assign(h.style, { left: 168 + Math.random() * 20 + 'px', top: '520px' });
+    purr(); const h = document.createElement('i'); h.className = 'heart'; Object.assign(h.style, { left: 100 + Math.random() * 20 + 'px', top: '515px' });
     world.append(h); setTimeout(() => h.remove(), 1300); return;
   }
   play('creak', { vol: .7 }); rocker.classList.add('rock'); setTimeout(() => pcat.hidden && rocker.classList.remove('rock'), 2600);
