@@ -1,6 +1,6 @@
 // The night's sound: rain and music beds, recorded effects, and voices heard through the phone or the laptop
 let ctx, master, music, amb, fx, musicEl, rainSrc;
-const buf = {}, NAMES = ['rain', 'thunder', 'birds', 'chime', 'creak', 'ring', 'pickup', 'hangup', 'doorbell', 'door', 'step', 'page', 'bag', 'typing', 'static', 'magnet', 'note', 'road', 'callcentre', 'ping', 'dial'];
+const buf = {}, NAMES = ['rain', 'thunder', 'birds', 'chime', 'creak', 'meow', 'ring', 'pickup', 'hangup', 'doorbell', 'door', 'step', 'page', 'bag', 'typing', 'static', 'magnet', 'note', 'road', 'callcentre', 'ping', 'dial'];
 const curve = k => Float32Array.from({ length: 1024 }, (_, i) => { const x = i / 512 - 1; return Math.tanh(k * x) / Math.tanh(k); });
 const steps = n => Float32Array.from({ length: 1024 }, (_, i) => Math.round((i / 512 - 1) * n) / n);
 const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };

@@ -126,11 +126,11 @@ const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
 // ---- Grandma
-const june = { x: OX + 160, to: OX + 160, v: 0, token: 0, done: null, pose: 'w2', frame: 0, ft: 0 };
+const june = { x: OX + 260, to: OX + 260, v: 0, token: 0, done: null, pose: 'w2', frame: 0, ft: 0 };
 const FRAMES = ['w1', 'w2', 'w3', 'w4'];
 function walkTo(x) {
   // keep her whole body inside the outer walls
-  x = onPorch ? Math.max(-100, Math.min(240, x)) : Math.max(OX + 100, Math.min(OX + 880, x));
+  x = onPorch ? Math.max(115, Math.min(255, x)) : Math.max(OX + 100, Math.min(OX + 880, x));
   june.to = x; hintX = null; const t = ++june.token;
   return new Promise(r => { june.done = () => r(t === june.token); if (Math.abs(x - june.x) < 4) june.done(); });
 }
@@ -163,7 +163,7 @@ function target() {
   // phones follow Grandma room by room instead of shrinking the whole house to fit
   let s = wide ? Math.min(areaW / 1060, areaH / 600) : Math.max(.36, Math.min(.9, areaH / 590));
   if (phase === 'end') s *= wide ? 1.15 : 1.2;
-  const L = onPorch ? -170 : OX - 10, W = onPorch ? 1480 : 1000, span = W * s, fx = focusX ?? hintX ?? june.x;
+  const L = onPorch ? 10 : OX - 10, W = onPorch ? 1300 : 1000, span = W * s, fx = focusX ?? hintX ?? june.x;
   const x = areaW >= span ? (areaW - span) / 2 - L * s : Math.max(areaW - (L + W) * s, Math.min(-L * s, areaW / 2 - fx * s));
   const y = topH + areaH * (wide ? .5 : .44) - 360 * s;
   return { x, y, s };
@@ -207,6 +207,8 @@ function loop(now) {
     june.x = june.to; june.v = 0; juneEl.classList.remove('walking'); juneImg.src = 'art/june-w2.webp'; june.pose = 'w2'; june.done?.();
   }
   juneEl.style.left = june.x + 'px';
+  const near = !onPorch && phase === 'free' && !sitting && Math.abs(june.x - OX - SPOT.door[4]) < 60;
+  if (near !== world.classList.contains('peek')) { world.classList.toggle('peek', near); doorEl.classList.toggle('ajar', near); }
   const t = target(), k = RM ? 1 : 1 - Math.pow(.92, dt / 16.7);
   for (const q of ['x', 'y', 's']) cam[q] += (t[q] - cam[q]) * k;
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
@@ -320,7 +322,6 @@ world.addEventListener('click', e => {
   if (phase !== 'free' && phase !== 'epilogue') return;
   const r = world.getBoundingClientRect(), x = (e.clientX - r.left) / cam.s; closeCard(); stand();
   if (onPorch && x > OX) return goInside().then(() => walkTo(x)).then(() => pose('walk'));
-  if (!onPorch && x < OX - 10) return goPorch();
   walkTo(x).then(() => pose('walk'));
 });
 // rings in pairs, then gives up and shows as missed: it can still be answered
@@ -382,15 +383,15 @@ onFlash(() => { if (!RM && !dawnOn) flashEl.animate([{ opacity: 0 }, { opacity: 
 
 // ---- the porch: step out of the front door for a breather. Pickles follows and takes the rocking chair
 let onPorch = false, porchBusy = false, catT, chimeT, saidPorch = false;
-const rocker = $('.rocker'), pcat = $('.pcat'), chime = $('.chime');
+const doorEl = $('.door'), rocker = $('.rocker'), pcat = $('.pcat'), chime = $('.chime');
 async function goPorch() {
   if (onPorch || porchBusy || (phase !== 'free' && phase !== 'epilogue')) return;
   porchBusy = true; stand();
   if (!(await walkTo(OX + SPOT.door[4]))) { porchBusy = false; return; }
   play('door', { vol: .6 }); $('.door').classList.add('open'); await wait(450);
   juneEl.style.opacity = 0; await wait(350); $('.door').classList.remove('open');
-  onPorch = true; june.x = june.to = 235; juneEl.style.opacity = 1; porchAir(true); porchBusy = false;
-  await walkTo(120); pose('walk');
+  onPorch = true; world.classList.add('out'); june.x = june.to = 255; juneEl.style.opacity = 1; porchAir(true); porchBusy = false;
+  await walkTo(130); pose('walk');
   if (!saidPorch) { saidPorch = true; mutter('porch'); }
   catT = setTimeout(catOut, 5000);
   (function breeze() { chimeT = setTimeout(() => { if (onPorch) { ringChime(.35); breeze(); } }, 9000 + Math.random() * 8000); })();
@@ -398,8 +399,8 @@ async function goPorch() {
 async function goInside() {
   if (!onPorch || porchBusy) return;
   porchBusy = true; clearTimeout(catT); clearTimeout(chimeT);
-  await walkTo(235); juneEl.style.opacity = 0; play('door', { vol: .6 }); $('.door').classList.add('open'); await wait(400);
-  onPorch = false; june.x = june.to = OX + SPOT.door[4]; juneEl.style.opacity = 1; porchAir(false); catIn();
+  await walkTo(255); juneEl.style.opacity = 0; play('door', { vol: .6 }); $('.door').classList.add('open'); await wait(400);
+  onPorch = false; world.classList.remove('out'); june.x = june.to = OX + SPOT.door[4]; juneEl.style.opacity = 1; porchAir(false); catIn();
   await wait(300); $('.door').classList.remove('open'); porchBusy = false;
 }
 function catOut() {
@@ -412,21 +413,28 @@ function catIn() { pcat.hidden = true; rocker.classList.remove('rock'); cat.styl
 function ringChime(vol = .8) { play('chime', { vol }); chime.classList.remove('ring'); void chime.offsetWidth; chime.classList.add('ring'); }
 chime.onanimationend = () => chime.classList.remove('ring');
 const porchSpot = (label, x, y, w, h, fn) => {
-  const b = document.createElement('button'); b.className = 'spot'; b.setAttribute('aria-label', label);
+  const b = document.createElement('button'); b.className = 'spot pspot'; b.setAttribute('aria-label', label);
   b.innerHTML = `<i class="hit"></i><span class="tag">${label}</span>`; Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   b.onclick = async e => { e.stopPropagation(); if (phase !== 'free' && phase !== 'epilogue') return; if (!onPorch) await goPorch(); if (onPorch) fn(); };
   $('.spots').append(b);
 };
-porchSpot('Wind chime', 160, 395, 70, 125, () => ringChime());
-porchSpot('Rocking chair', -60, 500, 145, 165, () => {
+porchSpot('Wind chime', 192, 390, 70, 110, () => ringChime());
+porchSpot('Rocking chair', 166, 505, 145, 160, () => {
   if (!pcat.hidden) {
-    purr(); const h = document.createElement('i'); h.className = 'heart'; Object.assign(h.style, { left: 18 + Math.random() * 20 + 'px', top: '555px' });
+    purr(); const h = document.createElement('i'); h.className = 'heart'; Object.assign(h.style, { left: 236 + Math.random() * 20 + 'px', top: '555px' });
     world.append(h); setTimeout(() => h.remove(), 1300); return;
   }
   play('creak', { vol: .7 }); rocker.classList.add('rock'); setTimeout(() => pcat.hidden && rocker.classList.remove('rock'), 2600);
 });
 
-// ---- Pickles the cat: pet her, and she purrs. pester her and she moves
+// ---- Pickles the cat: tap her and she purrs, wakes to meow at you, or moves
+let wakeT;
+function catWake() {
+  clearTimeout(wakeT); cat.classList.remove('flip'); cat.src = 'art/cat-awake.webp'; cat.classList.add('awake');
+  cat.classList.toggle('flip', june.x > catX + 30); play('meow', { vol: .7 });
+  if (!RM) cat.animate([{ translate: '0 6px', scale: '1 .9' }, { translate: '0 0', scale: '1' }], { duration: 300, easing: 'ease-out' });
+  wakeT = setTimeout(() => { cat.src = 'art/cat.webp'; cat.classList.remove('awake', 'flip'); }, 3200);
+}
 const catHit = document.createElement('button'); catHit.className = 'spot cathit'; catHit.setAttribute('aria-label', 'Pickles the cat');
 catHit.innerHTML = '<i class="hit"></i><span class="tag">Pickles</span>'; $('.spots').append(catHit);
 let catX = 842, taps = [], petted = false;
@@ -434,11 +442,15 @@ const placeCat = () => { cat.style.left = catX + 'px'; Object.assign(catHit.styl
 placeCat();
 catHit.onclick = e => {
   e.stopPropagation(); if (phase !== 'free' && phase !== 'epilogue') return;
+  if (cat.classList.contains('awake')) { purr(); return; }
   const now = Date.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
-  if (taps.length >= 3) {
+  const roll = Math.random();
+  if (taps.length < 3 && !cat.classList.contains('awake') && roll < .45) return catWake();
+  if (taps.length >= 3 || roll > .82) {
     taps = []; mrrp(); const from = catX; catX = catX > 700 ? 455 : 842; placeCat(); cat.classList.toggle('flip', catX < from);
     if (!RM) cat.animate([{ translate: `${from - catX}px 0` }, { translate: `${(from - catX) / 2}px -46px` }, { translate: '0 0' }], { duration: 560, easing: 'ease-in-out' });
-    return mutter('cat2');
+    if (taps.length) { taps = []; return mutter('cat2'); }
+    return setTimeout(catWake, 600);
   }
   purr();
   if (!RM) cat.animate([{ transform: 'none' }, { transform: 'scale(1.14,.86)' }, { transform: 'scale(.97,1.06)' }, { transform: 'none' }], { duration: 600, easing: 'ease-out' });
@@ -583,7 +595,7 @@ async function answer() {
   const start = Date.now();
   bars(`<p class="id">${esc(cur.id)}<b>${esc(cur.who)}</b></p><p class="t"><span>Call ${n + 1} of ${CALLS.length} · </span><i>●</i> <b class="tm">0:00</b></p>`,
     `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
-    ${subHTML(first ? cur.line : cur.again)}
+    <div class="convo">${subHTML(first ? cur.line : cur.again)}</div>
     <div class="replies">${cur.justRedialed ? '<p class="nudge">You called back the number that rang, and reached the same caller. Caller ID can be faked: use a number you already have.</p>' : ''}</div>
     <div class="opts">${callOpts()}</div></div></div>`, 'call');
   clearInterval(callT); callT = setInterval(() => { const s = Math.floor((Date.now() - start) / 1000), el = topbar.querySelector('.tm'); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
@@ -599,8 +611,11 @@ async function answer() {
 function reply(k, text) {
   clip?.pause(); clip = scam = voice(`voice/${cur.key}-${k}.mp3`, cur.via === 'phone' ? 'line' : 'laptop', cur.bed);
   if (text == null) return;
-  ui.querySelector('.replies').innerHTML = `<p class="reply"><b>${esc(cur.who)}</b>${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`;
-  follow(ui.querySelector('.reply'), `${cur.key}-${k}`, clip);
+  // one running conversation: what you said, then their answer; earlier lines step back
+  const cv = ui.querySelector('.convo'), b = ui.querySelector(`[data-k="${k}"]`), said = b ? b.textContent.replace(/^\s*\d+\s*/, '').trim() : '';
+  cv.querySelectorAll('.sub').forEach(p => p.classList.add('past'));
+  cv.insertAdjacentHTML('beforeend', `${said ? `<p class="you">You · ${esc(said)}</p>` : ''}<p class="sub reply">${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`);
+  follow(cv.lastElementChild, `${cur.key}-${k}`, clip);
 }
 function act(k) {
   if (k === 'ask') return resolve(false, cur.ask[0], cur.ask[1]);
@@ -829,7 +844,7 @@ async function end() {
 }
 
 // preload the walk frames and the other poses so nothing flashes
-[...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
+[...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', 'art/cat-awake.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
 // browsers only allow sound after a click, tap or key, so the first one anywhere starts the rain and music
 const wake = () => { night(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); };
 addEventListener('pointerdown', wake); addEventListener('keydown', wake);

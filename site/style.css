@@ -126,7 +126,12 @@ body.bars #goal{opacity:0}
 .why::before,.nudge::before{content:'Remember';display:block;font:600 11px Fredoka;letter-spacing:.2em;text-transform:uppercase;color:#1d2b4799;margin-bottom:2px}
 .nudge::before{content:'Careful';color:#c4432a}
 /* after a trap question the original line has been heard: let the reply and the lesson lead */
-.trapped .body>.sub{font-size:clamp(17px,1.5vw,20px);opacity:.5}
+.convo{display:flex;flex-direction:column;gap:6px;padding-left:16px;border-left:2px solid #f4e9d42e}
+.convo .sub{transition:font-size .35s,opacity .35s}
+.convo .sub.reply{font-style:normal;font-size:clamp(20px,2vw,27px)}
+.convo .sub.past{font-size:clamp(16px,1.4vw,19px);opacity:.45}
+.convo .past .w{color:var(--cream)}
+.convo .you{margin-top:4px;font:600 12px Fredoka;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
 .trapped .body>.label{display:none}
 .opts{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}
 .call .opts{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}
@@ -232,7 +237,6 @@ body.bars #goal{opacity:0}
 .cold .ask{font:400 clamp(28px,3vw,40px)/1.1 var(--serif);color:var(--cream)}
 .vms{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:620px}
 .vm{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 14px;background:#141c2e;border-radius:14px;box-shadow:0 0 0 1.5px #f4e9d422;transition:box-shadow .2s}
-.vm.on{box-shadow:0 0 0 2.5px var(--amber)}
 .vm .play{width:64px;height:64px;border-radius:50%;background:var(--coral);display:grid;place-items:center;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.5));transition:transform .15s}
 .vm .play:hover{transform:scale(1.06)}
 .vm .play svg{width:26px;height:26px;fill:#fff;margin-left:3px}
@@ -262,7 +266,7 @@ body.coldopen #world{opacity:0}
 /* opening, simplified: tap a face to hear it */
 .vm{background:none;box-shadow:none;padding:0;gap:14px}
 .vm .face{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1.5px #f4e9d422;transition:box-shadow .2s}
-.vm.on .face{box-shadow:0 0 0 3px var(--amber)}
+
 .vm .face .portrait{display:block;border-radius:0}
 .vm .face .play{position:absolute;left:50%;bottom:16px;translate:-50% 0;width:54px;height:54px}
 .vm .face .bar{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0}
@@ -333,15 +337,29 @@ body.coldopen #world{opacity:0}
 body.dawn #dawn{opacity:1}
 
 /* the porch, to the left of the hallway: a breather from the calls */
-.porch{left:-154px;top:282px;width:466px;pointer-events:none;filter:drop-shadow(8px 10px 0 rgba(0,0,0,.32))}
-.rocker{left:-60px;top:493px;width:145px;height:175px;z-index:2;pointer-events:none;transform-origin:45% 96%}
+.porch{left:72px;top:282px;width:263px;pointer-events:none;filter:drop-shadow(-6px 10px 0 rgba(0,0,0,.32))}
+/* the porch stays out of sight: near the door it shows faintly through the gap, outside it comes into focus */
+.porch,.rocker,.chime{opacity:0;transition:opacity .7s,translate .7s}
+#world.peek .porch,#world.peek .rocker,#world.peek .chime{opacity:.42;filter:blur(2.5px)}
+#world.out .porch,#world.out .rocker,#world.out .chime{opacity:1}
+#world:not(.out) .pspot{display:none}
+.door.ajar:not(.open){transform:perspective(420px) rotateY(-22deg);filter:brightness(.85)}
+.rocker{left:166px;top:493px;width:145px;height:175px;z-index:2;pointer-events:none;transform-origin:45% 96%}
 .rocker img{position:absolute;left:0;top:0;width:100%}
 .rocker .pcat{width:58px;left:46px;top:70px}
 .rocker.rock{animation:rock 2.6s ease-in-out infinite}
 @keyframes rock{0%,100%{rotate:-3deg}50%{rotate:3deg}}
-.chime{left:168px;top:397px;width:55px;z-index:2;pointer-events:none;transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite}
+.chime{left:200px;top:392px;width:55px;z-index:2;pointer-events:none;transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite}
 .chime.ring{animation:ring 1s ease-out}
 @keyframes sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}
 @keyframes ring{0%{rotate:0deg}20%{rotate:13deg}45%{rotate:-9deg}70%{rotate:5deg}100%{rotate:0deg}}
 .june{transition:opacity .3s}
 @media (prefers-reduced-motion:reduce){.rocker.rock,.chime{animation:none}}
+
+.cat.awake{width:46px;top:592px;margin-left:8px;animation:none}
+/* the house's own paper smoke, lifted off and set drifting */
+.smoke{left:1000px;top:60px;width:110px;height:68px;z-index:1;pointer-events:none}
+.smoke img{position:absolute;left:0;top:0;width:110px;transform-origin:30% 100%;opacity:0;animation:drift 7s ease-in-out infinite}
+.smoke img+img{animation-delay:-3.5s}
+@keyframes drift{0%{translate:0 16px;scale:.7;opacity:0}20%{opacity:.95}70%{opacity:.75}100%{translate:18px -34px;scale:1.2 1.1;rotate:6deg;opacity:0}}
+@media (prefers-reduced-motion:reduce){.smoke img{animation:none;opacity:1}.smoke img+img{display:none}}
