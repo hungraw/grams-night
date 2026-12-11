@@ -112,13 +112,12 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const money = v => '$' + v.toLocaleString('en-US');
 const WORDS = await fetch('voice/words.json').then(r => r.json()).catch(() => ({}));
 
-// Grandma talking to herself. lines without a recording show as text only
+// Grandma talking to herself
 const SAY = {
   glasses: 'Oh, now where did I put my glasses?', rain: 'Listen to that rain.', late: 'Oh, who calls this late?', tea: 'Oh, a cup of tea would be nice.',
   busy: 'So many calls tonight.', time: 'Goodness, look at the time.', caught1: 'Not today, mister.', caught2: 'Nice try, whoever you are.',
   scam1: 'Oh, June. You should have checked.', scam2: 'Oh dear. That money\'s gone.', cat: 'Hello, Pickles. Keeping me company?', cat2: 'All right, all right, I\'ll leave you be.',
 };
-const VOICED = new Set(['glasses', 'rain', 'late', 'tea', 'busy', 'time', 'caught1', 'caught2']);
 
 let scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -171,7 +170,7 @@ let sayT, idleT, saidIdle = new Set();
 function mutter(k) {
   if (phase === 'end' || !ui.hidden) return;
   clearTimeout(sayT); sayEl.textContent = SAY[k]; sayEl.hidden = false; sayEl.classList.remove('out');
-  if (VOICED.has(k)) voice(`voice/g-${k}.mp3`, 'room');
+  voice(`voice/g-${k}.mp3`, 'room');
   sayT = setTimeout(() => { sayEl.classList.add('out'); sayT = setTimeout(() => { sayEl.hidden = true; }, 400); }, 3400);
 }
 function idle() {
