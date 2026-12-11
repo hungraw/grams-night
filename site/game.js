@@ -254,7 +254,7 @@ function drawRain(dt) {
 // ---- subtitles that follow the voice, word by word, from the clip's own word timings
 const norm = w => w.toLowerCase().replace(/[^a-z0-9]/g, '');
 // who said each line, in one style for everyone
-const spk = (who, cls = '') => `<b class="spk ${cls}">${esc(who)} ·</b> `;
+const spk = (who, cls = '') => `<b class="spk ${cls}">${esc(who)}</b> `;
 const subHTML = (text, who, cls) => `<p class="sub">${who ? spk(who, cls) : ''}${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`;
 function follow(el, key, audio) {
   const spans = [...el.querySelectorAll('.w')], said = WORDS[key] || [], t = spans.map(() => null);
