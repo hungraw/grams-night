@@ -22,7 +22,7 @@ p{font:400 italic 34px/1.22 'Instrument Serif',serif;margin-top:24px;text-shadow
 .centre{position:absolute;right:24px;top:0;bottom:0;width:480px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 
 .bgst{position:absolute;inset:0;background:url(../site/art/street.webp) center 70%/cover;filter:brightness(.42) saturate(.8)}
-.frame{position:absolute;left:330px;top:84px;width:320px;height:400px;background:var(--cream);padding:12px;rotate:5deg;filter:drop-shadow(10px 14px 0 rgba(0,0,0,.45))}
+.frame{position:absolute;left:300px;top:110px;width:250px;height:312px;background:var(--cream);padding:10px;rotate:6deg;filter:drop-shadow(10px 14px 0 rgba(0,0,0,.45))}
 .pic{position:relative;width:100%;height:100%;overflow:hidden;background:#0f1626}
 .pic .face{position:absolute;inset:0;background:#2a3a5c url(../site/art/danny.webp) 50% 4%/118% auto no-repeat}
 .pic .fake{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#4a5670 0 2px,#262f44 2px 5px);-webkit-mask:url(../site/art/danny.webp) 50% 4%/118% auto no-repeat;mask:url(../site/art/danny.webp) 50% 4%/118% auto no-repeat}
@@ -62,13 +62,15 @@ p{font:400 italic 34px/1.22 'Instrument Serif',serif;margin-top:24px;text-shadow
 <script>
 const n=new URLSearchParams(location.search).get('n'), art=document.getElementById('art');
 if(n===null){
-  const pts=[]; for(let y=-10;y<=390;y+=16) pts.push([Math.round(156+Math.sin(y*.07)*14+(((y*37)%25)-12)),y]);
+  const pts=[]; for(let y=-10;y<=300;y+=14) pts.push([Math.round(120+Math.sin(y*.08)*11+(((y*37)%25)-12)),y]);
   const line=pts.map(p=>p.join(',')).join(' ');
   art.innerHTML=`<div class="bgst"></div>
   <div class="frame"><div class="pic"><div class="fake"></div><div class="face" style="clip-path:polygon(0 0,${pts.map(p=>p[0]+'px '+p[1]+'px').join(',')},0 100%)"></div>
-  <svg style="position:absolute;inset:0;overflow:visible" width="306" height="386"><polyline points="${line}" fill="none" stroke="#f4e9d4" stroke-width="9" stroke-linejoin="round"/><polyline points="${line}" fill="none" stroke="#ec6a4c" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
-  <img class="gram1" src="june-phone-og.png">
+  <svg style="position:absolute;inset:0;overflow:visible" width="230" height="292"><polyline points="${line}" fill="none" stroke="#f4e9d4" stroke-width="9" stroke-linejoin="round"/><polyline points="${line}" fill="none" stroke="#ec6a4c" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
+  <img class="gram1" src="june-phone-og.png"><svg id="cord" style="position:absolute;left:0;top:0;overflow:visible" width="1" height="1"></svg>
   <div class="centre"><span class="kick">A rainy night at Grandma June's</span><h1><span style="rotate:-3deg">Gram's</span><br><span style="rotate:2.5deg;translate:0 4px">Night</span></h1><p>It sounds just like him.<br>That's the problem.</p></div>`;
+  { const P=[],x0=279,y0=276,x1=330,y1=400,N=9; for(let i=0;i<=N*24;i++){const t=i/(N*24),q=i/24*Math.PI*2; P.push([x0+(x1-x0)*t+Math.cos(q)*8,y0+(y1-y0)*t+Math.sin(q)*5]);}
+    const d='M'+P.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L'); document.getElementById('cord').innerHTML=`<path d="${d}" fill="none" stroke="#7d7458" stroke-width="5"/><path d="${d}" fill="none" stroke="#efe6c8" stroke-width="2.6"/>`; }
 }else{
   const k=+n, marks=Array.from({length:7},(_,i)=>i<k?'<i>✓</i>':'<i class="e"></i>').join('');
   const [head,say,pose]=k===7?['Nobody fools Gram.','Nice try, sweetie.','june-proud']:k>=5?["Gram's onto them.",'Let me call you back, dear.','june-proud']:k>=3?['Gram half believed them.','Hmm. Was that really Danny?','june-upset']:['The voices fooled Gram.','Oh dear. Oh no.','june-upset'];
