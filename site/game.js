@@ -1,4 +1,4 @@
-import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash } from './sound.js';
+import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash, sunrise } from './sound.js';
 import { portrait, warm } from './burn.js';
 warm(300, 376);
 
@@ -116,7 +116,8 @@ const WORDS = await fetch('voice/words.json').then(r => r.json()).catch(() => ({
 const SAY = {
   glasses: 'Oh, now where did I put my glasses?', rain: 'Listen to that rain.', late: 'Oh, who calls this late?', tea: 'Oh, a cup of tea would be nice.',
   busy: 'So many calls tonight.', time: 'Goodness, look at the time.', caught1: 'Not today, mister.', caught2: 'Nice try, whoever you are.',
-  scam1: 'Oh, June. You should have checked.', scam2: 'Oh dear. That money\'s gone.', cat: 'Hello, Pickles. Keeping me company?', cat2: 'All right, all right, I\'ll leave you be.',
+  's-danny': 'I\'d have sworn that was Danny\'s voice.', 's-mark': 'A code. I should never have sent that code.', 's-jim': 'Gift cards for a church? I knew that was odd.',
+  's-ssa': 'Social Security doesn\'t call like that. I knew that.', 's-bank': 'It said Harbor Bank. Anyone can fake that, can\'t they?', dawn: 'Well, morning already.', cat: 'Hello, Pickles. Keeping me company?', cat2: 'All right, all right, I\'ll leave you be.',
 };
 
 let scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
@@ -166,7 +167,7 @@ function target() {
   const y = topH + areaH * (wide ? .5 : .44) - 360 * s;
   return { x, y, s };
 }
-const sky = $('#sky'), sayEl = $('#say'), clockEl = $('.clock');
+const sky = $('#sky'), dawnEl = $('#dawn'), sayEl = $('#say'), clockEl = $('.clock');
 let sayT, idleT, saidIdle = new Set();
 function mutter(k) {
   if (phase === 'end' || !ui.hidden) return;
@@ -183,8 +184,9 @@ function idle() {
   }, 13000 + Math.random() * 9000);
 }
 // the night passes: the clock moves on with every call and the street outside gets darker
+let dawnOn = false, rainK = 1;
 function tick() {
-  const min = 20 * 60 + 10 + n * 25 + (phase === 'epilogue' ? 15 : 0);
+  const min = dawnOn ? 30 * 60 + 40 : 20 * 60 + 10 + n * 25 + (phase === 'epilogue' ? 15 : 0);
   clockEl.style.setProperty('--m', min * 6 + 'deg'); clockEl.style.setProperty('--h', min * .5 + 'deg');
   sky.style.filter = `brightness(${.45 - Math.min(n, 7) * .025}) saturate(${.8 - Math.min(n, 7) * .05}) blur(2.5px)`;
 }
@@ -206,7 +208,7 @@ function loop(now) {
   const t = target(), k = RM ? 1 : 1 - Math.pow(.92, dt / 16.7);
   for (const q of ['x', 'y', 's']) cam[q] += (t[q] - cam[q]) * k;
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
-  sky.style.transform = `translate(${cam.x * .04}px,0)`;
+  sky.style.transform = `translate(${cam.x * .04}px,0)`; dawnEl.style.transform = sky.style.transform;
   if (!sayEl.hidden) { sayEl.style.left = cam.x + june.x * cam.s + 'px'; sayEl.style.top = cam.y + (sitting ? 455 : 420) * cam.s + 'px'; }
   drawRain(dt);
   karaoke(now);
@@ -225,8 +227,9 @@ function drawRain(dt) {
   const ground = cam.y + 655 * cam.s;
   for (const [layer, alpha] of [[.5, .12], [1, .3]]) {
     rg.beginPath(); rg.strokeStyle = `rgba(205,222,255,${alpha})`; rg.lineWidth = layer < 1 ? .7 : 1.3;
-    for (const d of drops) {
-      if (d[2] !== layer) continue;
+    for (let i = 0; i < drops.length; i++) {
+      const d = drops[i];
+      if (d[2] !== layer || i % 10 >= rainK * 10) continue;
       d[1] += dt * .0009 * d[4];
       const x = d[0] * W, y = d[1] * H, len = (layer < 1 ? 9 : 18);
       if (layer === 1 && y > ground && y < ground + 60 && Math.random() < .25) { splashes.push([x, y, 0]); d[1] = -.05; d[0] = Math.random(); }
@@ -347,14 +350,32 @@ function bubble(k, text, i) {
   world.append(b); ping(); setTimeout(() => b.classList.add('out'), 4200); setTimeout(() => b.remove(), 4700);
 }
 
+// every scam follows a script: tap a caught scammer on the fridge to read theirs
+const SCRIPT = {
+  danny: ['Copy a grandchild\'s voice from one video.', 'Panic: a crash, a tow truck, right now.', 'Secrecy: "Don\'t tell Mom."', 'Fast money by Zelle, before you think.'],
+  mark: ['Take over a friend\'s account.', 'Ask for "a code" like it\'s nothing.', 'Rush: "Quick, it runs out!"', 'Use the code to take your account too.'],
+  jim: ['Pretend to be someone you trust.', 'A good cause that can\'t wait.', 'Ask for gift cards.', 'Ask for the numbers on the back.'],
+  ssa: ['Pretend to be the government.', 'Threaten: benefits stop, or arrest.', 'Send a link to a fake site.', 'Take your login and your benefits.'],
+  bank: ['Fake the bank\'s number on caller ID.', 'Scare you with a strange charge.', 'Ask for the code "to stop it".', 'Empty the account.'],
+};
+$('.fridge').addEventListener('click', e => {
+  const m = e.target.closest('.mask'); e.stopPropagation(); if (!m || (phase !== 'free' && phase !== 'epilogue')) return;
+  const c = CALLS.find(c => c.art === m.dataset.art && c.fake);
+  closeCard(); stand(); play('note', { vol: .8 });
+  bars(`<p class="id">Caught tonight<b>Fake ${esc(c.who)}</b></p><p class="t"></p>`, `<div class="inner"><div class="body">
+    <div class="script"><b>Their script</b><ol>${SCRIPT[c.art].map(l => `<li>${esc(l)}</li>`).join('')}</ol></div>
+    <p class="why">Spot one of these steps and hang up.</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
+  ui.querySelector('[data-x]').onclick = () => hideCard();
+});
+
 // a guide note pinned by the fridge
 function tip(text) {
   const t = document.createElement('div'); t.className = 'tip'; t.textContent = text; world.append(t); hintX = 1014;
-  setTimeout(() => { t.classList.add('out'); if (hintX === 1014) hintX = null; }, 6000); setTimeout(() => t.remove(), 6500);
+  setTimeout(() => { t.classList.add('out'); if (hintX === 1014) hintX = null; }, 7500); setTimeout(() => t.remove(), 8000);
 }
 // lightning: the sky lights up a moment before the thunder
 const flashEl = $('#flash');
-onFlash(() => { if (!RM) flashEl.animate([{ opacity: 0 }, { opacity: .55, offset: .08 }, { opacity: .1, offset: .2 }, { opacity: .4, offset: .3 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }); });
+onFlash(() => { if (!RM && !dawnOn) flashEl.animate([{ opacity: 0 }, { opacity: .55, offset: .08 }, { opacity: .1, offset: .2 }, { opacity: .4, offset: .3 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }); });
 
 // ---- Pickles the cat: pet her, and she purrs. pester her and she moves
 const catHit = document.createElement('button'); catHit.className = 'spot cathit'; catHit.setAttribute('aria-label', 'Pickles the cat');
@@ -660,9 +681,9 @@ function resolve(good, picked, out, voiced, saidBy) {
     p.stop(); clip?.pause(); photo.hidden = true; n++; cur = null; phase = 'free'; hideCard(); pose('walk'); hudUpdate();
     if (n >= CALLS.length) { goal(''); nextT = setTimeout(next, 2500); return; }
     guide('wait'); nextT = setTimeout(next, 9000);
-    const k = good && s.fake ? (caught % 2 ? 'caught1' : 'caught2') : !good && s.fake ? (s.lost ? 'scam2' : 'scam1') : null;
+    const k = good && s.fake ? (caught % 2 ? 'caught1' : 'caught2') : !good && s.fake ? 's-' + s.art : null;
     if (k) setTimeout(() => mutter(k), 900);
-    if (good && s.fake && caught === 1) setTimeout(() => tip('Every scammer you catch goes on your fridge.'), 2600);
+    if (good && s.fake && caught === 1) setTimeout(() => tip('Every scammer you catch goes on your fridge. Tap one to read their script.'), 2600);
   };
 }
 
@@ -676,7 +697,7 @@ function showPhoto(src) {
 function toFridge(art, from) {
   caught++; hudUpdate();
   const i = caught - 1, rot = [-8, 7, -4, 10, -11][i % 5];
-  const m = document.createElement('div'); m.className = 'mask';
+  const m = document.createElement('button'); m.className = 'mask'; m.dataset.art = art; m.setAttribute('aria-label', 'Read their script');
   m.innerHTML = `<i style="background-image:url(art/${art}.webp)"></i>`;
   const x = 2 + (i % 2) * 30, y = 10 + Math.floor(i / 2) * 50;
   Object.assign(m.style, { left: x + 'px', top: y + 'px', rotate: rot + 'deg' });
@@ -710,13 +731,22 @@ async function openDoor() {
   clip = voice('voice/danny-real.mp3', 'room'); follow(ui.querySelector('.sub'), 'danny-real', clip);
   await new Promise(r => { clip.onended = r; setTimeout(r, 11000); });
   await wait(600); hideCard();
+  await dawn();
   end();
 }
 
+// the storm passes: rain thins out, the sky lightens, birds start, and June sits down with Pickles
+async function dawn() {
+  phase = 'busy'; dawnOn = true; tick(); sunrise(true); document.body.classList.add('dawn');
+  if (!RM) { const t0 = performance.now(); (function f(now) { rainK = Math.max(0, 1 - (now - t0) / 6000); if (rainK > 0 && dawnOn) requestAnimationFrame(f); })(t0); } else rainK = 0;
+  if (catX !== 842) { catX = 842; cat.classList.remove('flip'); placeCat(); }
+  $('.door').classList.remove('open'); $('.guest').classList.remove('in', 'step');
+  clearTimeout(nextT); nextT = null; focusX = OX + SPOT.chair[4]; await sit(); goal('');
+  await wait(2600); mutter('dawn'); await wait(3800);
+}
 async function end() {
   phase = 'busy'; hud.innerHTML = ''; goal(''); clearTimeout(idleT); sayEl.hidden = true;
-  await walkTo(OX + 810); juneEl.classList.remove('left'); pose('proud');
-  phase = 'end'; focusX = OX + 760;
+  phase = 'end';
   await wait(700);
   const T = CALLS.length, missed = log.filter(l => l[1] !== 'good');
   const line = checks === T ? 'You checked every call. That is exactly what to do.' : checks >= 5 ? 'Good night\'s work. The calls below are the ones to learn from.' : 'Most calls went unchecked. Here is what to do next time.';
@@ -741,13 +771,14 @@ async function end() {
   ui.querySelector('#w').onkeydown = e => { if (e.key === 'Enter') send(); };
   ui.querySelector('[data-share]').onclick = () => share(`I played Grandma June and checked ${checks} of ${T} calls. Who's calling yours?`, `${SITE}/r/${checks}`);
   ui.querySelector('[data-again]').onclick = () => {
+    dawnOn = false; rainK = 1; sunrise(false); document.body.classList.remove('dawn'); stand();
     $('.fridge').innerHTML = ''; $('.door').classList.remove('open'); $('.guest').classList.remove('in', 'step'); focusX = null; pose('walk');
     hideCard(); clearTimers(); begin();
   };
 }
 
 // preload the walk frames and the other poses so nothing flashes
-[...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
+[...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
 // browsers only allow sound after a click, tap or key, so the first one anywhere starts the rain and music
 const wake = () => { night(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); };
 addEventListener('pointerdown', wake); addEventListener('keydown', wake);

@@ -1,6 +1,6 @@
 // The night's sound: rain and music beds, recorded effects, and voices heard through the phone or the laptop
 let ctx, master, music, amb, fx, musicEl, rainSrc;
-const buf = {}, NAMES = ['rain', 'thunder', 'ring', 'pickup', 'hangup', 'doorbell', 'door', 'step', 'page', 'bag', 'typing', 'static', 'magnet', 'note', 'road', 'callcentre', 'ping', 'dial'];
+const buf = {}, NAMES = ['rain', 'thunder', 'birds', 'ring', 'pickup', 'hangup', 'doorbell', 'door', 'step', 'page', 'bag', 'typing', 'static', 'magnet', 'note', 'road', 'callcentre', 'ping', 'dial'];
 const curve = k => Float32Array.from({ length: 1024 }, (_, i) => { const x = i / 512 - 1; return Math.tanh(k * x) / Math.tanh(k); });
 const steps = n => Float32Array.from({ length: 1024 }, (_, i) => Math.round((i / 512 - 1) * n) / n);
 const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
@@ -33,7 +33,7 @@ export function night() {
     rainSrc = loop('rain', .55);
     musicEl = new Audio('sfx/music.mp3'); musicEl.loop = true; musicEl.volume = 1;
     ctx.createMediaElementSource(musicEl).connect(music); musicEl.play().catch(() => {});
-    (function storm() { setTimeout(() => { flash?.(); setTimeout(() => play('thunder', { vol: .5 + Math.random() * .3, rate: .85 + Math.random() * .2 }), 700); storm(); }, 35000 + Math.random() * 40000); })();
+    (function storm() { setTimeout(() => { if (calm) return storm(); flash?.(); setTimeout(() => play('thunder', { vol: .5 + Math.random() * .3, rate: .85 + Math.random() * .2 }), 700); storm(); }, 35000 + Math.random() * 40000); })();
   };
   go();
 }
@@ -46,6 +46,13 @@ export function hush(on) {
   if (on) { let k = 0; tickIv = setInterval(() => tone(k++ % 2 ? 1500 : 1900, 0, .04, .05, 'square'), 1000); }
 }
 export const onFlash = fn => { flash = fn; };
+// dawn: the rain fades out and birds start; Play again brings the night back
+let birds, calm = false;
+export function sunrise(on) {
+  if (!ctx) return; calm = on;
+  if (rainSrc?.gain) ramp(rainSrc.gain, on ? 0 : .55, on ? 6 : 1.5);
+  if (on && !birds) birds = loop('birds', .5); else if (!on && birds) { birds.stop(); birds = null; }
+}
 export function mute(off) { if (ctx) ramp(master, off ? 0 : 1, .25); }
 
 // how: 'line' = an old phone, 'laptop' = small speakers, 'room' = in person. bed = what the caller's mic picks up behind them
