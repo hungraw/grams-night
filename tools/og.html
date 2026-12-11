@@ -4,64 +4,70 @@
 *{margin:0;box-sizing:border-box}
 :root{--cream:#f4e9d4;--cream2:#e6d6b8;--coral:#ec6a4c;--navy:#1d2b47;--amber:#f2b552}
 body{width:1200px;height:630px;overflow:hidden;position:relative;background:#141d30;color:var(--cream);font-family:Fredoka,sans-serif}
-.bg{position:absolute;inset:0;background:url(../site/art/street.webp) center 70%/cover;filter:brightness(.42) saturate(.8)}
 .kick{display:inline-block;font:600 21px Fredoka;color:var(--navy);background:var(--cream);padding:8px 22px 9px;clip-path:polygon(3% 0,97% 4%,100% 52%,96% 100%,2% 96%,0 45%);rotate:-2deg;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.4))}
-h1{font:400 116px/.9 Caprasimo,serif;color:var(--cream);margin-top:14px;text-shadow:0 3px 0 var(--cream2),5px 7px 0 var(--coral),10px 14px 0 var(--navy),13px 19px 0 rgba(0,0,0,.35)}
+h1{font:400 124px/.9 Caprasimo,serif;color:var(--cream);margin-top:16px;text-shadow:0 3px 0 var(--cream2),5px 7px 0 var(--coral),10px 14px 0 var(--navy),13px 19px 0 rgba(0,0,0,.35)}
 h1 span{display:inline-block}
 p{font:400 italic 34px/1.22 'Instrument Serif',serif;margin-top:24px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
-.foot{position:absolute;right:56px;bottom:34px;font:600 18px Fredoka;color:var(--navy);background:var(--cream);padding:6px 14px 7px;clip-path:polygon(2% 0,100% 6%,98% 100%,0 92%);rotate:1deg;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45))}
-.side{position:absolute;right:56px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.foot{position:absolute;right:40px;bottom:28px;font:600 17px Fredoka;color:var(--navy);background:var(--cream);padding:6px 14px 7px;clip-path:polygon(2% 0,100% 6%,98% 100%,0 92%);rotate:1deg;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45))}
 
-/* title: Danny's photo, half torn away to the faceless fake underneath */
-.frame{position:absolute;left:96px;top:50px;width:400px;height:500px;background:var(--cream);padding:14px;rotate:-4deg;filter:drop-shadow(10px 14px 0 rgba(0,0,0,.45))}
-.pic{position:relative;width:100%;height:100%;overflow:hidden;background:#0f1626}
-.pic .face{position:absolute;inset:0;background:#2a3a5c url(../site/art/danny.webp) 50% 4%/118% auto no-repeat}
-.pic .fake{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#4a5670 0 2px,#262f44 2px 5px);-webkit-mask:url(../site/art/danny.webp) 50% 4%/118% auto no-repeat;mask:url(../site/art/danny.webp) 50% 4%/118% auto no-repeat}
-.tag{position:absolute;left:140px;top:515px;rotate:3deg;font:600 25px Fredoka;color:#fff;background:var(--coral);padding:11px 24px 12px;clip-path:polygon(2% 6%,98% 0,100% 90%,4% 100%);filter:drop-shadow(4px 6px 0 var(--navy));display:flex;gap:10px;align-items:center}
-.tag svg{width:24px;height:24px;fill:#fff}
+/* title: Gram on the phone in her lamplit room, a voice in her ear */
+.room{position:absolute;inset:0;background:radial-gradient(circle at 26% 40%,#f2c77a 0,#c98f4d 26%,#5a3c2e 52%,#1a1626 78%)}
+.room::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 40px,transparent 40px 80px)}
+.rain{position:absolute;inset:0 0 0 auto;width:560px;background:url(../site/art/street.webp) 70% 60%/cover;filter:brightness(.4) saturate(.8);clip-path:polygon(9% 0,100% 0,100% 100%,0 100%)}
+.rain::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,29,48,.2),rgba(20,29,48,.6))}
+.gram{position:absolute;left:84px;bottom:-190px;height:820px;filter:drop-shadow(12px 14px 0 rgba(0,0,0,.35))}
+.bubble{position:absolute;left:418px;top:46px;width:240px;padding:20px 22px 22px;background:var(--cream);color:var(--navy);font:600 25px/1.2 Fredoka;rotate:3deg;clip-path:polygon(3% 2%,97% 0,100% 92%,24% 95%,8% 112%,10% 95%,1% 96%);filter:drop-shadow(5px 7px 0 rgba(0,0,0,.4))}
+.bubble small{display:block;font:600 15px Fredoka;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);margin-bottom:6px}
+.who-q{position:absolute;left:578px;top:28px;font:400 70px Caprasimo;color:var(--coral);rotate:14deg;text-shadow:4px 5px 0 var(--navy)}
+.centre{position:absolute;right:24px;top:0;bottom:0;width:480px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 
 /* score: a note stuck on Gram's fridge */
-.fridge{position:absolute;left:60px;top:-40px;width:500px;height:640px;background:linear-gradient(90deg,#e9dcbe,#f7eedb 30%,#e6d8b8);border-radius:40px;box-shadow:inset -16px 0 0 rgba(0,0,0,.06),14px 10px 0 rgba(0,0,0,.35)}
-.fridge::before{content:'';position:absolute;left:0;right:0;top:250px;height:8px;background:rgba(0,0,0,.12)}
-.fridge::after{content:'';position:absolute;right:36px;top:300px;width:16px;height:160px;border-radius:8px;background:#cfc2a4;box-shadow:inset -3px 0 0 rgba(0,0,0,.12)}
+.kitchen{position:absolute;inset:0;background:radial-gradient(circle at 75% 20%,#2d3c62,#1b2540 60%)}
+.kitchen::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 46px,transparent 46px 92px)}
+.kitchen::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:repeating-linear-gradient(90deg,#5a4030 0 120px,#634634 120px 240px);box-shadow:inset 0 6px 0 rgba(0,0,0,.3)}
+.fridge{position:absolute;left:30px;top:-40px;width:470px;height:640px;background:linear-gradient(90deg,#e9dcbe,#f9f1df 30%,#e6d8b8);border-radius:40px;box-shadow:inset -16px 0 0 rgba(0,0,0,.06),14px 10px 0 rgba(0,0,0,.35)}
+.fridge .line{position:absolute;left:0;right:0;top:250px;height:8px;background:rgba(0,0,0,.12)}
+.fridge .handle{position:absolute;right:36px;top:300px;width:16px;height:160px;border-radius:8px;background:#cfc2a4;box-shadow:inset -3px 0 0 rgba(0,0,0,.12)}
 .mag{position:absolute;font:400 66px Caprasimo;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.3))}
-.note{position:absolute;left:96px;top:190px;width:350px;padding:30px 30px 30px;background:#fff1a0;rotate:-3deg;color:#2a2f45;font-family:Caveat,cursive;box-shadow:6px 9px 0 rgba(0,0,0,.25)}
-.note .pin{position:absolute;left:50%;top:-16px;translate:-50% 0;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0 20%,var(--coral) 24%);box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.note{position:absolute;left:92px;top:190px;width:340px;padding:30px 28px 26px;background:#fff1a0;rotate:-3deg;color:#2a2f45;font-family:Caveat,cursive;box-shadow:6px 9px 0 rgba(0,0,0,.25)}
+.note::after{content:'';position:absolute;right:0;bottom:0;border:16px solid;border-color:transparent #e8d679 #e8d679 transparent;}
+.pin{position:absolute;left:50%;top:-16px;translate:-50% 0;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0 20%,var(--coral) 24%);box-shadow:0 4px 0 rgba(0,0,0,.3)}
 .note .h{font-size:40px;line-height:1;font-weight:700}
-.note .n{font-size:160px;font-weight:700;line-height:.85;margin-top:8px;color:var(--navy)}
+.note .n{font-size:164px;font-weight:700;line-height:.85;margin-top:8px;color:var(--navy)}
 .note .n small{font-size:72px}
-.tally{display:flex;gap:10px;margin-top:10px}
-.tally i{width:30px;height:30px;border:3px solid #2a2f45;border-radius:50%;font:700 34px/22px Caveat;font-style:normal;text-align:center;color:#2e8a5c;opacity:.85}
-.tally i.e{opacity:.3}
-.kitchen{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#1f2a44 0 46px,#223050 46px 92px)}
-.kitchen::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:#5a4030;box-shadow:inset 0 6px 0 rgba(0,0,0,.3)}
-.who{position:absolute;bottom:40px;height:400px;left:500px;filter:drop-shadow(6px 8px 0 rgba(0,0,0,.4))}
-.side.s{width:430px;right:50px}
-.big{font:400 62px/1 Caprasimo,serif;color:var(--cream);margin-top:18px;text-shadow:0 3px 0 var(--cream2),4px 6px 0 var(--coral),8px 11px 0 var(--navy)}
+.tally{display:flex;gap:9px;margin-top:10px}
+.tally i{width:30px;height:30px;border:3px solid #2a2f45;border-radius:50%;font:700 34px/22px Caveat;font-style:normal;text-align:center;color:#2e8a5c}
+.tally i.e{opacity:.28}
+.star{position:absolute;right:-26px;top:-24px;width:96px;height:96px;rotate:14deg;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.3))}
+.star b{position:absolute;inset:0;display:grid;place-items:center;font:700 19px/1 Fredoka;color:#7a4a00;padding-top:6px}
+.draw{position:absolute;left:236px;top:428px;width:190px;height:140px;background:#fff;rotate:5deg;box-shadow:4px 6px 0 rgba(0,0,0,.2)}
+.draw .tape{position:absolute;left:66px;top:-12px;width:60px;height:22px;background:rgba(240,230,190,.85);rotate:-4deg}
+.photo{position:absolute;left:338px;top:58px;width:120px;height:112px;background:var(--cream);padding:7px 7px 20px;rotate:8deg;box-shadow:4px 6px 0 rgba(0,0,0,.25)}
+.photo div{width:100%;height:100%;background:#2a3a5c url(../site/art/danny-real.webp) 50% 4%/150% auto}
+.photo span{position:absolute;left:0;right:0;bottom:1px;text-align:center;font:700 16px Caveat;color:#2a2f45}
+.cat{position:absolute;left:400px;bottom:40px;width:170px;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.35))}
+.gram2{position:absolute;bottom:52px;height:400px;left:520px;filter:drop-shadow(8px 10px 0 rgba(0,0,0,.4))}
+.say{position:absolute;left:500px;top:96px;padding:12px 18px 14px;background:var(--cream);color:var(--navy);font:600 22px Fredoka;rotate:-3deg;clip-path:polygon(2% 4%,98% 0,100% 84%,62% 86%,70% 112%,48% 86%,0 90%);padding-bottom:26px;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.4))}
+.side{position:absolute;right:36px;top:0;bottom:0;width:350px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.big{font:400 56px/1 Caprasimo,serif;color:var(--cream);margin-top:18px;text-shadow:0 3px 0 var(--cream2),4px 6px 0 var(--coral),8px 11px 0 var(--navy)}
 </style></head><body>
-<div class="bg"></div>
 <div id="art"></div>
-<div class="side" id="side"></div>
 <div class="foot">Made for poidh bounty #1586</div>
 <script>
-const n=new URLSearchParams(location.search).get('n'), side=document.getElementById('side'), art=document.getElementById('art');
+const n=new URLSearchParams(location.search).get('n'), art=document.getElementById('art');
 if(n===null){
-  const pts=[]; for(let y=-10;y<=490;y+=16) pts.push([Math.round(196+Math.sin(y*.07)*16+(((y*37)%29)-14)),y]);
-  const line=pts.map(p=>p.join(',')).join(' ');
-  art.innerHTML=`<div class="frame"><div class="pic"><div class="fake"></div>
-    <div class="face" style="clip-path:polygon(0 0,${pts.map(p=>p[0]+'px '+p[1]+'px').join(',')},0 100%)"></div>
-    <svg style="position:absolute;inset:0;overflow:visible" width="372" height="472"><polyline points="${line}" fill="none" stroke="#f4e9d4" stroke-width="10" stroke-linejoin="round"/><polyline points="${line}" fill="none" stroke="#ec6a4c" stroke-width="3" stroke-linejoin="round"/></svg>
-  </div></div>
-  <div class="tag"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>Danny is calling</div>`;
-  side.innerHTML=`<span class="kick">A rainy night at Grandma June's</span><h1><span style="rotate:-3deg">Gram's</span><br><span style="rotate:2.5deg;translate:40px 4px">Night</span></h1><p>It sounds just like him.<br>That's the problem.</p>`;
+  art.innerHTML=`<div class="room"></div><div class="rain"></div>
+  <img class="gram" src="june-phone-og.png">
+  <div class="bubble"><small>Sounds like Danny</small>Gram, it's me. I'm in trouble. Please don't tell Mom.</div>
+  <div class="centre"><span class="kick">A rainy night at Grandma June's</span><h1><span style="rotate:-3deg">Gram's</span><br><span style="rotate:2.5deg;translate:0 4px">Night</span></h1><p>It sounds just like him.<br>That's the problem.</p></div>`;
 }else{
   const k=+n, marks=Array.from({length:7},(_,i)=>i<k?'<i>✓</i>':'<i class="e"></i>').join('');
-  document.querySelector('.bg').style.display='none';
-  art.innerHTML=`<div class="kitchen"></div><div class="fridge">
-    <span class="mag" style="left:70px;top:90px;color:#ec6a4c;rotate:-12deg">G</span><span class="mag" style="left:130px;top:104px;color:#6fa8dc;rotate:8deg">R</span><span class="mag" style="left:190px;top:86px;color:#e0a23a;rotate:-4deg">A</span><span class="mag" style="left:252px;top:108px;color:#5fae78;rotate:10deg">M</span>
-    <div class="note"><span class="pin"></span><div class="h">Calls I checked tonight:</div><div class="n">${k}<small> of 7</small></div><div class="tally">${marks}</div></div>
-  </div><img class="who" src="../site/art/${k>=4?'june-proud':'june-upset'}.webp">`;
-  side.classList.add('s');
-  side.innerHTML=`<span class="kick">Gram's Night</span><div class="big">${k>=6?'Nobody fools Gram.':k>=4?'Gram checked first.':'Gram trusted the voices.'}</div><p>Every voice could be fake.<br>Can you tell?</p>`;
+  const [head,say,pose]=k===7?['Nobody fools Gram.','Nice try, sweetie.','june-proud']:k>=5?["Gram's onto them.",'Let me call you back, dear.','june-proud']:k>=3?['Gram half believed them.','Hmm. Was that really Danny?','june-upset']:['The voices fooled Gram.','Oh dear. Oh no.','june-upset'];
+  art.innerHTML=`<div class="kitchen"></div><div class="fridge"><div class="line"></div><div class="handle"></div>
+    <span class="mag" style="left:70px;top:90px;color:#ec6a4c;rotate:-12deg">G</span><span class="mag" style="left:130px;top:104px;color:#6fa8dc;rotate:8deg">R</span><span class="mag" style="left:190px;top:86px;color:#e0a23a;rotate:-4deg">A</span><span class="mag" style="left:248px;top:108px;color:#5fae78;rotate:10deg">M</span>
+    <div class="photo"><div></div><span>Danny</span></div>
+    <div class="note"><span class="pin"></span>${k>=6?'<div class="star"><svg viewBox="0 0 100 100" width="96" height="96"><path d="M50 4l13 30 32 3-24 21 7 32-28-17-28 17 7-32L5 37l32-3z" fill="#f2b552" stroke="#c98a1c" stroke-width="3"/></svg><b>WOW</b></div>':''}<div class="h">Calls I checked tonight:</div><div class="n">${k}<small> of 7</small></div><div class="tally">${marks}</div></div>
+  </div><img class="cat" src="../site/art/cat.webp"><img class="gram2" src="../site/art/${pose}.webp"><div class="say">${say}</div>
+  <div class="side"><span class="kick">Gram's Night</span><div class="big">${head}</div><p>Every voice could be fake.<br>Can you tell?</p></div>`;
 }
 </script></body></html>
