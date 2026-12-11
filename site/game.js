@@ -1,4 +1,4 @@
-import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute } from './sound.js';
+import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp } from './sound.js';
 import { portrait, warm } from './burn.js';
 warm(300, 376);
 
@@ -112,6 +112,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const money = v => '$' + v.toLocaleString('en-US');
 const WORDS = await fetch('voice/words.json').then(r => r.json()).catch(() => ({}));
 
+// Grandma talking to herself. lines without a recording show as text only
+const SAY = {
+  glasses: 'Oh, now where did I put my glasses?', rain: 'Listen to that rain.', late: 'Oh, who calls this late?', tea: 'Oh, a cup of tea would be nice.',
+  busy: 'So many calls tonight.', time: 'Goodness, look at the time.', caught1: 'Not today, mister.', caught2: 'Nice try, whoever you are.',
+  scam1: 'Oh, June. You should have checked.', scam2: 'Oh dear. That money\'s gone.', cat: 'Hello, Pickles. Keeping me company?', cat2: 'All right, all right, I\'ll leave you be.',
+};
+const VOICED = new Set(['glasses', 'rain', 'late', 'tea', 'busy', 'time', 'caught1', 'caught2']);
+
 let scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
@@ -158,7 +166,28 @@ function target() {
   const y = topH + areaH * (wide ? .5 : .44) - 360 * s;
   return { x, y, s };
 }
-const sky = $('#sky');
+const sky = $('#sky'), sayEl = $('#say'), clockEl = $('.clock');
+let sayT, idleT, saidIdle = new Set();
+function mutter(k) {
+  if (phase === 'end' || !ui.hidden) return;
+  clearTimeout(sayT); sayEl.textContent = SAY[k]; sayEl.hidden = false; sayEl.classList.remove('out');
+  if (VOICED.has(k)) voice(`voice/g-${k}.mp3`, 'room');
+  sayT = setTimeout(() => { sayEl.classList.add('out'); sayT = setTimeout(() => { sayEl.hidden = true; }, 400); }, 3400);
+}
+function idle() {
+  clearTimeout(idleT);
+  idleT = setTimeout(() => {
+    const pool = ['rain', 'glasses', 'tea', ...(n >= 1 ? ['late'] : []), ...(n >= 3 ? ['busy'] : []), ...(n >= 5 ? ['time'] : [])].filter(k => !saidIdle.has(k));
+    if (phase === 'free' && ui.hidden && !ringing && sayEl.hidden && pool.length) { const k = pool[Math.random() * pool.length | 0]; saidIdle.add(k); mutter(k); }
+    if (phase !== 'end') idle();
+  }, 13000 + Math.random() * 9000);
+}
+// the night passes: the clock moves on with every call and the street outside gets darker
+function tick() {
+  const min = 20 * 60 + 10 + n * 25 + (phase === 'epilogue' ? 15 : 0);
+  clockEl.style.setProperty('--m', min * 6 + 'deg'); clockEl.style.setProperty('--h', min * .5 + 'deg');
+  sky.style.filter = `brightness(${.45 - Math.min(n, 7) * .025}) saturate(${.8 - Math.min(n, 7) * .05}) blur(2.5px)`;
+}
 function loop(now) {
   const dt = Math.min(50, now - (last || now)); last = now;
   const dx = june.to - june.x;
@@ -178,6 +207,7 @@ function loop(now) {
   for (const q of ['x', 'y', 's']) cam[q] += (t[q] - cam[q]) * k;
   world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
   sky.style.transform = `translate(${cam.x * .04}px,0)`;
+  if (!sayEl.hidden) { sayEl.style.left = cam.x + june.x * cam.s + 'px'; sayEl.style.top = cam.y + (sitting ? 455 : 420) * cam.s + 'px'; }
   drawRain(dt);
   karaoke(now);
   requestAnimationFrame(loop);
@@ -317,6 +347,27 @@ function bubble(k, text, i) {
   world.append(b); ping(); setTimeout(() => b.classList.add('out'), 4200); setTimeout(() => b.remove(), 4700);
 }
 
+// ---- Pickles the cat: pet her, and she purrs. pester her and she moves
+const catHit = document.createElement('button'); catHit.className = 'spot cathit'; catHit.setAttribute('aria-label', 'Pickles the cat');
+catHit.innerHTML = '<i class="hit"></i><span class="tag">Pickles</span>'; $('.spots').append(catHit);
+let catX = 842, taps = [], petted = false;
+const placeCat = () => { cat.style.left = catX + 'px'; Object.assign(catHit.style, { left: catX - 6 + 'px', top: '598px', width: '76px', height: '42px' }); };
+placeCat();
+catHit.onclick = e => {
+  e.stopPropagation(); if (phase !== 'free' && phase !== 'epilogue') return;
+  const now = Date.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
+  if (taps.length >= 3) {
+    taps = []; mrrp(); const from = catX; catX = catX > 700 ? 455 : 842; placeCat(); cat.classList.toggle('flip', catX < from);
+    if (!RM) cat.animate([{ translate: `${from - catX}px 0` }, { translate: `${(from - catX) / 2}px -46px` }, { translate: '0 0' }], { duration: 560, easing: 'ease-in-out' });
+    return mutter('cat2');
+  }
+  purr();
+  if (!RM) cat.animate([{ transform: 'none' }, { transform: 'scale(1.14,.86)' }, { transform: 'scale(.97,1.06)' }, { transform: 'none' }], { duration: 600, easing: 'ease-out' });
+  const h = document.createElement('i'); h.className = 'heart'; Object.assign(h.style, { left: catX + 32 + (Math.random() * 20 - 10) + 'px', top: '590px' });
+  world.append(h); setTimeout(() => h.remove(), 1300);
+  if (!petted) { petted = true; mutter('cat'); }
+};
+
 // ---- the letterbox: caller on top, subtitles and choices below
 function bars(top, html, cls) {
   clearTimeout(hideT);
@@ -343,8 +394,19 @@ let muted = false;
 const muteBtn = $('#mute');
 muteBtn.onclick = () => { muted = !muted; mute(muted); muteBtn.setAttribute('aria-pressed', muted); muteBtn.querySelector('span').textContent = muted ? 'Sound off' : 'Sound on'; };
 const hudUpdate = () => {
-  hud.innerHTML = n < CALLS.length ? `<span>Call <b>${n + 1}</b> of ${CALLS.length}</span>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}${caught ? `<span class="fridge-count">Caught: <b>${caught}</b></span>` : ''}` : '';
+  const chip = i => log[i] ? `<button class="les ${log[i][1] === 'good' ? 'ok' : 'miss'}" data-les="${i}" aria-label="Lesson ${i + 1}: ${esc(log[i][2])}">${i + 1}</button>` : `<i class="les${i === n ? ' now' : ''}">${i + 1}</i>`;
+  hud.innerHTML = `<div class="lessons"><span class="lab">Lessons</span>${CALLS.map((_, i) => chip(i)).join('')}</div>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}${caught ? `<span class="fridge-count">Caught: <b>${caught}</b></span>` : ''}`;
+  tick();
 };
+// tap a lesson to read it again
+hud.addEventListener('click', e => {
+  const b = e.target.closest('[data-les]'); if (!b || (phase !== 'free' && phase !== 'epilogue')) return;
+  const [, tone, who, fell, why] = log[+b.dataset.les];
+  closeCard(); stand();
+  bars(`<p class="id">Lesson ${+b.dataset.les + 1} of ${CALLS.length}<b>${esc(who)}</b></p><p class="t"></p>`, `<div class="inner"><div class="body">
+    <p class="sub">${esc(tone === 'good' ? 'You checked before you acted.' : fell)}</p><p class="why">${why}</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
+  ui.querySelector('[data-x]').onclick = () => hideCard();
+});
 
 // keys: numbers pick, R hears it again, Enter carries on, Esc closes
 addEventListener('keydown', e => {
@@ -402,7 +464,7 @@ function begin() {
   n = checks = caught = lost = 0; log = []; hasWord = false; phase = 'free'; hudUpdate();
   goal('You are Grandma June. A quiet night at home.', 'Click anywhere to walk. Click things to use them.');
   Object.values(spots).forEach(s => s.classList.add('peek')); setTimeout(() => Object.values(spots).forEach(s => s.classList.remove('peek')), 3500);
-  nextT = setTimeout(next, 6500);
+  nextT = setTimeout(next, 6500); saidIdle = new Set(); idle();
 }
 
 function next() {
@@ -575,11 +637,16 @@ function resolve(good, picked, out, voiced, saidBy) {
   pose(good ? 'relief' : real ? 'phone' : 'upset');
   // the real person, where they really are, once Grandma reaches them
   if (good && s.scene && (voiced || out === s.heard)) setTimeout(() => showPhoto(`art/scene-${s.scene}.webp`), s.fake ? 1400 : 300);
+  // where the money went
+  if (!good && s.fake) setTimeout(() => showPhoto('art/scene-scammer.webp'), 1500);
+  if (good && s.fake && !RM) setTimeout(() => cat.animate([{ translate: '0 0' }, { translate: '0 -14px' }, { translate: '0 0' }, { translate: '0 -9px' }, { translate: '0 0' }], { duration: 700, easing: 'ease-out' }), 1900);
   if (s.fake) { setTimeout(() => { robot(scam); p.burn(good); play('static', { vol: .6 }); }, good ? 250 : 700); if (good) setTimeout(() => toFridge(s.art, ui.querySelector('.portrait')), 1900); }
   ui.querySelector('[data-go]').onclick = () => {
     p.stop(); clip?.pause(); photo.hidden = true; n++; cur = null; phase = 'free'; hideCard(); pose('walk'); hudUpdate();
     if (n >= CALLS.length) { goal(''); nextT = setTimeout(next, 2500); return; }
     guide('wait'); nextT = setTimeout(next, 9000);
+    const k = good && s.fake ? (caught % 2 ? 'caught1' : 'caught2') : !good && s.fake ? (s.lost ? 'scam2' : 'scam1') : null;
+    if (k) setTimeout(() => mutter(k), 900);
   };
 }
 
@@ -613,7 +680,7 @@ function toFridge(art, from) {
 }
 
 function epilogue() {
-  phase = 'epilogue'; cur = null;
+  phase = 'epilogue'; cur = null; tick();
   alertSpot('door', 'Someone\'s here'); guide('door');
 }
 
@@ -631,7 +698,7 @@ async function openDoor() {
 }
 
 async function end() {
-  phase = 'busy'; hud.innerHTML = ''; goal('');
+  phase = 'busy'; hud.innerHTML = ''; goal(''); clearTimeout(idleT); sayEl.hidden = true;
   await walkTo(OX + 810); juneEl.classList.remove('left'); pose('proud');
   phase = 'end'; focusX = OX + 760;
   await wait(700);
@@ -664,7 +731,7 @@ async function end() {
 }
 
 // preload the walk frames and the other poses so nothing flashes
-[...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp', 'art/june-relief.webp', 'art/june-upset.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
+[...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
 // browsers only allow sound after a click, tap or key, so the first one anywhere starts the rain and music
 const wake = () => { night(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); };
 addEventListener('pointerdown', wake); addEventListener('keydown', wake);

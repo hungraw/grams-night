@@ -87,3 +87,13 @@ export const pin = () => play('magnet', { vol: .9 });
 // stingers: a music-box lift when a mask comes off, a low fall when a scam lands
 export const win = () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .09, 1.4, .05, 'triangle'));
 export const lose = () => [220, 207.6, 196].forEach((f, i) => tone(f, i * .28, 1.2, .07, 'triangle'));
+// a cat's purr: low rumble pulsing about 25 times a second
+export function purr() {
+  if (!ctx) return;
+  const t = ctx.currentTime, len = 1.6, n = ctx.createBufferSource(), b = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(Math.PI * i / ctx.sampleRate * 25), 8);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .25); g.gain.linearRampToValueAtTime(0, t + len);
+  n.buffer = b; n.connect(lp); lp.connect(g); g.connect(fx); n.start(t);
+}
+export const mrrp = () => [520, 680].forEach((f, i) => tone(f, i * .07, .18, .05, 'triangle'));

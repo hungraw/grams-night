@@ -8,7 +8,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 [tabindex="-1"]:focus{outline:none}
 
 /* ---- the scene */
-#sky{position:fixed;inset:-8%;background:url(art/street.webp) center 70%/cover;filter:brightness(.45) saturate(.8) blur(2.5px)}
+#sky{position:fixed;inset:-8%;transition:filter 4s;background:url(art/street.webp) center 70%/cover;filter:brightness(.45) saturate(.8) blur(2.5px)}
 #rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #view{position:fixed;inset:0;overflow:hidden}
 #world{position:absolute;left:0;top:0;width:1300px;height:720px;transform-origin:0 0;cursor:pointer}
@@ -74,7 +74,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* ---- film credits in the corners */
 /* the corners: little cut-paper slips, like the title's */
-#hud{position:fixed;z-index:8;top:max(12px,env(safe-area-inset-top));left:16px;display:flex;gap:10px;align-items:center;pointer-events:none}
+#hud{position:fixed;z-index:8;top:max(12px,env(safe-area-inset-top));left:16px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;max-width:calc(100vw - 120px);pointer-events:none}
 #hud span{font:600 14px Fredoka;color:var(--navy);background:var(--cream);padding:5px 12px 6px;clip-path:polygon(2% 0,100% 6%,98% 100%,0 92%);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45));rotate:-1.5deg}
 #hud span:nth-child(2n){rotate:1deg;clip-path:polygon(0 6%,98% 0,100% 94%,3% 100%)}
 #hud b{font-weight:700}
@@ -278,3 +278,34 @@ body.coldopen #world{opacity:0}
 @keyframes breathe{50%{transform:scale(1.015,1.05)}}
 .beam{left:-300px;top:330px;width:360px;height:320px;z-index:2;pointer-events:none;background:radial-gradient(closest-side,rgba(255,232,180,.22),transparent);mix-blend-mode:screen;opacity:0;animation:car 47s linear 12s infinite}
 @keyframes car{0%{transform:translateX(0);opacity:0}1%{opacity:1}7%{opacity:1}8%{transform:translateX(1900px);opacity:0}100%{transform:translateX(1900px);opacity:0}}
+
+/* lessons: one slip per call, tap a done one to read it again */
+#hud .lessons{display:flex;align-items:center;gap:5px}
+#hud .lab{background:none;filter:none;clip-path:none;padding:0 4px 0 0;rotate:0deg;font:600 12px Fredoka;letter-spacing:.18em;text-transform:uppercase;color:var(--cream);text-shadow:0 1px 3px #000}
+#hud .les{display:grid;place-items:center;width:24px;height:24px;font:700 13px Fredoka;font-style:normal;clip-path:polygon(4% 0,100% 5%,96% 100%,0 94%)}
+#hud .les:nth-of-type(2n){clip-path:polygon(0 6%,96% 0,100% 95%,3% 100%)}
+#hud i.les{color:#f4e9d466;box-shadow:inset 0 0 0 1.5px #f4e9d440;clip-path:none;border-radius:3px}
+#hud i.les.now{color:var(--cream);box-shadow:inset 0 0 0 1.5px #f4e9d4aa}
+#hud button.les{pointer-events:auto;cursor:pointer;color:var(--navy);background:var(--cream);filter:drop-shadow(2px 3px 0 rgba(0,0,0,.45));transition:transform .15s}
+#hud button.les.miss{background:var(--coral);color:#fff}
+#hud button.les:hover{transform:translateY(-2px) rotate(-3deg)}
+#hud button.les:nth-of-type(2n){rotate:2deg}
+@media (max-width:899px){#hud .lab{display:none}#hud .les{width:22px;height:22px;font-size:12px}}
+
+/* Grandma thinking aloud: small, soft, out of the way */
+#say{position:fixed;z-index:4;transform:translate(-50%,-100%);max-width:min(240px,70vw);font:400 italic 18px/1.25 var(--serif);color:#f4e9d4dd;background:rgba(7,9,15,.5);padding:5px 12px 6px;border-radius:12px;text-align:center;pointer-events:none;animation:fade .35s both}
+#say::after{content:'';position:absolute;left:50%;top:100%;translate:-50% 0;border:6px solid transparent;border-top-color:rgba(7,9,15,.5)}
+#say.out{opacity:0;transition:opacity .4s}
+#say[hidden],body.bars #say{display:none}
+
+/* the wall clock in the living room */
+.clock{left:690px;top:388px;width:34px;height:34px;z-index:2;pointer-events:none;border-radius:50%;background:radial-gradient(circle,#3a2a1e 0 2px,transparent 2.5px),#f7efdc;box-shadow:0 0 0 3px #8a5d3b,2px 3px 0 3px rgba(0,0,0,.25)}
+.clock i{position:absolute;left:50%;bottom:50%;width:2px;height:13px;margin-left:-1px;background:#3a2a1e;border-radius:2px;transform-origin:50% 100%;rotate:var(--m,0deg);transition:rotate 3s cubic-bezier(.4,0,.2,1)}
+.clock .h{width:3px;height:9px;margin-left:-1.5px;rotate:var(--h,0deg)}
+
+/* Pickles */
+.cat{transition:left 0s}
+.cat.flip{scale:-1 1}
+.cathit .tag{bottom:auto;top:-30px}
+.heart{position:absolute;z-index:7;width:14px;height:14px;pointer-events:none;background:var(--coral);clip-path:path('M7 13 L1.5 7.5 A3.3 3.3 0 0 1 7 2.8 A3.3 3.3 0 0 1 12.5 7.5 Z');filter:drop-shadow(1px 2px 0 rgba(0,0,0,.35));animation:float 1.3s ease-out forwards}
+@keyframes float{to{transform:translate(4px,-46px) scale(1.4) rotate(12deg);opacity:0}}

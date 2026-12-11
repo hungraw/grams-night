@@ -28,6 +28,7 @@
     <img class="house" src="art/house.webp" alt="Grandma June's house: a hallway, a living room and a kitchen">
     <div class="fridge"></div>
     <img class="sit" src="art/june-sit.webp" alt="" hidden>
+    <div class="clock" aria-hidden="true"><i class="h"></i><i class="m"></i></div>
     <img class="cat" src="art/cat.webp" alt="">
     <div class="beam"></div>
     <div class="arrow" hidden></div>
@@ -35,7 +36,7 @@
     <div class="spots"></div>
   </div>
 </div>
-<p id="hud"></p>
+<div id="hud"></div>
 <button id="mute" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z"/><path class="on" d="M13 7.5a3.5 3.5 0 0 1 0 5M15 5a7 7 0 0 1 0 10"/></svg><span>Sound on</span></button>
 <section id="title">
   <span class="kick">A rainy night at Grandma June's</span>
@@ -45,6 +46,7 @@
 <div id="start"><button class="plaque" data-go disabled>Loading…</button><small>Turn your sound on · about 6 minutes</small></div>
 <div id="topbar" hidden></div>
 <p id="goal" aria-live="polite"></p>
+<p id="say" aria-live="polite" hidden></p>
 <img id="photo" src="art/scene-danny.webp" alt="" hidden>
 <main id="ui" hidden></main>
 <footer><a href="https://poidh.xyz/base/bounty/1586" target="_blank" rel="noopener">Made for poidh bounty 1586</a> · <a href="https://github.com/hungraw/grams-night" target="_blank" rel="noopener">Source</a></footer>
