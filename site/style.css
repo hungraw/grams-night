@@ -271,3 +271,10 @@ body.coldopen #world{opacity:0}
 .vm .face .portrait{width:170px;height:213px}
 @media (max-width:899px){.vm .face .portrait{width:140px;height:175px}}
 #ui.cold[hidden]{display:none}
+#photo{position:fixed;z-index:5;left:50%;translate:-50% 0;rotate:-2deg;aspect-ratio:16/9;border:6px solid var(--cream);box-shadow:7px 9px 0 rgba(0,0,0,.4);animation:pinup .55s cubic-bezier(.3,1.35,.5,1) both}
+#photo[hidden]{display:none}
+@keyframes pinup{from{opacity:0;transform:translateY(-24px) rotate(-7deg) scale(.92)}}
+.cat{left:842px;top:603px;width:64px;z-index:3;pointer-events:none;transform-origin:50% 100%;animation:breathe 3.8s ease-in-out infinite;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.25))}
+@keyframes breathe{50%{transform:scale(1.015,1.05)}}
+.beam{left:-300px;top:330px;width:360px;height:320px;z-index:2;pointer-events:none;background:radial-gradient(closest-side,rgba(255,232,180,.22),transparent);mix-blend-mode:screen;opacity:0;animation:car 47s linear 12s infinite}
+@keyframes car{0%{transform:translateX(0);opacity:0}1%{opacity:1}7%{opacity:1}8%{transform:translateX(1900px);opacity:0}100%{transform:translateX(1900px);opacity:0}}
