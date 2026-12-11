@@ -11,6 +11,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #sky{position:fixed;inset:-8%;transition:filter 4s;background:url(art/street.webp) center 70%/cover;filter:brightness(.45) saturate(.8) blur(2.5px)}
 #rain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #view{position:fixed;inset:0;overflow:hidden}
+#sky,#dawn{will-change:transform}
 #world{position:absolute;left:0;top:0;width:1300px;height:720px;transform-origin:0 0;cursor:pointer}
 #world>*{position:absolute}
 .ground{left:-4000px;right:-4000px;top:600px;height:3000px;background:radial-gradient(560px 46px at 4790px 56px,rgba(0,0,0,.55),transparent),linear-gradient(transparent,rgba(6,9,16,.6) 90px,rgba(6,9,16,.92) 300px);pointer-events:none}
@@ -235,52 +236,31 @@ body.bars #goal{opacity:0}
 .bubble.out{opacity:0;transition:opacity .4s}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-80%) scale(.7)}}
 .fridge .fhead{position:absolute;left:-6px;top:-22px;white-space:nowrap;font:600 11px Fredoka;letter-spacing:.06em;color:#fff;background:var(--coral);padding:2px 7px 3px;rotate:-4deg;clip-path:polygon(0 6%,100% 0,98% 100%,2% 92%)}
+/* the opening: two voicemails, tap a face to hear it */
 .verdict.meh-v{color:var(--amber)}
-.verdict.good-v{color:var(--mint)}
-
-/* cold open: two voicemails side by side */
 .cold .ask{font:400 clamp(28px,3vw,40px)/1.1 var(--serif);color:var(--cream)}
 .vms{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:620px}
-.vm{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 14px;background:#141c2e;border-radius:14px;box-shadow:0 0 0 1.5px #f4e9d422;transition:box-shadow .2s}
-.vm .play{width:64px;height:64px;border-radius:50%;background:var(--coral);display:grid;place-items:center;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.5));transition:transform .15s}
+.vm{display:flex;flex-direction:column;align-items:center;gap:14px}
+.vm .face{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1.5px #f4e9d422}
+.vm .portrait{display:block;width:170px;height:213px;background:#1b2436}
+.vm .play{position:absolute;left:50%;bottom:16px;translate:-50% 0;width:54px;height:54px;border-radius:50%;background:var(--coral);display:grid;place-items:center;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.5));transition:transform .15s}
 .vm .play:hover{transform:scale(1.06)}
 .vm .play svg{width:26px;height:26px;fill:#fff;margin-left:3px}
-.vm .bar{display:block;width:100%;height:4px;border-radius:2px;background:#f4e9d422;overflow:hidden}
+.vm .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#f4e9d422}
 .vm .bar i{display:block;height:100%;width:0;background:var(--amber)}
-.vm .pick{display:flex;align-items:center;gap:8px;font:600 16px Fredoka;color:var(--navy);background:#9fcbe9;padding:9px 14px 10px;clip-path:polygon(0 4%,99% 0,100% 94%,1% 100%);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.5))}
+.vm .pick{display:flex;align-items:center;gap:8px;font:600 16px Fredoka;color:var(--navy);background:#9fcbe9;padding:9px 14px 10px;clip-path:polygon(0 4%,99% 0,100% 94%,1% 100%);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.5));transition:opacity .3s}
 .vm[data-card=b] .pick{background:#b5dcae}
 .vm .pick kbd{font:600 12px Fredoka;min-width:22px;height:22px;border-radius:5px;display:grid;place-items:center;background:var(--navy);color:var(--cream)}
-.vm .pick:disabled{opacity:.35;filter:none;cursor:default}
-.vm-sub:empty{display:none}
-@media (max-width:899px){.vms{gap:10px}.vm{padding:12px 8px}.vm .pick{font-size:14px;padding:8px 10px}.vm .pick kbd{display:none}}
-
-/* the opening takes the whole screen: the house waits behind the dark */
+.vm .pick:disabled{opacity:.3;filter:grayscale(1);cursor:default}
 body.coldopen #world{opacity:0}
 #world{transition:opacity .8s}
 #ui.cold{top:0;max-height:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1a2440ee,var(--bar) 70%)}
 #ui.cold .inner{grid-template-columns:1fr;justify-items:center;text-align:center}
 #ui.cold .body{align-items:center}
-.vm .portrait{width:150px;height:188px;background:#1b2436}
 .reveal:empty{display:none}
 .reveal{display:flex;flex-direction:column;align-items:center;gap:12px;animation:fade .5s 1.3s both}
-.revealed .ask,.revealed .ask+.label,.revealed .vm-sub,.revealed .pick,.revealed .play,.revealed .bar,.revealed [data-skip]{display:none}
-@media (max-width:899px){.vm .portrait{width:110px;height:138px}#ui.cold{align-items:flex-start;padding-top:96px}}
-#ui.cold .vm .portrait{display:block}
-.revealed .ask,.revealed .ask~.label{display:none}
-
-/* opening, simplified: tap a face to hear it */
-.vm{background:none;box-shadow:none;padding:0;gap:14px}
-.vm .face{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1.5px #f4e9d422;transition:box-shadow .2s}
-
-.vm .face .portrait{display:block;border-radius:0}
-.vm .face .play{position:absolute;left:50%;bottom:16px;translate:-50% 0;width:54px;height:54px}
-.vm .face .bar{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0}
-.revealed .vm .play,.revealed .vm .bar{display:none}
-.cold .vm .pick{visibility:hidden;opacity:0;transition:opacity .4s}
-.cold .vm.heard .pick{visibility:visible;opacity:1}
-.revealed .vm .pick{display:none}
-.vm .face .portrait{width:170px;height:213px}
-@media (max-width:899px){.vm .face .portrait{width:140px;height:175px}}
+.revealed .ask,.revealed .pick,.revealed .play,.revealed .bar,.revealed [data-skip]{display:none}
+@media (max-width:899px){.vms{gap:10px}.vm .pick{font-size:14px;padding:8px 10px}.vm .pick kbd{display:none}.vm .portrait{width:140px;height:175px}#ui.cold{align-items:flex-start;padding-top:96px}}
 #ui.cold[hidden]{display:none}
 #photo{position:fixed;z-index:5;left:50%;translate:-50% 0;rotate:-2deg;aspect-ratio:16/9;border:6px solid var(--cream);box-shadow:7px 9px 0 rgba(0,0,0,.4);animation:pinup .55s cubic-bezier(.3,1.35,.5,1) both}
 #photo[hidden]{display:none}

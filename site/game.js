@@ -210,9 +210,14 @@ function loop(now) {
   const near = !onPorch && phase === 'free' && !sitting && Math.abs(june.x - OX - SPOT.door[4]) < 60;
   if (near !== world.classList.contains('peek')) { world.classList.toggle('peek', near); doorEl.classList.toggle('ajar', near); }
   const t = target(), k = RM ? 1 : 1 - Math.pow(.92, dt / 16.7);
-  for (const q of ['x', 'y', 's']) cam[q] += (t[q] - cam[q]) * k;
-  world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
-  sky.style.transform = `translate(${cam.x * .04}px,0)`; dawnEl.style.transform = sky.style.transform;
+  // only touch the transforms while the camera is still moving
+  let moved = !cam.set;
+  for (const q of ['x', 'y', 's']) { const d = t[q] - cam[q]; if (Math.abs(d) > (q === 's' ? 1e-4 : .05)) { cam[q] += d * k; moved = true; } }
+  if (moved) {
+    cam.set = true;
+    world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
+    sky.style.transform = `translate(${cam.x * .04}px,0)`; dawnEl.style.transform = sky.style.transform;
+  }
   if (!sayEl.hidden) { sayEl.style.left = cam.x + june.x * cam.s + 'px'; sayEl.style.top = cam.y + (sitting ? 455 : 420) * cam.s + 'px'; }
   drawRain(dt);
   karaoke(now);
@@ -519,19 +524,25 @@ function coldOpen() {
       <div class="face"><canvas class="portrait" width="300" height="376"></canvas>
         <button class="play" data-vm="${k}" aria-label="Play voicemail ${k.toUpperCase()}"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg></button>
         <i class="bar"><i></i></i></div>
-      <button class="pick" data-pick="${k}" data-n="${k === 'a' ? 1 : 2}"><kbd>${k === 'a' ? 1 : 2}</kbd>This is Danny</button>
+      <button class="pick" data-pick="${k}" data-n="${k === 'a' ? 1 : 2}" disabled><kbd>${k === 'a' ? 1 : 2}</kbd>This is Danny</button>
     </div>`;
   bars(top, `<div class="inner"><div class="body">
     <p class="ask">Two voicemails. Which one is really Danny?</p>
     <div class="vms">${card('a')}${card('b')}</div>
     <div class="opts"><button class="quiet" data-skip><kbd>S</kbd>Skip</button></div><div class="reveal"></div></div></div>`, 'panel cold');
   const faces = [...ui.querySelectorAll('.vm .portrait')].map(c => portrait(c, 'art/danny.webp'));
+  const heard = new Set();
   const listen = k => {
-    clip?.pause(); ui.querySelectorAll('.vm').forEach(c => c.classList.toggle('on', c.dataset.card === k));
-    clip = voice(`voice/vm-${k}.mp3`, 'line');
+    clip?.pause(); clip = voice(`voice/vm-${k}.mp3`, 'line');
     const bar = ui.querySelector(`[data-card="${k}"] .bar i`), a = clip;
-    const tick = () => { if (a !== clip || !bar.isConnected) return; bar.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%'; if (!a.ended) requestAnimationFrame(tick); else ui.querySelector(`[data-card="${k}"]`)?.classList.remove('on'); };
-    tick(); setTimeout(() => ui.querySelector(`[data-card="${k}"]`)?.classList.add('heard'), 1200);
+    const tick = () => {
+      if (a !== clip || !bar.isConnected) return;
+      const f = a.duration ? a.currentTime / a.duration : 0; bar.style.width = f * 100 + '%';
+      // you can choose once you've heard most of both
+      if (f > .8 || a.ended) { heard.add(k); if (heard.size === 2) ui.querySelectorAll('.pick').forEach(b => b.disabled = false); }
+      if (!a.ended) requestAnimationFrame(tick);
+    };
+    tick();
   };
   ui.querySelectorAll('[data-vm]').forEach(b => b.onclick = () => listen(b.dataset.vm));
   ui.querySelector('[data-skip]').onclick = begin;
@@ -876,9 +887,9 @@ june.x = june.to = OX + SPOT.chair[4]; sitting = true; juneEl.classList.add('awa
 cam = target(); requestAnimationFrame(loop);
 // the house shows once its own pictures are in, so nothing jumps into place
 const shown = [$('.house'), sitImg, $('.door'), cat].map(i => i.decode().catch(() => {}));
-Promise.all(shown).then(() => document.body.classList.add('loaded'));
+Promise.all(shown).then(() => { document.body.classList.add('loaded'); new Image().src = 'art/danny.webp'; ['vm-a', 'vm-b'].forEach(k => fetch(`voice/${k}.mp3`)); });
 // everything else loads after the first paint, so nothing flashes later
-const preloadRest = () => [...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-proud.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', 'art/cat-awake.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
+const preloadRest = () => [...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', 'art/cat-awake.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
 (window.requestIdleCallback || setTimeout)(preloadRest);
 // browsers only allow sound after a click, tap or key, so the first one anywhere starts the rain and music
 const wake = () => { night(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); };

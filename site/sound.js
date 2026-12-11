@@ -6,7 +6,7 @@ const steps = n => Float32Array.from({ length: 1024 }, (_, i) => Math.round((i /
 const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
 const ramp = (g, v, s = .6) => { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + s); };
 
-export function init() {
+function init() {
   if (ctx) return;
   ctx = new AudioContext();
   master = gain(1, ctx.destination); music = gain(.3, master); amb = gain(.5, master); fx = gain(.8, master);
@@ -38,7 +38,7 @@ export function night() {
   go();
 }
 // voices pull the beds down so every word is clear
-export function duck(on) { if (!ctx) return; ramp(music, hushed ? 0 : on ? .08 : .3, on ? .4 : 1.4); ramp(amb, hushed ? .04 : on ? .22 : .5, on ? .4 : 1.4); }
+function duck(on) { if (!ctx) return; ramp(music, hushed ? 0 : on ? .08 : .3, on ? .4 : 1.4); ramp(amb, hushed ? .04 : on ? .22 : .5, on ? .4 : 1.4); }
 // the opening is indoors and quiet: rain and music fall away and a clock ticks
 let hushed = false, tickIv, flash;
 export function hush(on) {
