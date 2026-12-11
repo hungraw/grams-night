@@ -130,7 +130,7 @@ const june = { x: OX + 260, to: OX + 260, v: 0, token: 0, done: null, pose: 'w2'
 const FRAMES = ['w1', 'w2', 'w3', 'w4'];
 function walkTo(x) {
   // keep her whole body inside the outer walls
-  x = onPorch ? Math.max(115, Math.min(255, x)) : Math.max(OX + 100, Math.min(OX + 880, x));
+  x = onPorch ? Math.max(170, Math.min(290, x)) : Math.max(OX + 100, Math.min(OX + 880, x));
   june.to = x; hintX = null; const t = ++june.token;
   return new Promise(r => { june.done = () => r(t === june.token); if (Math.abs(x - june.x) < 4) june.done(); });
 }
@@ -253,7 +253,9 @@ function drawRain(dt) {
 
 // ---- subtitles that follow the voice, word by word, from the clip's own word timings
 const norm = w => w.toLowerCase().replace(/[^a-z0-9]/g, '');
-const subHTML = text => `<p class="sub">${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`;
+// who said each line, in one style for everyone
+const spk = (who, cls = '') => `<b class="spk ${cls}">${esc(who)} ·</b> `;
+const subHTML = (text, who, cls) => `<p class="sub">${who ? spk(who, cls) : ''}${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`;
 function follow(el, key, audio) {
   const spans = [...el.querySelectorAll('.w')], said = WORDS[key] || [], t = spans.map(() => null);
   let j = 0;
@@ -390,8 +392,8 @@ async function goPorch() {
   if (!(await walkTo(OX + SPOT.door[4]))) { porchBusy = false; return; }
   play('door', { vol: .6 }); $('.door').classList.add('open'); await wait(450);
   juneEl.style.opacity = 0; await wait(350); $('.door').classList.remove('open');
-  onPorch = true; world.classList.add('out'); june.x = june.to = 255; juneEl.style.opacity = 1; porchAir(true); porchBusy = false;
-  await walkTo(130); pose('walk');
+  onPorch = true; world.classList.add('out'); june.x = june.to = 285; juneEl.style.opacity = 1; porchAir(true); porchBusy = false;
+  await walkTo(250); pose('walk');
   if (!saidPorch) { saidPorch = true; mutter('porch'); }
   catT = setTimeout(catOut, 5000);
   (function breeze() { chimeT = setTimeout(() => { if (onPorch) { ringChime(.35); breeze(); } }, 9000 + Math.random() * 8000); })();
@@ -399,7 +401,7 @@ async function goPorch() {
 async function goInside() {
   if (!onPorch || porchBusy) return;
   porchBusy = true; clearTimeout(catT); clearTimeout(chimeT);
-  await walkTo(255); juneEl.style.opacity = 0; play('door', { vol: .6 }); $('.door').classList.add('open'); await wait(400);
+  await walkTo(285); juneEl.style.opacity = 0; play('door', { vol: .6 }); $('.door').classList.add('open'); await wait(400);
   onPorch = false; world.classList.remove('out'); june.x = june.to = OX + SPOT.door[4]; juneEl.style.opacity = 1; porchAir(false); catIn();
   await wait(300); $('.door').classList.remove('open'); porchBusy = false;
 }
@@ -418,10 +420,10 @@ const porchSpot = (label, x, y, w, h, fn) => {
   b.onclick = async e => { e.stopPropagation(); if (phase !== 'free' && phase !== 'epilogue') return; if (!onPorch) await goPorch(); if (onPorch) fn(); };
   $('.spots').append(b);
 };
-porchSpot('Wind chime', 192, 390, 70, 110, () => ringChime());
-porchSpot('Rocking chair', 166, 505, 145, 160, () => {
+porchSpot('Wind chime', 148, 383, 60, 125, () => ringChime());
+porchSpot('Rocking chair', 108, 470, 145, 168, () => {
   if (!pcat.hidden) {
-    purr(); const h = document.createElement('i'); h.className = 'heart'; Object.assign(h.style, { left: 236 + Math.random() * 20 + 'px', top: '555px' });
+    purr(); const h = document.createElement('i'); h.className = 'heart'; Object.assign(h.style, { left: 168 + Math.random() * 20 + 'px', top: '520px' });
     world.append(h); setTimeout(() => h.remove(), 1300); return;
   }
   play('creak', { vol: .7 }); rocker.classList.add('rock'); setTimeout(() => pcat.hidden && rocker.classList.remove('rock'), 2600);
@@ -524,16 +526,13 @@ function coldOpen() {
     <div class="vms">${card('a')}${card('b')}</div>
     <div class="opts"><button class="quiet" data-skip><kbd>S</kbd>Skip</button></div><div class="reveal"></div></div></div>`, 'panel cold');
   const faces = [...ui.querySelectorAll('.vm .portrait')].map(c => portrait(c, 'art/danny.webp'));
-  const heard = new Set();
   const listen = k => {
     clip?.pause(); ui.querySelectorAll('.vm').forEach(c => c.classList.toggle('on', c.dataset.card === k));
     clip = voice(`voice/vm-${k}.mp3`, 'line');
     const bar = ui.querySelector(`[data-card="${k}"] .bar i`), a = clip;
-    const tick = () => { if (a !== clip || !bar.isConnected) return; bar.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%'; if (a.currentTime > 1.5) done(k); if (!a.ended) requestAnimationFrame(tick); else { ui.querySelector(`[data-card="${k}"]`)?.classList.remove('on'); done(k); } };
-    tick();
+    const tick = () => { if (a !== clip || !bar.isConnected) return; bar.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%'; if (!a.ended) requestAnimationFrame(tick); else ui.querySelector(`[data-card="${k}"]`)?.classList.remove('on'); };
+    tick(); setTimeout(() => ui.querySelector(`[data-card="${k}"]`)?.classList.add('heard'), 1200);
   };
-  // you can choose once you have heard both
-  const done = k => { heard.add(k); if (heard.size === 2) ui.classList.add('heard'); };
   ui.querySelectorAll('[data-vm]').forEach(b => b.onclick = () => listen(b.dataset.vm));
   ui.querySelector('[data-skip]').onclick = begin;
   // whichever you pick, both burn away: neither was him
@@ -595,7 +594,7 @@ async function answer() {
   const start = Date.now();
   bars(`<p class="id">${esc(cur.id)}<b>${esc(cur.who)}</b></p><p class="t"><span>Call ${n + 1} of ${CALLS.length} · </span><i>●</i> <b class="tm">0:00</b></p>`,
     `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
-    <div class="convo">${subHTML(first ? cur.line : cur.again)}</div>
+    <div class="convo">${subHTML(first ? cur.line : cur.again, cur.who)}</div>
     <div class="replies">${cur.justRedialed ? '<p class="nudge">You called back the number that rang, and reached the same caller. Caller ID can be faked: use a number you already have.</p>' : ''}</div>
     <div class="opts">${callOpts()}</div></div></div>`, 'call');
   clearInterval(callT); callT = setInterval(() => { const s = Math.floor((Date.now() - start) / 1000), el = topbar.querySelector('.tm'); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
@@ -614,7 +613,7 @@ function reply(k, text) {
   // one running conversation: what you said, then their answer; earlier lines step back
   const cv = ui.querySelector('.convo'), b = ui.querySelector(`[data-k="${k}"]`), said = b ? b.textContent.replace(/^\s*\d+\s*/, '').trim() : '';
   cv.querySelectorAll('.sub').forEach(p => p.classList.add('past'));
-  cv.insertAdjacentHTML('beforeend', `${said ? `<p class="you">You · ${esc(said)}</p>` : ''}<p class="sub reply">${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`);
+  cv.insertAdjacentHTML('beforeend', `${said ? `<p class="you">${spk('Grandma', 'gran')}${esc(said)}</p>` : ''}<p class="sub reply">${spk(cur.who)}${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`);
   follow(cv.lastElementChild, `${cur.key}-${k}`, clip);
 }
 function act(k) {
@@ -720,8 +719,10 @@ function resolve(good, picked, out, voiced, saidBy) {
   log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who, s.fell, s.why, s.key === 'bank' ? 'scammer' : s.scene]);
   const verdict = good ? (real ? `It really was ${s.who}.` : 'Scammer caught!') : real ? 'Lucky guess.' : 'You got scammed.';
   const tone = good ? 'good' : real ? 'meh' : 'bad';
-  const by = voiced || out === s.heard ? s.by : saidBy;
-  const quote = `${by ? `<p class="label">${esc(by)}</p>` : ''}${voiced ? subHTML(out) : `<p class="sub">${esc(out)}</p>`}`;
+  // once the call is over, a fake caller's own words are labelled for what they were
+  const exposed = s.fake && !voiced && out !== s.heard && (!saidBy || saidBy === s.who);
+  const by = voiced || out === s.heard ? s.by : exposed ? 'Scammer' : saidBy;
+  const quote = voiced ? subHTML(out, by) : `<p class="sub">${by ? spk(by, exposed ? 'scam' : '') : ''}${esc(out)}</p>`;
   bars(callTop(s), `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
     ${quote}
@@ -743,13 +744,34 @@ function resolve(good, picked, out, voiced, saidBy) {
   if (good && s.fake && !RM) setTimeout(() => cat.animate([{ translate: '0 0' }, { translate: '0 -14px' }, { translate: '0 0' }, { translate: '0 -9px' }, { translate: '0 0' }], { duration: 700, easing: 'ease-out' }), 1900);
   if (s.fake) { setTimeout(() => { robot(scam); p.burn(good); play('static', { vol: .6 }); }, good ? 250 : 700); if (good) setTimeout(() => toFridge(s.art, ui.querySelector('.portrait')), 1900); }
   ui.querySelector('[data-go]').onclick = () => {
+    const les = ghost(ui.querySelector('.why')), ver = good && s.fake ? ghost(ui.querySelector('.verdict')) : null;
     p.stop(); clip?.pause(); photo.hidden = true; n++; cur = null; phase = 'free'; hideCard(); pose('walk'); hudUpdate();
+    const chip = hud.querySelector(`[data-les="${log.length - 1}"]`);
+    fly(les, chip, true); fly(ver, $('.fridge .mask:last-of-type'));
     if (n >= CALLS.length) { goal(''); nextT = setTimeout(next, 2500); return; }
     guide('wait'); nextT = setTimeout(next, 9000);
     const k = good && s.fake ? (caught % 2 ? 'caught1' : 'caught2') : !good && s.fake ? 's-' + s.art : null;
     if (k) setTimeout(() => mutter(k), 900);
     if (good && s.fake && caught === 1) setTimeout(() => tip('Every scammer you catch goes on your fridge. Tap one to read their script.'), 2600);
   };
+}
+
+// a copy of a card line, left floating while the card closes
+function ghost(el) {
+  if (RM || !el) return null;
+  const r = el.getBoundingClientRect(), cs = getComputedStyle(el), g = el.cloneNode(true);
+  g.classList.add('ghost'); g.removeAttribute('tabindex');
+  Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', color: cs.color, font: cs.font });
+  document.body.append(g); return [g, r];
+}
+function fly(gh, to, pop) {
+  if (pop && to) to.style.opacity = gh ? 0 : '';
+  if (!gh) return;
+  const [g, r] = gh;
+  if (!to) return g.remove();
+  const t = to.getBoundingClientRect(), dx = t.left + t.width / 2 - r.left - r.width / 2, dy = t.top + t.height / 2 - r.top - r.height / 2;
+  const a = g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .35}px,${dy * .35 - 40}px) scale(.6) rotate(-4deg)`, opacity: 1, offset: .4 }, { transform: `translate(${dx}px,${dy}px) scale(${Math.max(t.width / r.width, .04)})`, opacity: .3 }], { duration: 850, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
+  a.onfinish = () => { g.remove(); if (pop) { to.style.opacity = ''; to.animate([{ transform: 'scale(1.7)' }, { transform: 'scale(.9)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); play('note', { vol: .5 }); } };
 }
 
 function showPhoto(src) {

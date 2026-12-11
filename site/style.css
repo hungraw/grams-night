@@ -131,7 +131,12 @@ body.bars #goal{opacity:0}
 .convo .sub.reply{font-style:normal;font-size:clamp(20px,2vw,27px)}
 .convo .sub.past{font-size:clamp(16px,1.4vw,19px);opacity:.45}
 .convo .past .w{color:var(--cream)}
-.convo .you{margin-top:4px;font:600 12px Fredoka;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+.convo .you{margin-top:4px;font:500 17px/1.35 Fredoka;color:var(--cream)}
+.spk{font:600 12px Fredoka;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#f4e9d4aa;margin-right:2px;white-space:nowrap}
+.spk.gran{color:var(--amber)}.spk.scam{color:var(--coral)}
+.convo .past .spk{color:var(--cream)}
+.ghost{position:fixed;z-index:40;margin:0;pointer-events:none;transform-origin:50% 50%}
+.reveal .why{align-self:center}
 .trapped .body>.label{display:none}
 .opts{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}
 .call .opts{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;pointer-events:none}
@@ -272,7 +277,7 @@ body.coldopen #world{opacity:0}
 .vm .face .bar{position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:0}
 .revealed .vm .play,.revealed .vm .bar{display:none}
 .cold .vm .pick{visibility:hidden;opacity:0;transition:opacity .4s}
-.cold.heard .vm .pick{visibility:visible;opacity:1}
+.cold .vm.heard .pick{visibility:visible;opacity:1}
 .revealed .vm .pick{display:none}
 .vm .face .portrait{width:170px;height:213px}
 @media (max-width:899px){.vm .face .portrait{width:140px;height:175px}}
@@ -337,19 +342,19 @@ body.coldopen #world{opacity:0}
 body.dawn #dawn{opacity:1}
 
 /* the porch, to the left of the hallway: a breather from the calls */
-.porch{left:72px;top:282px;width:263px;pointer-events:none;filter:drop-shadow(-6px 10px 0 rgba(0,0,0,.32))}
+.porch{left:65px;top:303px;width:270px;pointer-events:none;filter:drop-shadow(-6px 10px 0 rgba(0,0,0,.32))}
 /* the porch stays out of sight: near the door it shows faintly through the gap, outside it comes into focus */
 .porch,.rocker,.chime{opacity:0;transition:opacity .7s,translate .7s}
 #world.peek .porch,#world.peek .rocker,#world.peek .chime{opacity:.42;filter:blur(2.5px)}
 #world.out .porch,#world.out .rocker,#world.out .chime{opacity:1}
 #world:not(.out) .pspot{display:none}
 .door.ajar:not(.open){transform:perspective(420px) rotateY(-22deg);filter:brightness(.85)}
-.rocker{left:166px;top:493px;width:145px;height:175px;z-index:2;pointer-events:none;transform-origin:45% 96%}
+.rocker{left:108px;top:465px;width:145px;height:175px;z-index:2;pointer-events:none;transform-origin:45% 96%}
 .rocker img{position:absolute;left:0;top:0;width:100%}
 .rocker .pcat{width:58px;left:46px;top:70px}
 .rocker.rock{animation:rock 2.6s ease-in-out infinite}
 @keyframes rock{0%,100%{rotate:-3deg}50%{rotate:3deg}}
-.chime{left:200px;top:392px;width:55px;z-index:2;pointer-events:none;transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite}
+.chime{left:150px;top:383px;width:55px;z-index:2;pointer-events:none;transform-origin:50% 0;animation:sway 4.5s ease-in-out infinite}
 .chime.ring{animation:ring 1s ease-out}
 @keyframes sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}
 @keyframes ring{0%{rotate:0deg}20%{rotate:13deg}45%{rotate:-9deg}70%{rotate:5deg}100%{rotate:0deg}}
