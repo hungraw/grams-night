@@ -1,4 +1,4 @@
-import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash, sunrise } from './sound.js';
+import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash, sunrise, porchAir } from './sound.js';
 import { portrait, warm } from './burn.js';
 warm(300, 376);
 
@@ -117,6 +117,7 @@ const SAY = {
   glasses: 'Oh, now where did I put my glasses?', rain: 'Listen to that rain.', late: 'Oh, who calls this late?', tea: 'Oh, a cup of tea would be nice.',
   busy: 'So many calls tonight.', time: 'Goodness, look at the time.', caught1: 'Not today, mister.', caught2: 'Nice try, whoever you are.',
   's-danny': 'I\'d have sworn that was Danny\'s voice.', 's-mark': 'A code. I should never have sent that code.', 's-jim': 'Gift cards for a church? I knew that was odd.',
+  porch: 'Ah, fresh air.', catporch: 'Oh, you followed me out, did you?',
   's-ssa': 'Social Security doesn\'t call like that. I knew that.', 's-bank': 'It said Harbor Bank. Anyone can fake that, can\'t they?', dawn: 'Well, morning already.', cat: 'Hello, Pickles. Keeping me company?', cat2: 'All right, all right, I\'ll leave you be.',
 };
 
@@ -129,7 +130,7 @@ const june = { x: OX + 160, to: OX + 160, v: 0, token: 0, done: null, pose: 'w2'
 const FRAMES = ['w1', 'w2', 'w3', 'w4'];
 function walkTo(x) {
   // keep her whole body inside the outer walls
-  x = Math.max(OX + 100, Math.min(OX + 880, x));
+  x = onPorch ? Math.max(-100, Math.min(240, x)) : Math.max(OX + 100, Math.min(OX + 880, x));
   june.to = x; hintX = null; const t = ++june.token;
   return new Promise(r => { june.done = () => r(t === june.token); if (Math.abs(x - june.x) < 4) june.done(); });
 }
@@ -146,8 +147,8 @@ async function sit() {
   if (!(await walkTo(OX + SPOT.chair[4]))) return;
   sitting = true; juneEl.classList.add('away'); sitImg.hidden = false;
   // resting is how to skip the wait for the next call
-  if (nextT) { clearHints(); clearTimeout(nextT); nextT = setTimeout(next, 2200); goal('You put your feet up.', CALLS[n]?.via === 'laptop' ? 'A message is on its way' : 'The phone will ring soon'); }
-  else if (!cur?.answered) goal('You put your feet up for a minute.');
+  if (nextT) { clearHints(); clearTimeout(nextT); nextT = setTimeout(next, 2200); goal(''); mutter(0, 'Ah, that\'s better.'); }
+  else if (!cur?.answered) mutter(0, 'Ah, that\'s better.');
 }
 function stand() { if (!sitting) return; sitting = false; sitImg.hidden = true; juneEl.classList.remove('away'); }
 
@@ -162,17 +163,18 @@ function target() {
   // phones follow Grandma room by room instead of shrinking the whole house to fit
   let s = wide ? Math.min(areaW / 1060, areaH / 600) : Math.max(.36, Math.min(.9, areaH / 590));
   if (phase === 'end') s *= wide ? 1.15 : 1.2;
-  const L = OX - 10, span = 1000 * s, fx = focusX ?? hintX ?? june.x;
-  const x = areaW >= span ? (areaW - span) / 2 - L * s : Math.max(areaW - (L + 1000) * s, Math.min(-L * s, areaW / 2 - fx * s));
+  const L = onPorch ? -170 : OX - 10, W = onPorch ? 1480 : 1000, span = W * s, fx = focusX ?? hintX ?? june.x;
+  const x = areaW >= span ? (areaW - span) / 2 - L * s : Math.max(areaW - (L + W) * s, Math.min(-L * s, areaW / 2 - fx * s));
   const y = topH + areaH * (wide ? .5 : .44) - 360 * s;
   return { x, y, s };
 }
 const sky = $('#sky'), dawnEl = $('#dawn'), sayEl = $('#say'), clockEl = $('.clock');
 let sayT, idleT, saidIdle = new Set();
-function mutter(k) {
+// a line with no recording passes its words as text
+function mutter(k, text) {
   if (phase === 'end' || !ui.hidden) return;
-  clearTimeout(sayT); sayEl.textContent = SAY[k]; sayEl.hidden = false; sayEl.classList.remove('out');
-  voice(`voice/g-${k}.mp3`, 'room');
+  clearTimeout(sayT); sayEl.textContent = text ?? SAY[k]; sayEl.hidden = false; sayEl.classList.remove('out');
+  if (!text) voice(`voice/g-${k}.mp3`, 'room');
   sayT = setTimeout(() => { sayEl.classList.add('out'); sayT = setTimeout(() => { sayEl.hidden = true; }, 400); }, 3400);
 }
 function idle() {
@@ -299,10 +301,9 @@ function guide(mode) {
     hintT.push(setTimeout(() => ['book', 'bag', 'laptop', 'fridge'].forEach(k => spots[k].classList.add('hint')), 7000 * slow));
     hintT.push(setTimeout(() => { clearHints(); spots[way].classList.add('hint'); point(way); goal(`Is it really ${cur.who}?`, HINT[way]); }, 17000 * slow));
   } else if (mode === 'wait') {
-    goal('A quiet moment.', 'Sit in the armchair to wait for the next call.');
-    hintT.push(setTimeout(() => spots.chair.classList.add('hint'), 2500));
+    goal(''); hintT.push(setTimeout(() => { spots.chair.classList.add('hint'); tip('Put your feet up?', OX + 418, OY + 420, 5000); }, 2500));
   } else if (mode === 'door') {
-    goal('The doorbell. At this hour?', 'Click the front door'); point('door');
+    goal(''); point('door'); mutter(0, 'The doorbell? At this hour?');
   }
 }
 
@@ -317,8 +318,10 @@ for (const [k, [x, y, w, h, , label]] of Object.entries(SPOT)) {
 }
 world.addEventListener('click', e => {
   if (phase !== 'free' && phase !== 'epilogue') return;
-  const r = world.getBoundingClientRect(); closeCard(); stand();
-  walkTo((e.clientX - r.left) / cam.s).then(() => pose('walk'));
+  const r = world.getBoundingClientRect(), x = (e.clientX - r.left) / cam.s; closeCard(); stand();
+  if (onPorch && x > OX) return goInside().then(() => walkTo(x)).then(() => pose('walk'));
+  if (!onPorch && x < OX - 10) return goPorch();
+  walkTo(x).then(() => pose('walk'));
 });
 // rings in pairs, then gives up and shows as missed: it can still be answered
 function alertSpot(k, label) {
@@ -369,13 +372,59 @@ $('.fridge').addEventListener('click', e => {
 });
 
 // a guide note pinned by the fridge
-function tip(text) {
-  const t = document.createElement('div'); t.className = 'tip'; t.textContent = text; world.append(t); hintX = 1014;
-  setTimeout(() => { t.classList.add('out'); if (hintX === 1014) hintX = null; }, 7500); setTimeout(() => t.remove(), 8000);
+function tip(text, x = 1014, y = 352, ms = 7500) {
+  const t = document.createElement('div'); t.className = 'tip'; t.textContent = text; Object.assign(t.style, { left: x + 'px', top: y + 'px' }); world.append(t); hintX = x;
+  setTimeout(() => { t.classList.add('out'); if (hintX === x) hintX = null; }, ms); setTimeout(() => t.remove(), ms + 500);
 }
 // lightning: the sky lights up a moment before the thunder
 const flashEl = $('#flash');
 onFlash(() => { if (!RM && !dawnOn) flashEl.animate([{ opacity: 0 }, { opacity: .55, offset: .08 }, { opacity: .1, offset: .2 }, { opacity: .4, offset: .3 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }); });
+
+// ---- the porch: step out of the front door for a breather. Pickles follows and takes the rocking chair
+let onPorch = false, porchBusy = false, catT, chimeT, saidPorch = false;
+const rocker = $('.rocker'), pcat = $('.pcat'), chime = $('.chime');
+async function goPorch() {
+  if (onPorch || porchBusy || (phase !== 'free' && phase !== 'epilogue')) return;
+  porchBusy = true; stand();
+  if (!(await walkTo(OX + SPOT.door[4]))) { porchBusy = false; return; }
+  play('door', { vol: .6 }); $('.door').classList.add('open'); await wait(450);
+  juneEl.style.opacity = 0; await wait(350); $('.door').classList.remove('open');
+  onPorch = true; june.x = june.to = 235; juneEl.style.opacity = 1; porchAir(true); porchBusy = false;
+  await walkTo(120); pose('walk');
+  if (!saidPorch) { saidPorch = true; mutter('porch'); }
+  catT = setTimeout(catOut, 5000);
+  (function breeze() { chimeT = setTimeout(() => { if (onPorch) { ringChime(.35); breeze(); } }, 9000 + Math.random() * 8000); })();
+}
+async function goInside() {
+  if (!onPorch || porchBusy) return;
+  porchBusy = true; clearTimeout(catT); clearTimeout(chimeT);
+  await walkTo(235); juneEl.style.opacity = 0; play('door', { vol: .6 }); $('.door').classList.add('open'); await wait(400);
+  onPorch = false; june.x = june.to = OX + SPOT.door[4]; juneEl.style.opacity = 1; porchAir(false); catIn();
+  await wait(300); $('.door').classList.remove('open'); porchBusy = false;
+}
+function catOut() {
+  if (!onPorch) return;
+  cat.style.visibility = catHit.style.visibility = 'hidden'; pcat.hidden = false; rocker.classList.add('rock'); mrrp();
+  if (!RM) pcat.animate([{ translate: '60px -20px', opacity: 0 }, { translate: '20px -50px', opacity: 1, offset: .5 }, { translate: '0 0' }], { duration: 600, easing: 'ease-out' });
+  setTimeout(() => mutter('catporch'), 700);
+}
+function catIn() { pcat.hidden = true; rocker.classList.remove('rock'); cat.style.visibility = catHit.style.visibility = ''; }
+function ringChime(vol = .8) { play('chime', { vol }); chime.classList.remove('ring'); void chime.offsetWidth; chime.classList.add('ring'); }
+chime.onanimationend = () => chime.classList.remove('ring');
+const porchSpot = (label, x, y, w, h, fn) => {
+  const b = document.createElement('button'); b.className = 'spot'; b.setAttribute('aria-label', label);
+  b.innerHTML = `<i class="hit"></i><span class="tag">${label}</span>`; Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  b.onclick = async e => { e.stopPropagation(); if (phase !== 'free' && phase !== 'epilogue') return; if (!onPorch) await goPorch(); if (onPorch) fn(); };
+  $('.spots').append(b);
+};
+porchSpot('Wind chime', 160, 395, 70, 125, () => ringChime());
+porchSpot('Rocking chair', -60, 500, 145, 165, () => {
+  if (!pcat.hidden) {
+    purr(); const h = document.createElement('i'); h.className = 'heart'; Object.assign(h.style, { left: 18 + Math.random() * 20 + 'px', top: '555px' });
+    world.append(h); setTimeout(() => h.remove(), 1300); return;
+  }
+  play('creak', { vol: .7 }); rocker.classList.add('rock'); setTimeout(() => pcat.hidden && rocker.classList.remove('rock'), 2600);
+});
 
 // ---- Pickles the cat: pet her, and she purrs. pester her and she moves
 const catHit = document.createElement('button'); catHit.className = 'spot cathit'; catHit.setAttribute('aria-label', 'Pickles the cat');
@@ -598,6 +647,7 @@ async function dial(who) {
 
 async function use(k) {
   if (phase === 'busy' || phase === 'intro' || phase === 'end' || phase === 'call') return;
+  if (onPorch) { await goInside(); if (k === 'door' && phase !== 'epilogue') return; }
   if (phase === 'epilogue' && k === 'door') return openDoor();
   closeCard();
   if (ringing?.k === k && cur && phase === 'free') return answer();
@@ -643,7 +693,7 @@ async function use(k) {
     hasWord = true;
     bars(top('On the fridge', 'A note'), `<div class="inner"><div class="body"><div class="note">Our family word<b>tugboat</b>Never post it anywhere.</div>
       <p class="why">If a caller says they're family, ask them for it.</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
-  } else if (k === 'door') { goal('Nobody there. Just rain.', goalNow[1]); return; }
+  } else if (k === 'door') return goPorch();
   ui.querySelector('[data-x]')?.addEventListener('click', () => hideCard());
 }
 
@@ -737,6 +787,7 @@ async function openDoor() {
 
 // the storm passes: rain thins out, the sky lightens, birds start, and June sits down with Pickles
 async function dawn() {
+  if (onPorch) await goInside();
   phase = 'busy'; dawnOn = true; tick(); sunrise(true); document.body.classList.add('dawn');
   if (!RM) { const t0 = performance.now(); (function f(now) { rainK = Math.max(0, 1 - (now - t0) / 6000); if (rainK > 0 && dawnOn) requestAnimationFrame(f); })(t0); } else rainK = 0;
   if (catX !== 842) { catX = 842; cat.classList.remove('flip'); placeCat(); }
@@ -771,7 +822,7 @@ async function end() {
   ui.querySelector('#w').onkeydown = e => { if (e.key === 'Enter') send(); };
   ui.querySelector('[data-share]').onclick = () => share(`I played Grandma June and checked ${checks} of ${T} calls. Who's calling yours?`, `${SITE}/r/${checks}`);
   ui.querySelector('[data-again]').onclick = () => {
-    dawnOn = false; rainK = 1; sunrise(false); document.body.classList.remove('dawn'); stand();
+    onPorch = false; catIn(); dawnOn = false; rainK = 1; sunrise(false); document.body.classList.remove('dawn'); stand();
     $('.fridge').innerHTML = ''; $('.door').classList.remove('open'); $('.guest').classList.remove('in', 'step'); focusX = null; pose('walk');
     hideCard(); clearTimers(); begin();
   };
