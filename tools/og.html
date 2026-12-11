@@ -67,7 +67,7 @@ if(n===null){
   art.innerHTML=`<div class="bgst"></div>
   <div class="frame"><div class="pic"><div class="fake"></div><div class="face" style="clip-path:polygon(0 0,${pts.map(p=>p[0]+'px '+p[1]+'px').join(',')},0 100%)"></div>
   <svg style="position:absolute;inset:0;overflow:visible" width="230" height="292"><polyline points="${line}" fill="none" stroke="#f4e9d4" stroke-width="9" stroke-linejoin="round"/><polyline points="${line}" fill="none" stroke="#ec6a4c" stroke-width="3" stroke-linejoin="round"/></svg></div></div>
-  <img class="gram1" src="june-phone-og.png"><svg id="cord" style="position:absolute;left:0;top:0;overflow:visible" width="1" height="1"></svg>
+  <img class="gram1" src="../site/art/june-phone.webp"><svg id="cord" style="position:absolute;left:0;top:0;overflow:visible" width="1" height="1"></svg>
   <div class="centre"><span class="kick">A rainy night at Grandma June's</span><h1><span style="rotate:-3deg">Gram's</span><br><span style="rotate:2.5deg;translate:0 4px">Night</span></h1><p>It sounds just like him.<br>That's the problem.</p></div>`;
   { const P=[],x0=279,y0=276,x1=330,y1=400,N=9; for(let i=0;i<=N*24;i++){const t=i/(N*24),q=i/24*Math.PI*2; P.push([x0+(x1-x0)*t+Math.cos(q)*8,y0+(y1-y0)*t+Math.sin(q)*5]);}
     const d='M'+P.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L'); document.getElementById('cord').innerHTML=`<path d="${d}" fill="none" stroke="#7d7458" stroke-width="5"/><path d="${d}" fill="none" stroke="#efe6c8" stroke-width="2.6"/>`; }
