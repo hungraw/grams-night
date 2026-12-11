@@ -1,4 +1,4 @@
-import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp } from './sound.js';
+import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash } from './sound.js';
 import { portrait, warm } from './burn.js';
 warm(300, 376);
 
@@ -39,8 +39,8 @@ const CALLS = [
   { key: 'mark', scene: 'mark', push: ["June??", "code pls, quick", "it runs out in 1 min!!"], voiced: 'found-mark', by: 'Mark, on his real number', lost: 0, art: 'mark', who: 'Mark Ruiz', via: 'laptop', id: 'Old friend · message', fake: true, src: ['code'],
     line: 'Hey June! Silly me, I sent my login code to your phone by mistake. Could you read it back to me? It just came through.',
     ask: ['Send him the code', 'That code was for your account. Whoever took over Mark\'s account now has yours too.'],
-    trap: ['Reply "Is this really you?"', 'Yes it\'s me lol, hurry.'],
-    stall: ['ok no worries, whenever you can :)', false],
+    trap: ['Reply "Is this really you?"', 'Yes, it\'s me! Hurry, please.'],
+    stall: ['Okay, no worries. Whenever you can.', false],
     check: 'call:mark', also: ['chat'], heard: 'June! No, that wasn\'t me. My account got hacked this morning. Don\'t send anybody anything!',
     chat: 'Mark, this morning: "Someone hacked my account. Ignore any messages from me!"',
     again: 'June? The code, quick, it expires!',
@@ -127,7 +127,8 @@ const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 const june = { x: OX + 160, to: OX + 160, v: 0, token: 0, done: null, pose: 'w2', frame: 0, ft: 0 };
 const FRAMES = ['w1', 'w2', 'w3', 'w4'];
 function walkTo(x) {
-  x = Math.max(OX + 60, Math.min(OX + 920, x));
+  // keep her whole body inside the outer walls
+  x = Math.max(OX + 100, Math.min(OX + 880, x));
   june.to = x; hintX = null; const t = ++june.token;
   return new Promise(r => { june.done = () => r(t === june.token); if (Math.abs(x - june.x) < 4) june.done(); });
 }
@@ -346,6 +347,15 @@ function bubble(k, text, i) {
   world.append(b); ping(); setTimeout(() => b.classList.add('out'), 4200); setTimeout(() => b.remove(), 4700);
 }
 
+// a guide note pinned by the fridge
+function tip(text) {
+  const t = document.createElement('div'); t.className = 'tip'; t.textContent = text; world.append(t); hintX = 1014;
+  setTimeout(() => { t.classList.add('out'); if (hintX === 1014) hintX = null; }, 6000); setTimeout(() => t.remove(), 6500);
+}
+// lightning: the sky lights up a moment before the thunder
+const flashEl = $('#flash');
+onFlash(() => { if (!RM) flashEl.animate([{ opacity: 0 }, { opacity: .55, offset: .08 }, { opacity: .1, offset: .2 }, { opacity: .4, offset: .3 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }); });
+
 // ---- Pickles the cat: pet her, and she purrs. pester her and she moves
 const catHit = document.createElement('button'); catHit.className = 'spot cathit'; catHit.setAttribute('aria-label', 'Pickles the cat');
 catHit.innerHTML = '<i class="hit"></i><span class="tag">Pickles</span>'; $('.spots').append(catHit);
@@ -400,10 +410,10 @@ const hudUpdate = () => {
 // tap a lesson to read it again
 hud.addEventListener('click', e => {
   const b = e.target.closest('[data-les]'); if (!b || (phase !== 'free' && phase !== 'epilogue')) return;
-  const [, tone, who, fell, why] = log[+b.dataset.les];
+  const [, tone, who, fell, why, pic] = log[+b.dataset.les];
   closeCard(); stand();
   bars(`<p class="id">Lesson ${+b.dataset.les + 1} of ${CALLS.length}<b>${esc(who)}</b></p><p class="t"></p>`, `<div class="inner"><div class="body">
-    <p class="sub">${esc(tone === 'good' ? 'You checked before you acted.' : fell)}</p><p class="why">${why}</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
+    <p class="sub">${esc(tone === 'good' ? 'You checked before you acted.' : fell)}</p><p class="why">${why}</p><div class="opts">${CLOSE}</div></div><img class="pic" src="art/scene-${pic}.webp" alt=""></div>`, 'panel lesson');
   ui.querySelector('[data-x]').onclick = () => hideCard();
 });
 
@@ -419,7 +429,7 @@ addEventListener('keydown', e => {
 
 // ---- before the night: can you tell which voice is Danny?
 function coldOpen() {
-  night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); phase = 'cold'; document.body.classList.add('coldopen');
+  night(); hush(true); titleEl.classList.add('gone'); startEl.classList.add('gone'); phase = 'cold'; document.body.classList.add('coldopen');
   const top = '';
   const card = k => `<div class="vm" data-card="${k}">
       <div class="face"><canvas class="portrait" width="300" height="376"></canvas>
@@ -437,7 +447,7 @@ function coldOpen() {
     clip?.pause(); ui.querySelectorAll('.vm').forEach(c => c.classList.toggle('on', c.dataset.card === k));
     clip = voice(`voice/vm-${k}.mp3`, 'line');
     const bar = ui.querySelector(`[data-card="${k}"] .bar i`), a = clip;
-    const tick = () => { if (a !== clip || !bar.isConnected) return; bar.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%'; if (!a.ended) requestAnimationFrame(tick); else { ui.querySelector(`[data-card="${k}"]`)?.classList.remove('on'); done(k); } };
+    const tick = () => { if (a !== clip || !bar.isConnected) return; bar.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%'; if (a.currentTime > 1.5) done(k); if (!a.ended) requestAnimationFrame(tick); else { ui.querySelector(`[data-card="${k}"]`)?.classList.remove('on'); done(k); } };
     tick();
   };
   // you can choose once you have heard both
@@ -458,7 +468,7 @@ function coldOpen() {
 
 // ---- the night
 function begin() {
-  clip?.pause(); hideCard(); document.body.classList.remove('coldopen');
+  clip?.pause(); hideCard(); document.body.classList.remove('coldopen'); hush(false);
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); document.body.classList.add('playing');
   n = checks = caught = lost = 0; log = []; hasWord = false; phase = 'free'; hudUpdate();
   goal('You are Grandma June. A quiet night at home.', 'Click anywhere to walk. Click things to use them.');
@@ -515,21 +525,28 @@ async function answer() {
   phase = 'call';
 }
 
+// a caller's spoken reply, with subtitles following it
+function reply(k, text) {
+  clip?.pause(); clip = scam = voice(`voice/${cur.key}-${k}.mp3`, cur.via === 'phone' ? 'line' : 'laptop', cur.bed);
+  if (text == null) return;
+  ui.querySelector('.replies').innerHTML = `<p class="reply"><b>${esc(cur.who)}</b>${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`;
+  follow(ui.querySelector('.reply'), `${cur.key}-${k}`, clip);
+}
 function act(k) {
   if (k === 'ask') return resolve(false, cur.ask[0], cur.ask[1]);
-  if (k === 'word') return resolve(true, 'Asked for the family word', cur.word);
+  if (k === 'word') { reply('word'); return resolve(true, 'Asked for the family word', cur.word); }
   if (k === 'stall') {
     cur.stalled = true;
-    const [reply, tell] = cur.stall;
+    const [reply_, tell] = cur.stall;
     // a scammer can't wait: the pressure gives them away
-    if (tell) { cur.whyNow = 'Real family and real banks can always wait. A caller who can\'t is a scammer.'; return resolve(true, 'Said you\'d call back later', reply, false, cur.who); }
-    ui.querySelector('.replies').innerHTML = `<p class="reply"><b>${esc(cur.who)}</b>${esc(reply)}</p><p class="nudge">${cur.fake ? 'They\'re happy to wait. That still doesn\'t prove who they are.' : 'Real people can wait. Still, check before you pay.'}</p>`;
+    if (tell) { reply('stall'); cur.whyNow = 'Real family and real banks can always wait. A caller who can\'t is a scammer.'; return resolve(true, 'Said you\'d call back later', reply_, false, cur.who); }
+    reply('stall', reply_); ui.querySelector('.replies').insertAdjacentHTML('beforeend', `<p class="nudge">${cur.fake ? 'They\'re happy to wait. That still doesn\'t prove who they are.' : 'Real people can wait. Still, check before you pay.'}</p>`);
     ui.classList.add('trapped'); ui.querySelector('.opts').innerHTML = callOpts(); wireCall();
     return;
   }
   if (k === 'trap') {
     cur.trapped = true; ui.classList.add('trapped');
-    ui.querySelector('.replies').innerHTML = `<p class="reply"><b>${esc(cur.who)}</b>${esc(cur.trap[1])}</p><p class="nudge">That proves nothing. Scammers can find things like that online.</p>`;
+    reply('trap', cur.trap[1]); ui.querySelector('.replies').insertAdjacentHTML('beforeend', '<p class="nudge">That proves nothing. Scammers can find things like that online.</p>');
     ui.querySelector('.opts').innerHTML = callOpts(); wireCall();
     return;
   }
@@ -614,14 +631,13 @@ function resolve(good, picked, out, voiced, saidBy) {
   const s = cur, real = !s.fake;
   if (good) checks++;
   if (!good && !real) lost += s.lost;
-  log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who, s.fell, s.why]);
+  log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who, s.fell, s.why, s.key === 'bank' ? 'scammer' : s.scene]);
   const verdict = good ? (real ? `It really was ${s.who}.` : 'Scammer caught!') : real ? 'Lucky guess.' : 'You got scammed.';
   const tone = good ? 'good' : real ? 'meh' : 'bad';
   const by = voiced || out === s.heard ? s.by : saidBy;
   const quote = `${by ? `<p class="label">${esc(by)}</p>` : ''}${voiced ? subHTML(out) : `<p class="sub">${esc(out)}</p>`}`;
   bars(callTop(s), `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
-    ${good && s.fake && !caught ? '<p class="label">Their photo goes on your fridge, with every scammer you catch</p>' : ''}
     ${quote}
     ${!good && !real && s.lost ? `<p class="cost">${money(s.lost)} gone</p>` : ''}
     <p class="why">${s.whyNow || s.why}</p>
@@ -646,6 +662,7 @@ function resolve(good, picked, out, voiced, saidBy) {
     guide('wait'); nextT = setTimeout(next, 9000);
     const k = good && s.fake ? (caught % 2 ? 'caught1' : 'caught2') : !good && s.fake ? (s.lost ? 'scam2' : 'scam1') : null;
     if (k) setTimeout(() => mutter(k), 900);
+    if (good && s.fake && caught === 1) setTimeout(() => tip('Every scammer you catch goes on your fridge.'), 2600);
   };
 }
 

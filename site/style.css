@@ -276,8 +276,6 @@ body.coldopen #world{opacity:0}
 @keyframes pinup{from{opacity:0;transform:translateY(-24px) rotate(-7deg) scale(.92)}}
 .cat{left:842px;top:603px;width:64px;z-index:3;pointer-events:none;transform-origin:50% 100%;animation:breathe 3.8s ease-in-out infinite;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.25))}
 @keyframes breathe{50%{transform:scale(1.015,1.05)}}
-.beam{left:-300px;top:330px;width:360px;height:320px;z-index:2;pointer-events:none;background:radial-gradient(closest-side,rgba(255,232,180,.22),transparent);mix-blend-mode:screen;opacity:0;animation:car 47s linear 12s infinite}
-@keyframes car{0%{transform:translateX(0);opacity:0}1%{opacity:1}7%{opacity:1}8%{transform:translateX(1900px);opacity:0}100%{transform:translateX(1900px);opacity:0}}
 
 /* lessons: one slip per call, tap a done one to read it again */
 #hud .lessons{display:flex;align-items:center;gap:5px}
@@ -309,3 +307,15 @@ body.coldopen #world{opacity:0}
 .cathit .tag{bottom:auto;top:-30px}
 .heart{position:absolute;z-index:7;width:14px;height:14px;pointer-events:none;background:var(--coral);clip-path:path('M7 13 L1.5 7.5 A3.3 3.3 0 0 1 7 2.8 A3.3 3.3 0 0 1 12.5 7.5 Z');filter:drop-shadow(1px 2px 0 rgba(0,0,0,.35));animation:float 1.3s ease-out forwards}
 @keyframes float{to{transform:translate(4px,-46px) scale(1.4) rotate(12deg);opacity:0}}
+
+/* lightning behind the house */
+#flash{position:fixed;inset:0;background:radial-gradient(120% 90% at 60% 0%,#e8eeff,#9fb3dd 60%,transparent);opacity:0;pointer-events:none}
+.reply .w{transition:color .12s}
+.reply .w:not(.on){color:#f4e9d444}
+/* a guide note by the fridge */
+.tip{left:1014px;top:330px;z-index:8;transform:translate(-50%,-100%);width:190px;font:600 15px/1.3 Fredoka;color:var(--navy);background:var(--amber);padding:8px 12px 9px;text-align:center;clip-path:polygon(0 4%,99% 0,100% 94%,1% 100%);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.45));animation:pop .35s cubic-bezier(.2,1.4,.4,1) both;pointer-events:none}
+.tip.out{opacity:0;transition:opacity .4s}
+/* a lesson, with its picture */
+.lesson .inner{grid-template-columns:1fr auto;align-items:center}
+.lesson .pic{width:min(440px,34vw);aspect-ratio:16/9;object-fit:cover;border:6px solid var(--cream);rotate:2deg;box-shadow:7px 9px 0 rgba(0,0,0,.4)}
+@media (max-width:899px){.lesson .inner{grid-template-columns:1fr}.lesson .pic{order:-1;width:100%;max-height:28vh;rotate:-1deg}}

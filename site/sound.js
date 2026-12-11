@@ -33,12 +33,19 @@ export function night() {
     rainSrc = loop('rain', .55);
     musicEl = new Audio('sfx/music.mp3'); musicEl.loop = true; musicEl.volume = 1;
     ctx.createMediaElementSource(musicEl).connect(music); musicEl.play().catch(() => {});
-    (function storm() { setTimeout(() => { play('thunder', { vol: .5 + Math.random() * .3, rate: .85 + Math.random() * .2 }); storm(); }, 35000 + Math.random() * 40000); })();
+    (function storm() { setTimeout(() => { flash?.(); setTimeout(() => play('thunder', { vol: .5 + Math.random() * .3, rate: .85 + Math.random() * .2 }), 700); storm(); }, 35000 + Math.random() * 40000); })();
   };
   go();
 }
 // voices pull the beds down so every word is clear
-export function duck(on) { if (!ctx) return; ramp(music, on ? .08 : .3, on ? .4 : 1.4); ramp(amb, on ? .22 : .5, on ? .4 : 1.4); }
+export function duck(on) { if (!ctx) return; ramp(music, hushed ? 0 : on ? .08 : .3, on ? .4 : 1.4); ramp(amb, hushed ? .04 : on ? .22 : .5, on ? .4 : 1.4); }
+// the opening is indoors and quiet: rain and music fall away and a clock ticks
+let hushed = false, tickIv, flash;
+export function hush(on) {
+  init(); hushed = on; duck(false); clearInterval(tickIv);
+  if (on) { let k = 0; tickIv = setInterval(() => tone(k++ % 2 ? 1500 : 1900, 0, .04, .05, 'square'), 1000); }
+}
+export const onFlash = fn => { flash = fn; };
 export function mute(off) { if (ctx) ramp(master, off ? 0 : 1, .25); }
 
 // how: 'line' = an old phone, 'laptop' = small speakers, 'room' = in person. bed = what the caller's mic picks up behind them
