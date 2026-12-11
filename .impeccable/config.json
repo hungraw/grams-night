@@ -29,6 +29,11 @@
         ],
         "createdAt": "2026-12-11T12:33:43.526Z",
         "reason": "the border is a CSS triangle for the note's arrow, not an accent"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-11T18:51:16.518Z"
       }
     ]
   }
