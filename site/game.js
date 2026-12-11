@@ -1,4 +1,4 @@
-import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash, sunrise, porchAir } from './sound.js';
+import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash, sunrise, porchAir, stopTick } from './sound.js';
 import { portrait, warm } from './burn.js';
 warm(300, 376);
 
@@ -319,8 +319,10 @@ function guide(mode) {
 // ---- hotspots
 const spots = {};
 for (const [k, [x, y, w, h, , label]] of Object.entries(SPOT)) {
-  const b = document.createElement('button'); b.className = 'spot'; b.setAttribute('aria-label', label);
+  const b = document.createElement('button'); b.className = 'spot'; b.dataset.k = k; b.setAttribute('aria-label', label);
   Object.assign(b.style, { left: OX + x + 'px', top: OY + y + 'px', width: w + 'px', height: h + 'px' });
+  // the highlight follows the object's own outline: a cut-out of it laid exactly over the house
+  if (k !== 'door') { const o = document.createElement('img'); o.className = 'hot'; o.dataset.hot = k; o.src = `art/hot/${k}.webp`; o.alt = ''; Object.assign(o.style, { left: OX + x - 8 + 'px', top: OY + y - 8 + 'px', width: w + 16 + 'px' }); $('.house').after(o); }
   b.innerHTML = `<i class="hit"></i><span class="tag">${label}</span>`;
   b.onclick = e => { e.stopPropagation(); use(k); };
   $('.spots').append(b); spots[k] = b;
@@ -420,7 +422,7 @@ function catIn() { pcat.hidden = true; rocker.classList.remove('rock'); cat.styl
 function ringChime(vol = .8) { play('chime', { vol }); chime.classList.remove('ring'); void chime.offsetWidth; chime.classList.add('ring'); }
 chime.onanimationend = () => chime.classList.remove('ring');
 const porchSpot = (label, x, y, w, h, fn) => {
-  const b = document.createElement('button'); b.className = 'spot pspot'; b.setAttribute('aria-label', label);
+  const b = document.createElement('button'); b.className = 'spot pspot'; b.dataset.k = label === 'Wind chime' ? 'chime' : 'rocker'; b.setAttribute('aria-label', label);
   b.innerHTML = `<i class="hit"></i><span class="tag">${label}</span>`; Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   b.onclick = async e => { e.stopPropagation(); if (phase !== 'free' && phase !== 'epilogue') return; if (!onPorch) await goPorch(); if (onPorch) fn(); };
   $('.spots').append(b);
@@ -442,7 +444,7 @@ function catWake() {
   if (!RM) cat.animate([{ translate: '0 6px', scale: '1 .9' }, { translate: '0 0', scale: '1' }], { duration: 300, easing: 'ease-out' });
   wakeT = setTimeout(() => { cat.src = 'art/cat.webp'; cat.classList.remove('awake', 'flip'); }, 3200);
 }
-const catHit = document.createElement('button'); catHit.className = 'spot cathit'; catHit.setAttribute('aria-label', 'Pickles the cat');
+const catHit = document.createElement('button'); catHit.className = 'spot cathit'; catHit.dataset.k = 'cat'; catHit.setAttribute('aria-label', 'Pickles the cat');
 catHit.innerHTML = '<i class="hit"></i><span class="tag">Pickles</span>'; $('.spots').append(catHit);
 let catX = 842, taps = [], petted = false;
 const placeCat = () => { cat.style.left = catX + 'px'; Object.assign(catHit.style, { left: catX - 6 + 'px', top: '598px', width: '76px', height: '42px' }); };
@@ -548,7 +550,7 @@ function coldOpen() {
   ui.querySelector('[data-skip]').onclick = begin;
   // whichever you pick, both burn away: neither was him
   ui.querySelectorAll('.pick').forEach(b => b.onclick = () => {
-    clip?.pause(); ui.classList.add('revealed');
+    clip?.pause(); stopTick(); ui.classList.add('revealed');
     faces.forEach(f => f.burn(false)); play('static', { vol: .6 }); setTimeout(lose, 600);
     ui.querySelector('.reveal').innerHTML = `<h2 tabindex="-1" class="verdict meh-v">Neither was Danny.</h2>
       <p class="sub">AI made both in seconds, from one video he posted. Tonight, any voice could be fake.</p>

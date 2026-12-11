@@ -43,9 +43,10 @@ function duck(on) { if (!ctx) return; ramp(music, hushed ? 0 : on ? .08 : .3, on
 let hushed = false, tickIv, flash;
 export function hush(on) {
   init(); hushed = on; duck(false); clearInterval(tickIv);
-  if (on) { let k = 0; tickIv = setInterval(() => tone(k++ % 2 ? 1500 : 1900, 0, .04, .05, 'square'), 1000); }
+  if (on) { let k = 0; tickIv = setInterval(() => tone(k++ % 2 ? 1500 : 1900, 0, .03, .018, 'square'), 1000); }
 }
 export const onFlash = fn => { flash = fn; };
+export const stopTick = () => clearInterval(tickIv);
 // on the porch the rain is closer and the music further away
 export function porchAir(on) { if (!ctx || calm) return; if (rainSrc?.gain) ramp(rainSrc.gain, on ? .9 : .55, 1.5); ramp(music, on ? .14 : .3, 1.5); }
 // dawn: the rain fades out and birds start; Play again brings the night back

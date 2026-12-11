@@ -42,13 +42,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* things in the house: outlined on hover, named, and lit up when they are the way forward */
 .spots{inset:0;z-index:6}
-.spot{position:absolute;border-radius:12px;transition:box-shadow .2s,background-color .2s}
-.spot:hover,.spot:focus-visible{background:rgba(255,240,210,.16);box-shadow:0 0 0 2.5px var(--cream),3px 4px 0 2.5px rgba(0,0,0,.35)}
+.spot{position:absolute;outline:none}
+/* outlines that follow each object's shape */
+@property --ol{syntax:'<color>';inherits:true;initial-value:#0000}
+@property --sh{syntax:'<color>';inherits:true;initial-value:#0000}
+[data-hot]{--olf:drop-shadow(3px 0 0 var(--ol)) drop-shadow(-3px 0 0 var(--ol)) drop-shadow(0 3px 0 var(--ol)) drop-shadow(0 -3px 0 var(--ol)) drop-shadow(3px 4px 0 var(--sh));transition:--ol .2s,--sh .2s,opacity .2s}
+.hot{position:absolute;z-index:1;pointer-events:none;opacity:0;filter:var(--olf)}
+.door,.rocker img,.chime{filter:var(--olf)}
 .spot .tag{position:absolute;left:50%;bottom:100%;translate:-50% -8px;white-space:nowrap;font:600 15px Fredoka;letter-spacing:.02em;padding:4px 12px;border-radius:8px;background:var(--bar);color:var(--cream);opacity:0;transition:opacity .2s;pointer-events:none}
 .spot:hover .tag,.spot:focus-visible .tag,.spot.alert .tag,.spot.hint .tag{opacity:1}
-.spot.hint,.spot.peek{animation:shimmer 1.6s ease-in-out infinite}
-@keyframes shimmer{50%{box-shadow:0 0 0 3px var(--amber),3px 4px 0 3px rgba(0,0,0,.35);background:rgba(242,181,82,.14)}}
-.spot.alert{animation:shimmer 1.1s ease-in-out infinite}
+
+@keyframes shimmer{0%,100%{--ol:#f2b55233;--sh:#0000}50%{--ol:var(--amber);--sh:#0000005c}}
+
 .spot.alert .tag{background:var(--coral);color:#fff}
 .spot.alert::before,.spot.alert::after{content:'';position:absolute;right:-16px;top:-6px;width:22px;height:22px;border:3px solid var(--cream);border-left-color:transparent;border-bottom-color:transparent;border-radius:50%;opacity:0;animation:ring 1.4s ease-out infinite}
 .spot.alert::after{animation-delay:.3s}
@@ -265,7 +270,7 @@ body.coldopen #world{opacity:0}
 #photo{position:fixed;z-index:5;left:50%;translate:-50% 0;rotate:-2deg;aspect-ratio:16/9;border:6px solid var(--cream);box-shadow:7px 9px 0 rgba(0,0,0,.4);animation:pinup .55s cubic-bezier(.3,1.35,.5,1) both}
 #photo[hidden]{display:none}
 @keyframes pinup{from{opacity:0;transform:translateY(-24px) rotate(-7deg) scale(.92)}}
-.cat{left:842px;top:603px;width:64px;z-index:3;pointer-events:none;transform-origin:50% 100%;animation:breathe 3.8s ease-in-out infinite;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.25))}
+.cat{left:842px;top:603px;width:64px;z-index:3;pointer-events:none;transform-origin:50% 100%;animation:breathe 3.8s ease-in-out infinite;filter:var(--olf) drop-shadow(3px 4px 0 rgba(0,0,0,.25))}
 @keyframes breathe{50%{transform:scale(1.015,1.05)}}
 
 /* lessons: one slip per call, tap a done one to read it again */
@@ -354,3 +359,34 @@ body.dawn #dawn{opacity:1}
 
 #view{opacity:0;transition:opacity .45s}
 body.loaded #view{opacity:1}
+
+#world:has([data-k=door]:is(:hover,:focus-visible)) [data-hot=door]{--ol:var(--amber);--sh:#0000005c;opacity:1}
+#world:has([data-k=door]:is(.hint,.peek)) [data-hot=door]{opacity:1;animation:shimmer 1.6s ease-in-out infinite}
+#world:has([data-k=door].alert) [data-hot=door]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
+#world:has([data-k=phone]:is(:hover,:focus-visible)) [data-hot=phone]{--ol:var(--amber);--sh:#0000005c;opacity:1}
+#world:has([data-k=phone]:is(.hint,.peek)) [data-hot=phone]{opacity:1;animation:shimmer 1.6s ease-in-out infinite}
+#world:has([data-k=phone].alert) [data-hot=phone]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
+#world:has([data-k=bag]:is(:hover,:focus-visible)) [data-hot=bag]{--ol:var(--amber);--sh:#0000005c;opacity:1}
+#world:has([data-k=bag]:is(.hint,.peek)) [data-hot=bag]{opacity:1;animation:shimmer 1.6s ease-in-out infinite}
+#world:has([data-k=bag].alert) [data-hot=bag]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
+#world:has([data-k=book]:is(:hover,:focus-visible)) [data-hot=book]{--ol:var(--amber);--sh:#0000005c;opacity:1}
+#world:has([data-k=book]:is(.hint,.peek)) [data-hot=book]{opacity:1;animation:shimmer 1.6s ease-in-out infinite}
+#world:has([data-k=book].alert) [data-hot=book]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
+#world:has([data-k=chair]:is(:hover,:focus-visible)) [data-hot=chair]{--ol:var(--amber);--sh:#0000005c;opacity:1}
+#world:has([data-k=chair]:is(.hint,.peek)) [data-hot=chair]{opacity:1;animation:shimmer 1.6s ease-in-out infinite}
+#world:has([data-k=chair].alert) [data-hot=chair]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
+#world:has([data-k=laptop]:is(:hover,:focus-visible)) [data-hot=laptop]{--ol:var(--amber);--sh:#0000005c;opacity:1}
+#world:has([data-k=laptop]:is(.hint,.peek)) [data-hot=laptop]{opacity:1;animation:shimmer 1.6s ease-in-out infinite}
+#world:has([data-k=laptop].alert) [data-hot=laptop]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
+#world:has([data-k=fridge]:is(:hover,:focus-visible)) [data-hot=fridge]{--ol:var(--amber);--sh:#0000005c;opacity:1}
+#world:has([data-k=fridge]:is(.hint,.peek)) [data-hot=fridge]{opacity:1;animation:shimmer 1.6s ease-in-out infinite}
+#world:has([data-k=fridge].alert) [data-hot=fridge]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
+#world:has([data-k=cat]:is(:hover,:focus-visible)) [data-hot=cat]{--ol:var(--amber);--sh:#0000005c;opacity:1}
+#world:has([data-k=cat]:is(.hint,.peek)) [data-hot=cat]{animation:breathe 3.8s ease-in-out infinite,shimmer 1.6s ease-in-out infinite}
+#world:has([data-k=cat].alert) [data-hot=cat]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
+#world:has([data-k=rocker]:is(:hover,:focus-visible)) [data-hot=rocker]{--ol:var(--amber);--sh:#0000005c;opacity:1}
+#world:has([data-k=rocker]:is(.hint,.peek)) [data-hot=rocker]{opacity:1;animation:shimmer 1.6s ease-in-out infinite}
+#world:has([data-k=rocker].alert) [data-hot=rocker]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
+#world:has([data-k=chime]:is(:hover,:focus-visible)) [data-hot=chime]{--ol:var(--amber);--sh:#0000005c;opacity:1}
+#world:has([data-k=chime]:is(.hint,.peek)) [data-hot=chime]{opacity:1;animation:shimmer 1.6s ease-in-out infinite}
+#world:has([data-k=chime].alert) [data-hot=chime]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
