@@ -95,6 +95,7 @@ const WAY = { 'call:danny': 'book', 'call:mark': 'book', 'call:jim': 'book', 'ca
 const HINT = { book: 'Your address book has everyone\'s real number.', bag: 'Your bank\'s real number is on the back of your card, in your handbag.', laptop: 'You could look up Social Security yourself, on the laptop.' };
 
 // house coordinates: the picture sits at (300, 60) in a 1300x720 world
+const VW = () => document.documentElement.clientWidth, VH = () => document.documentElement.clientHeight;
 const OX = 300, OY = 60, TOUCH = matchMedia('(pointer:coarse)').matches;
 const SPOT = {
   door: [69, 329, 56, 240, 150, 'Front door'], phone: [190, 412, 55, 48, 165, 'Phone'], bag: [245, 402, 50, 56, 250, 'Handbag'],
@@ -131,7 +132,8 @@ const FRAMES = ['w1', 'w2', 'w3', 'w4'];
 function walkTo(x) {
   // keep her whole body inside the outer walls
   x = onPorch ? Math.max(75, Math.min(290, x)) : Math.max(OX + 100, Math.min(OX + 880, x));
-  june.to = x; hintX = null; const t = ++june.token;
+  june.to = x; hintX = null; const t = ++june.token, prev = june.done;
+  prev?.();
   return new Promise(r => { june.done = () => r(t === june.token); if (Math.abs(x - june.x) < 4) june.done(); });
 }
 function pose(p) {
@@ -160,11 +162,11 @@ function sitDesk() { juneEl.classList.add('away'); desk.hidden = true; deskJune.
 // ---- camera and loop
 let cam, focusX = null, hintX = null, last = 0, sub = null;
 function target() {
-  const wide = innerWidth >= 900, bars = !topbar.hidden;
+  const wide = VW() >= 900, bars = !topbar.hidden;
   let topH = bars ? topbar.offsetHeight : phase === 'intro' ? titleEl.getBoundingClientRect().bottom + 6 : 44;
-  let botH = !ui.hidden && !ui.classList.contains('end') ? ui.offsetHeight : phase === 'intro' ? innerHeight - startEl.getBoundingClientRect().top + 6 : wide ? 110 : 120;
-  if (phase === 'end') { topH = 10; botH = (ui.querySelector('.col')?.offsetHeight ?? innerHeight * .5) + (wide ? 70 : 40); }
-  const areaW = innerWidth, areaH = Math.max(150, innerHeight - topH - botH);
+  let botH = !ui.hidden && !ui.classList.contains('end') ? ui.offsetHeight : phase === 'intro' ? VH() - startEl.getBoundingClientRect().top + 6 : wide ? 110 : 120;
+  if (phase === 'end') { topH = 10; botH = (ui.querySelector('.col')?.offsetHeight ?? VH() * .5) + (wide ? 70 : 40); }
+  const areaW = VW(), areaH = Math.max(150, VH() - topH - botH);
   // phones follow Grandma room by room instead of shrinking the whole house to fit
   let s = wide ? Math.min(areaW / 1060, areaH / 600) : Math.max(.36, Math.min(.9, areaH / 590));
   if (phase === 'end') s *= wide ? 1.15 : 1.2;
@@ -223,7 +225,12 @@ function loop(now) {
     world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`;
     sky.style.transform = `translate(${cam.x * .04}px,0)`; dawnEl.style.transform = sky.style.transform;
   }
-  if (!sayEl.hidden) { sayEl.style.left = cam.x + june.x * cam.s + 'px'; sayEl.style.top = cam.y + (sitting ? 455 : 420) * cam.s + 'px'; }
+  if (!sayEl.hidden) {
+    const w = sayEl.offsetWidth, h = sayEl.offsetHeight, W = VW();
+    sayEl.style.left = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, cam.x + june.x * cam.s)) + 'px';
+    sayEl.style.top = Math.max(h + 52, cam.y + (sitting ? 455 : 420) * cam.s) + 'px';
+  }
+  edgeHint();
   drawRain(dt);
   karaoke(now);
   requestAnimationFrame(loop);
@@ -234,7 +241,7 @@ const rc = $('#rain'), rg = rc.getContext('2d');
 const drops = [...Array.from({ length: 220 }, () => [Math.random(), Math.random(), .5, .12, .7]), ...Array.from({ length: 110 }, () => [Math.random(), Math.random(), 1, .3, 1.3])];
 const splashes = [];
 function drawRain(dt) {
-  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = VW(), H = VH();
   if (rc.width !== W * dpr || rc.height !== H * dpr) { rc.width = W * dpr; rc.height = H * dpr; }
   rg.setTransform(dpr, 0, 0, dpr, 0, 0); rg.clearRect(0, 0, W, H);
   if (RM) return;
@@ -300,8 +307,9 @@ function goal(text, small = '') {
   goalEl.classList.toggle('on', !!text);
 }
 function clearHints() { hintX = null; hintT.forEach(clearTimeout); hintT = []; Object.values(spots).forEach(s => s.classList.remove('hint')); arrow.hidden = true; }
+let arrowK = null;
 function point(k) {
-  const [x, y, w] = SPOT[k];
+  const [x, y, w] = SPOT[k]; arrowK = k;
   Object.assign(arrow.style, { left: OX + x + w / 2 + 'px', top: OY + y - (k === 'book' ? 56 : 98) + 'px' }); arrow.hidden = false; hintX = OX + x + w / 2;
 }
 function guide(mode) {
@@ -331,13 +339,13 @@ for (const [k, [x, y, w, h, , label]] of Object.entries(SPOT)) {
   // the highlight follows the object's own outline: a cut-out of it laid exactly over the house
   if (k !== 'door' && k !== 'laptop') { const o = document.createElement('img'); o.className = 'hot'; o.dataset.hot = k; o.src = `art/hot/${k}.webp`; o.alt = ''; Object.assign(o.style, { left: OX + x - 8 + 'px', top: OY + y - 8 + 'px', width: w + 16 + 'px' }); $('.house').after(o); }
   b.innerHTML = `<i class="hit"></i><span class="tag">${label}</span>`;
-  b.onclick = e => { e.stopPropagation(); use(k); };
+  b.onclick = e => { e.stopPropagation(); b.blur(); use(k); };
   $('.spots').append(b); spots[k] = b;
 }
 world.addEventListener('click', e => {
   if (phase !== 'free' && phase !== 'epilogue') return;
   const r = world.getBoundingClientRect(), x = (e.clientX - r.left) / cam.s; closeCard(); stand(); ownWalks++; nudgeLater();
-  if (onPorch && x > OX) return goInside().then(() => walkTo(x)).then(() => pose('walk'));
+  if (onPorch && x > 262) return goInside().then(() => walkTo(x)).then(() => pose('walk'));
   walkTo(x).then(() => pose('walk'));
 });
 // rings in pairs, then gives up and shows as missed: it can still be answered
@@ -497,9 +505,32 @@ const opt = (n, label, attr = '', cls = '') => `<button data-n="${n}" ${attr} cl
 const CLOSE = '<button class="quiet" data-x><kbd>Esc</kbd>Close</button>';
 const callTop = s => `<p class="id">${esc(s.id)}<b>${esc(s.who)}</b></p><p class="t"><span>Call ${n + 1} of ${CALLS.length}</span></p>`;
 
+// how to play
+const helpEl = $('#helpcard'), helpBtn = $('#help');
+const helpOpen = open => { helpEl.hidden = !open; helpBtn.setAttribute('aria-expanded', open); };
+helpBtn.onclick = () => helpOpen(helpEl.hidden);
+helpEl.onclick = e => { if (e.target === helpEl || e.target.closest('[data-close]')) helpOpen(false); };
+const placeHelp = () => { helpBtn.style.right = VW() - muteBtn.getBoundingClientRect().left + 8 + 'px'; };
+addEventListener('resize', placeHelp);
+if (TOUCH) helpEl.querySelector('.walk').textContent = 'Tap to walk. Tap things to use them.';
+
+// an arrow at the screen edge points to whatever needs Gram but is out of view
+const edge = $('#edge');
+function edgeHint() {
+  let side = '';
+  const k = (phase === 'free' || phase === 'epilogue') && ui.hidden && !onPorch ? ringing?.k ?? (arrow.hidden ? null : arrowK) : null;
+  if (k) {
+    const r = spots[k].getBoundingClientRect(), W = VW();
+    side = r.right < 8 ? 'l' : r.left > W - 8 ? 'r' : '';
+    if (side) edge.style.top = Math.max(90, Math.min(VH() - 200, r.top + r.height / 2)) + 'px';
+  }
+  if (edge.dataset.side !== side) { edge.dataset.side = side; edge.className = side ? 'on ' + side : ''; }
+}
+
 let muted = false;
 const muteBtn = $('#mute');
-muteBtn.onclick = () => { muted = !muted; mute(muted); muteBtn.setAttribute('aria-pressed', muted); muteBtn.querySelector('span').textContent = muted ? 'Sound off' : 'Sound on'; };
+muteBtn.onclick = () => { muted = !muted; mute(muted); muteBtn.setAttribute('aria-pressed', muted); muteBtn.querySelector('span').textContent = muted ? 'Sound off' : 'Sound on'; placeHelp(); };
+placeHelp(); document.fonts.ready.then(placeHelp);
 const hudUpdate = () => {
   const chip = i => log[i] ? `<button class="les ${log[i][1] === 'good' ? 'ok' : 'miss'}" data-les="${i}" aria-label="Lesson ${i + 1}: ${esc(log[i][2])}">${i + 1}</button>` : `<i class="les${i === n ? ' now' : ''}">${i + 1}</i>`;
   hud.innerHTML = `<div class="lessons"><span class="lab">Lessons</span>${CALLS.map((_, i) => chip(i)).join('')}</div>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}${caught ? `<span class="fridge-count">Caught: <b>${caught}</b></span>` : ''}`;
@@ -518,6 +549,7 @@ hud.addEventListener('click', e => {
 // keys: numbers pick, R hears it again, Enter carries on, Esc closes
 addEventListener('keydown', e => {
   if (e.target.matches('input') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!helpEl.hidden) { if (e.key === 'Escape' || e.key === 'Enter') helpOpen(false); return; }
   if (phase === 'intro' && e.key === 'Enter') return startEl.querySelector('[data-go]').click();
   if (ui.hidden) return;
   const k = e.key.toLowerCase();
@@ -816,7 +848,7 @@ function showPhoto(src) {
   if (phase !== 'busy') return;
   const t = topbar.getBoundingClientRect().bottom, room = ui.getBoundingClientRect().top - t - 28;
   if (room < 110) return;
-  photo.src = src; photo.style.top = t + 14 + 'px'; photo.style.height = Math.min(room, innerWidth * .86 * 9 / 16) + 'px'; photo.hidden = false;
+  photo.src = src; photo.style.top = t + 14 + 'px'; photo.style.height = Math.min(room, VW() * .86 * 9 / 16) + 'px'; photo.hidden = false;
 }
 
 function toFridge(art, from) {
