@@ -95,16 +95,16 @@ const WAY = { 'call:danny': 'book', 'call:mark': 'book', 'call:jim': 'book', 'ca
 const HINT = { book: 'Your address book has everyone\'s real number.', bag: 'Your bank\'s real number is on the back of your card, in your handbag.', laptop: 'You could look up Social Security yourself, on the laptop.' };
 
 // house coordinates: the picture sits at (300, 60) in a 1300x720 world
-const OX = 300, OY = 60;
+const OX = 300, OY = 60, TOUCH = matchMedia('(pointer:coarse)').matches;
 const SPOT = {
   door: [69, 329, 56, 240, 150, 'Front door'], phone: [190, 412, 55, 48, 165, 'Phone'], bag: [245, 402, 50, 56, 250, 'Handbag'],
-  book: [208, 510, 58, 30, 200, 'Address book'], chair: [355, 430, 125, 130, 410, 'Armchair'], laptop: [503, 410, 64, 46, 590, 'Laptop'],
-  fridge: [675, 335, 78, 205, 770, 'Fridge'],
+  book: [208, 510, 58, 30, 200, 'Address book'], chair: [355, 430, 125, 130, 410, 'Armchair'], laptop: [538, 424, 70, 50, 508, 'Laptop'],
+  fridge: [675, 335, 78, 205, 770, 'Fridge'], bedroom: [880, 318, 48, 262, 880, 'Bedroom'],
 };
 const SITE = 'https://grams-night.pages.dev';
 const $ = s => document.querySelector(s);
 const ui = $('#ui'), topbar = $('#topbar'), hud = $('#hud'), goalEl = $('#goal'), world = $('#world'), juneEl = $('.june'), juneImg = juneEl.querySelector('img'), juneFade = juneEl.querySelector('.fade');
-const cat = $('.cat'), photo = $('#photo'), arrow = $('.arrow'), sitImg = $('.sit'), titleEl = $('#title'), startEl = $('#start');
+const desk = $('.desk'), deskJune = $('.desk-june'), cat = $('.cat'), photo = $('#photo'), arrow = $('.arrow'), sitImg = $('.sit'), titleEl = $('#title'), startEl = $('#start');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
@@ -150,7 +150,12 @@ async function sit() {
   if (nextT) { clearHints(); clearTimeout(nextT); nextT = setTimeout(next, 2200); goal(''); mutter(0, 'Ah, that\'s better.'); }
   else if (!cur?.answered) mutter(0, 'Ah, that\'s better.');
 }
-function stand() { if (!sitting) return; sitting = false; sitImg.hidden = true; juneEl.classList.remove('away'); }
+function stand() {
+  if (!deskJune.hidden) { deskJune.hidden = true; desk.hidden = false; juneEl.classList.remove('away'); }
+  if (!sitting) return; sitting = false; sitImg.hidden = true; juneEl.classList.remove('away');
+}
+// at the laptop she sits down at the desk to type
+function sitDesk() { juneEl.classList.add('away'); desk.hidden = true; deskJune.hidden = false; }
 
 // ---- camera and loop
 let cam, focusX = null, hintX = null, last = 0, sub = null;
@@ -290,13 +295,14 @@ function karaoke(now) {
 let goalNow = ['', ''], hintT = [];
 function goal(text, small = '') {
   goalNow = [text, small];
+  if (TOUCH) small = small.replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap');
   goalEl.innerHTML = text ? `${esc(text)}${small ? `<small>${esc(small)}</small>` : ''}` : '';
   goalEl.classList.toggle('on', !!text);
 }
 function clearHints() { hintX = null; hintT.forEach(clearTimeout); hintT = []; Object.values(spots).forEach(s => s.classList.remove('hint')); arrow.hidden = true; }
 function point(k) {
   const [x, y, w] = SPOT[k];
-  Object.assign(arrow.style, { left: OX + x + w / 2 + 'px', top: OY + y - 98 + 'px' }); arrow.hidden = false; hintX = OX + x + w / 2;
+  Object.assign(arrow.style, { left: OX + x + w / 2 + 'px', top: OY + y - (k === 'book' ? 56 : 98) + 'px' }); arrow.hidden = false; hintX = OX + x + w / 2;
 }
 function guide(mode) {
   clearHints();
@@ -307,10 +313,11 @@ function guide(mode) {
     const way = WAY[cur.check];
     goal(`Is it really ${cur.who}?`, 'Find a way to check. Try things around the house.');
     const slow = n < 2 ? 1 : 2;
+    if (way === 'book') hintT.push(setTimeout(() => { spots.book.classList.add('hint'); point('book'); tip(`${cur.who}'s real number is in here`, OX + 237, OY + 552, 6000, true); }, n < 2 ? 900 : 6000));
     hintT.push(setTimeout(() => ['book', 'bag', 'laptop', 'fridge'].forEach(k => spots[k].classList.add('hint')), 7000 * slow));
     hintT.push(setTimeout(() => { clearHints(); spots[way].classList.add('hint'); point(way); goal(`Is it really ${cur.who}?`, HINT[way]); }, 17000 * slow));
   } else if (mode === 'wait') {
-    goal(''); hintT.push(setTimeout(() => { spots.chair.classList.add('hint'); tip('Put your feet up?', OX + 418, OY + 420, 5000); }, 2500));
+    goal(''); hintT.push(setTimeout(() => { spots.chair.classList.add('hint'); tip('Put your feet up?', OX + 418, OY + 572, 5000, true); }, 2500));
   } else if (mode === 'door') {
     goal(''); point('door'); mutter(0, 'The doorbell? At this hour?');
   }
@@ -322,14 +329,14 @@ for (const [k, [x, y, w, h, , label]] of Object.entries(SPOT)) {
   const b = document.createElement('button'); b.className = 'spot'; b.dataset.k = k; b.setAttribute('aria-label', label);
   Object.assign(b.style, { left: OX + x + 'px', top: OY + y + 'px', width: w + 'px', height: h + 'px' });
   // the highlight follows the object's own outline: a cut-out of it laid exactly over the house
-  if (k !== 'door') { const o = document.createElement('img'); o.className = 'hot'; o.dataset.hot = k; o.src = `art/hot/${k}.webp`; o.alt = ''; Object.assign(o.style, { left: OX + x - 8 + 'px', top: OY + y - 8 + 'px', width: w + 16 + 'px' }); $('.house').after(o); }
+  if (k !== 'door' && k !== 'laptop') { const o = document.createElement('img'); o.className = 'hot'; o.dataset.hot = k; o.src = `art/hot/${k}.webp`; o.alt = ''; Object.assign(o.style, { left: OX + x - 8 + 'px', top: OY + y - 8 + 'px', width: w + 16 + 'px' }); $('.house').after(o); }
   b.innerHTML = `<i class="hit"></i><span class="tag">${label}</span>`;
   b.onclick = e => { e.stopPropagation(); use(k); };
   $('.spots').append(b); spots[k] = b;
 }
 world.addEventListener('click', e => {
   if (phase !== 'free' && phase !== 'epilogue') return;
-  const r = world.getBoundingClientRect(), x = (e.clientX - r.left) / cam.s; closeCard(); stand();
+  const r = world.getBoundingClientRect(), x = (e.clientX - r.left) / cam.s; closeCard(); stand(); ownWalks++; nudgeLater();
   if (onPorch && x > OX) return goInside().then(() => walkTo(x)).then(() => pose('walk'));
   walkTo(x).then(() => pose('walk'));
 });
@@ -382,8 +389,8 @@ $('.fridge').addEventListener('click', e => {
 });
 
 // a guide note pinned by the fridge
-function tip(text, x = 1014, y = 352, ms = 7500) {
-  const t = document.createElement('div'); t.className = 'tip'; t.textContent = text; Object.assign(t.style, { left: x + 'px', top: y + 'px' }); world.append(t); hintX = x;
+function tip(text, x = 1014, y = 352, ms = 7500, below = false) {
+  const t = document.createElement('div'); t.className = below ? 'tip below' : 'tip'; t.textContent = text; Object.assign(t.style, { left: x + 'px', top: y + 'px' }); world.append(t); hintX = x;
   setTimeout(() => { t.classList.add('out'); if (hintX === x) hintX = null; }, ms); setTimeout(() => t.remove(), ms + 500);
 }
 // lightning: the sky lights up a moment before the thunder
@@ -567,8 +574,18 @@ function begin() {
   n = checks = caught = lost = 0; log = []; hasWord = false; phase = 'free'; hudUpdate();
   goal('You are Grandma June. A quiet night at home.', 'Click anywhere to walk. Click things to use them.');
   Object.values(spots).forEach(s => s.classList.add('peek')); setTimeout(() => Object.values(spots).forEach(s => s.classList.remove('peek')), 3500);
-  nextT = setTimeout(next, 6500); saidIdle = new Set(); idle();
+  nextT = setTimeout(next, 6500); saidIdle = new Set(); idle(); nudgeLater();
 }
+
+// on phones, two big arrows show how to walk until the player has moved her a few times
+const nudge = $('#nudge'); let ownWalks = 0, stillT;
+function nudgeLater() {
+  clearTimeout(stillT); nudge.classList.remove('on');
+  if (TOUCH && ownWalks < 3) stillT = setTimeout(() => phase === 'free' && ui.hidden && !onPorch ? nudge.classList.add('on') : nudgeLater(), 5000);
+}
+nudge.querySelectorAll('button').forEach(b => b.onclick = e => {
+  e.stopPropagation(); closeCard(); stand(); ownWalks++; walkTo(june.x + b.dataset.dir * 180).then(() => pose('walk')); nudgeLater();
+});
 
 function next() {
   nextT = null; hudUpdate();
@@ -687,6 +704,7 @@ async function use(k) {
   if (k === 'chair') return sit();
   stand();
   if (!(await walkTo(OX + SPOT[k][4]))) return;
+  if (k === 'bedroom') { pose('walk'); return mutter(0, 'Not bedtime yet. Not with the phone going.'); }
   pose('walk');
   play({ book: 'page', bag: 'bag', fridge: 'note' }[k], { vol: .8 });
   const top = (a, b, c = '') => `<p class="id">${a}<b>${b}</b></p><p class="t">${c}</p>`;
@@ -704,6 +722,7 @@ async function use(k) {
       <div class="opts">${opt(1, 'Call the number on the card', 'data-call')}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelector('[data-call]').onclick = () => dial('bank');
   } else if (k === 'laptop') {
+    sitDesk();
     bars(top('Your laptop', 'What do you look up?'), `<div class="inner"><div class="body">
       <div class="opts">${opt(1, 'The family chat', 'data-site="chat"')}${opt(2, 'Your bank account', 'data-site="web:bank"')}${opt(3, 'ssa.gov', 'data-web data-site="web:ssa"')}${CLOSE}</div></div></div>`, 'panel');
     const LOOK = {
@@ -888,10 +907,10 @@ async function end() {
 june.x = june.to = OX + SPOT.chair[4]; sitting = true; juneEl.classList.add('away'); sitImg.hidden = false;
 cam = target(); requestAnimationFrame(loop);
 // the house shows once its own pictures are in, so nothing jumps into place
-const shown = [$('.house'), sitImg, $('.door'), cat].map(i => i.decode().catch(() => {}));
+const shown = [$('.house'), sitImg, $('.door'), cat, desk].map(i => i.decode().catch(() => {}));
 Promise.all(shown).then(() => { document.body.classList.add('loaded'); new Image().src = 'art/danny.webp'; ['vm-a', 'vm-b'].forEach(k => fetch(`voice/${k}.mp3`)); });
 // everything else loads after the first paint, so nothing flashes later
-const preloadRest = () => [...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/june-phone.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', 'art/cat-awake.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
+const preloadRest = () => [...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/desk-june.webp', 'art/june-phone.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', 'art/cat-awake.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
 (window.requestIdleCallback || setTimeout)(preloadRest);
 // browsers only allow sound after a click, tap or key, so the first one anywhere starts the rain and music
 const wake = () => { night(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); };
