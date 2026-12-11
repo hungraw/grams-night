@@ -368,3 +368,6 @@ body.dawn #dawn{opacity:1}
 .smoke img+img{animation-delay:-3.5s}
 @keyframes drift{0%{translate:0 16px;scale:.7;opacity:0}20%{opacity:.95}70%{opacity:.75}100%{translate:18px -34px;scale:1.2 1.1;rotate:6deg;opacity:0}}
 @media (prefers-reduced-motion:reduce){.smoke img{animation:none;opacity:1}.smoke img+img{display:none}}
+
+.convo>p{padding-left:var(--nw,0);text-indent:calc(-1 * var(--nw,0))}
+.convo .spk{display:inline-block;width:var(--nw,auto);text-indent:0;margin:0;vertical-align:baseline}

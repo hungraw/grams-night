@@ -598,7 +598,7 @@ async function answer() {
     <div class="replies">${cur.justRedialed ? '<p class="nudge">You called back the number that rang, and reached the same caller. Caller ID can be faked: use a number you already have.</p>' : ''}</div>
     <div class="opts">${callOpts()}</div></div></div>`, 'call');
   clearInterval(callT); callT = setInterval(() => { const s = Math.floor((Date.now() - start) / 1000), el = topbar.querySelector('.tm'); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
-  portrait(ui.querySelector('.portrait'), `art/${cur.art}.webp`);
+  portrait(ui.querySelector('.portrait'), `art/${cur.art}.webp`); alignNames(ui.querySelector('.convo'));
   cur.justRedialed = false;
   speak(first ? cur.key : `again-${cur.key}`);
   wireCall();
@@ -614,7 +614,13 @@ function reply(k, text) {
   const cv = ui.querySelector('.convo'), b = ui.querySelector(`[data-k="${k}"]`), said = b ? b.textContent.replace(/^\s*\d+\s*/, '').trim() : '';
   cv.querySelectorAll('.sub').forEach(p => p.classList.add('past'));
   cv.insertAdjacentHTML('beforeend', `${said ? `<p class="you">${spk('Grandma', 'gran')}${esc(said)}</p>` : ''}<p class="sub reply">${spk(cur.who)}${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`);
-  follow(cv.lastElementChild, `${cur.key}-${k}`, clip);
+  follow(cv.lastElementChild, `${cur.key}-${k}`, clip); alignNames(cv);
+}
+// every line's words start at the same point, after the widest name
+function alignNames(cv) {
+  cv.style.removeProperty('--nw');
+  const w = Math.max(...[...cv.querySelectorAll('.spk')].map(b => b.offsetWidth));
+  cv.style.setProperty('--nw', w + 10 + 'px');
 }
 function act(k) {
   if (k === 'ask') return resolve(false, cur.ask[0], cur.ask[1]);
