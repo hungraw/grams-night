@@ -1,4 +1,4 @@
-import { voice, robot, ringtone, ping, alarm, coin, drop, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash, sunrise, porchAir, stopTick } from './sound.js';
+import { voice, robot, ringtone, ping, alarm, coin, drop, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, onFlash, sunrise, porchAir } from './sound.js';
 import { portrait, warm } from './burn.js';
 warm(300, 376);
 
@@ -605,55 +605,13 @@ addEventListener('keydown', e => {
   if (phase === 'intro' && e.key === 'Enter') return startEl.querySelector('[data-go]').click();
   if (ui.hidden) return;
   const k = e.key.toLowerCase();
-  const b = k === 's' ? ui.querySelector('[data-skip]') : (k === 'a' || k === 'b') && phase === 'cold' ? ui.querySelector(`[data-vm="${k}"]`) : /^[1-9]$/.test(k) ? ui.querySelector(`[data-n="${k}"]`) : k === 'r' ? ui.querySelector('[data-replay]') : k === 'enter' ? ui.querySelector('[data-go]') : k === 'escape' ? ui.querySelector('[data-x]') : null;
+  const b = /^[1-9]$/.test(k) ? ui.querySelector(`[data-n="${k}"]`) : k === 'r' ? ui.querySelector('[data-replay]') : k === 'enter' ? ui.querySelector('[data-go]') : k === 'escape' ? ui.querySelector('[data-x]') : null;
   if (b && !(ui.classList.contains('call') && !ui.classList.contains('ready'))) { e.preventDefault(); b.click(); }
 });
 
-// ---- before the night: can you tell which voice is Danny?
-function coldOpen() {
-  night(); hush(true); titleEl.classList.add('gone'); startEl.classList.add('gone'); startEl.inert = true; phase = 'cold'; document.body.classList.add('coldopen');
-  const top = '';
-  const card = k => `<div class="vm" data-card="${k}">
-      <div class="face"><canvas class="portrait" width="300" height="376"></canvas>
-        <button class="play" data-vm="${k}" aria-label="Play voicemail ${k.toUpperCase()}"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg></button>
-        <i class="bar"><i></i></i></div>
-      <button class="pick" data-pick="${k}" data-n="${k === 'a' ? 1 : 2}" disabled><kbd>${k === 'a' ? 1 : 2}</kbd>This is Danny</button>
-    </div>`;
-  bars(top, `<div class="inner"><div class="body">
-    <p class="ask">Two voicemails. Which one is really Danny?</p>
-    <div class="vms">${card('a')}${card('b')}</div>
-    <div class="opts"><button class="quiet" data-skip><kbd>S</kbd>Skip</button></div><div class="reveal"></div></div></div>`, 'panel cold');
-  const faces = [...ui.querySelectorAll('.vm .portrait')].map(c => portrait(c, 'art/danny.webp'));
-  const heard = new Set();
-  const listen = k => {
-    clip?.pause(); clip = voice(`voice/vm-${k}.mp3`, 'line');
-    const bar = ui.querySelector(`[data-card="${k}"] .bar i`), a = clip;
-    const tick = () => {
-      if (a !== clip || !bar.isConnected || phase !== 'cold') return;
-      const f = a.duration ? a.currentTime / a.duration : 0; bar.style.width = f * 100 + '%';
-      // you can choose once you've heard most of both
-      if (f > .8 || a.ended) { heard.add(k); if (heard.size === 2) ui.querySelectorAll('.pick').forEach(b => b.disabled = false); }
-      if (!a.ended) requestAnimationFrame(tick);
-    };
-    tick();
-  };
-  ui.querySelectorAll('[data-vm]').forEach(b => b.onclick = () => listen(b.dataset.vm));
-  ui.querySelector('[data-skip]').onclick = begin;
-  // whichever you pick, both burn away: neither was him
-  ui.querySelectorAll('.pick').forEach(b => b.onclick = () => {
-    clip?.pause(); stopTick(); ui.classList.add('revealed');
-    faces.forEach(f => f.burn(false)); play('static', { vol: .6 }); setTimeout(lose, 600);
-    ui.querySelector('.reveal').innerHTML = `<h2 tabindex="-1" class="verdict meh-v">Neither was Danny.</h2>
-      <p class="sub">AI made both in seconds, from one video he posted. Tonight, any voice could be fake.</p>
-      <p class="why">You can't trust a voice. So tonight, before you send anything, you check.</p>
-      <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Start the night</button></div>`;
-    ui.querySelector('[data-go]').onclick = begin;
-  });
-}
-
 // ---- the night
 function begin() {
-  clip?.pause(); hideCard(); document.body.classList.remove('coldopen'); hush(false);
+  clip?.pause(); hideCard();
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); startEl.inert = true; document.body.classList.add('playing');
   n = checks = caught = lost = bankTook = 0; savings = START; setBank(START); log = []; hasWord = glasses = false; $('.parcel').classList.remove('taken', 'hint'); phase = 'free'; hudUpdate();
   goal(''); intro.className = ''; void intro.offsetWidth; intro.classList.add('in');
@@ -1110,7 +1068,7 @@ june.x = june.to = OX + SPOT.chair[4]; sitting = true; juneEl.classList.add('awa
 cam = target(); requestAnimationFrame(loop);
 // the house shows once its own pictures are in, so nothing jumps into place
 const shown = [$('.house'), sitImg, $('.door'), cat, desk].map(i => i.decode().catch(() => {}));
-Promise.all(shown).then(() => { document.body.classList.add('loaded'); new Image().src = 'art/danny.webp'; ['vm-a', 'vm-b'].forEach(k => fetch(`voice/${k}.mp3`)); });
+Promise.all(shown).then(() => { document.body.classList.add('loaded'); new Image().src = 'art/danny.webp'; });
 // everything else loads after the first paint, so nothing flashes later
 const preloadRest = () => [...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/desk-june.webp', 'art/june-phone.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', 'art/cat-awake.webp', ...['danny', 'emma', 'mark', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
 (window.requestIdleCallback || setTimeout)(preloadRest);
@@ -1118,7 +1076,7 @@ const preloadRest = () => [...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-s
 const wake = () => { night(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); };
 addEventListener('pointerdown', wake); addEventListener('keydown', wake);
 const go = startEl.querySelector('[data-go]');
-go.onclick = coldOpen;
+go.onclick = begin;
 Promise.all(shown).then(() => {
   go.disabled = false; go.textContent = 'Play as Grandma June';
 });

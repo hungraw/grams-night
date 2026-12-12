@@ -255,31 +255,7 @@ body.bars #goal{opacity:0}
 .bubble.out{opacity:0;transition:opacity .4s}
 @keyframes bubblePop{from{opacity:0;transform:translate(-50%,-80%) scale(.7)}}
 .fridge .fhead{position:absolute;left:-6px;top:-22px;white-space:nowrap;font:600 11px Fredoka;letter-spacing:.06em;color:#fff;background:var(--coral);padding:2px 7px 3px;rotate:-4deg;clip-path:polygon(0 6%,100% 0,98% 100%,2% 92%)}
-/* the opening: two voicemails, tap a face to hear it */
-.verdict.meh-v{color:var(--amber)}
-.cold .ask{font:400 clamp(28px,3vw,40px)/1.1 var(--serif);color:var(--cream)}
-.vms{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:620px}
-.vm{display:flex;flex-direction:column;align-items:center;gap:14px}
-.vm .face{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1.5px #f4e9d422}
-.vm .portrait{display:block;width:170px;height:213px;background:#1b2436}
-.vm .play{position:absolute;left:50%;bottom:16px;translate:-50% 0;width:54px;height:54px;border-radius:50%;background:var(--coral);display:grid;place-items:center;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.5));transition:transform .15s}
-.vm .play:hover{transform:scale(1.06)}
-.vm .play svg{width:26px;height:26px;fill:#fff;margin-left:3px}
-.vm .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#f4e9d422}
-.vm .bar i{display:block;height:100%;width:0;background:var(--amber)}
-.vm .pick{display:flex;align-items:center;gap:8px;font:600 16px Fredoka;color:var(--navy);background:#9fcbe9;padding:9px 14px 10px;clip-path:polygon(0 4%,99% 0,100% 94%,1% 100%);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.5));transition:opacity .3s}
-.vm[data-card=b] .pick{background:#b5dcae}
-.vm .pick kbd{font:600 12px Fredoka;min-width:22px;height:22px;border-radius:5px;display:grid;place-items:center;background:var(--navy);color:var(--cream)}
-.vm .pick:disabled{opacity:.3;filter:grayscale(1);cursor:default}
-body.coldopen #world{opacity:0}
 #world{transition:opacity .8s}
-#ui.cold{top:0;max-height:none;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#1a2440ee,var(--bar) 70%)}
-#ui.cold .inner{grid-template-columns:1fr;justify-items:center;text-align:center}
-#ui.cold .body{align-items:center}
-.reveal:empty{display:none}
-.reveal{display:flex;flex-direction:column;align-items:center;gap:12px;animation:fade .5s 1.3s both}
-.revealed .ask,.revealed .pick,.revealed .play,.revealed .bar,.revealed [data-skip]{display:none}
-@media (max-width:899px){.vms{gap:10px}.vm .pick{font-size:14px;padding:8px 10px}.vm .pick kbd{display:none}.vm .portrait{width:140px;height:175px}#ui.cold{align-items:flex-start;padding-top:96px}}
 #photo{position:fixed;z-index:5;left:50%;translate:-50% 0;rotate:-2deg;aspect-ratio:16/9;border:6px solid var(--cream);box-shadow:7px 9px 0 rgba(0,0,0,.4);animation:pinup .55s cubic-bezier(.3,1.35,.5,1) both}
 #photo[hidden]{display:none}
 @keyframes pinup{from{opacity:0;transform:translateY(-24px) rotate(-7deg) scale(.92)}}
@@ -398,11 +374,11 @@ body.loaded #view{opacity:1}
 #world:has([data-k=fridge].alert) [data-hot=fridge]{opacity:1;animation:shimmer 1.1s ease-in-out infinite}
 #nudge{position:fixed;inset:auto 0 max(118px,calc(env(safe-area-inset-bottom) + 100px));z-index:3;display:flex;justify-content:space-between;padding:0 10px;pointer-events:none;opacity:0;transition:opacity .5s}
 #nudge.on{opacity:1}
-#nudge button{width:46px;height:52px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'%3E%3Cpath d='M24 8Q24 4 28 4H36Q40 4 40 8V30H52Q59 30 54.5 35.5L35 63Q32 67 29 63L9.5 35.5Q5 30 12 30H24Z' fill='%23ec6a4c' stroke='%23f4e9d4' stroke-width='5' stroke-linejoin='round' paint-order='stroke'/%3E%3Cpath d='M30 9V30' stroke='%23fff' stroke-opacity='.35' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 0 #1d2b47) drop-shadow(0 0 14px rgba(0,0,0,.55));rotate:90deg;opacity:.85;pointer-events:none;animation:nudge 1.3s ease-in-out infinite}
+#nudge button{width:34px;height:54px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 64'%3E%3Cpath d='M28 8L10 32l18 24' fill='none' stroke='%23f4e9d4' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));opacity:.8;pointer-events:none;animation:nudge 1.3s ease-in-out infinite}
 #nudge.on button{pointer-events:auto;cursor:pointer}
-#nudge button[data-dir="1"]{rotate:-90deg;animation-name:nudgeR}
-@keyframes nudge{50%{translate:-8px 0;opacity:.8}}
-@keyframes nudgeR{50%{translate:8px 0;opacity:.8}}
+#nudge button[data-dir="1"]{scale:-1 1;animation-name:nudgeR}
+@keyframes nudge{50%{translate:-7px 0;opacity:1}}
+@keyframes nudgeR{50%{translate:7px 0;opacity:1}}
 #world:has([data-k=bedroom]:focus-visible) [data-hot=bedroom]{--ol:var(--amber);--sh:#0000005c;opacity:1}
 #world:has([data-k=bedroom]:is(.hint,.peek)) [data-hot=bedroom]{opacity:1;animation:shimmer 1.6s ease-in-out infinite}
 @media (hover:hover){
