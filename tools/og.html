@@ -1,5 +1,5 @@
 <!DOCTYPE html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Instrument+Serif:ital@0;1&family=Fredoka:wght@500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Instrument+Serif:ital@0;1&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}
 :root{--cream:#f4e9d4;--cream2:#e6d6b8;--coral:#ec6a4c;--navy:#1d2b47;--amber:#f2b552}
@@ -27,35 +27,24 @@ p{font:400 italic 34px/1.22 'Instrument Serif',serif;margin-top:24px;text-shadow
 .pic .face{position:absolute;inset:0;background:#2a3a5c url(../site/art/danny.webp) 50% 4%/118% auto no-repeat}
 .pic .fake{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#4a5670 0 2px,#262f44 2px 5px);-webkit-mask:url(../site/art/danny.webp) 50% 4%/118% auto no-repeat;mask:url(../site/art/danny.webp) 50% 4%/118% auto no-repeat}
 .gram1{position:absolute;left:36px;bottom:-70px;height:580px;filter:drop-shadow(12px 14px 0 rgba(0,0,0,.4))}
-/* score: a note stuck on Gram's fridge */
-.kitchen{position:absolute;inset:0;background:radial-gradient(circle at 75% 20%,#2d3c62,#1b2540 60%)}
-.kitchen::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 46px,transparent 46px 92px)}
-.kitchen::after{content:'';position:absolute;left:0;right:0;bottom:0;height:70px;background:repeating-linear-gradient(90deg,#5a4030 0 120px,#634634 120px 240px);box-shadow:inset 0 6px 0 rgba(0,0,0,.3)}
-.fridge{position:absolute;left:30px;top:-40px;width:470px;height:640px;background:linear-gradient(90deg,#e9dcbe,#f9f1df 30%,#e6d8b8);border-radius:40px;box-shadow:inset -16px 0 0 rgba(0,0,0,.06),14px 10px 0 rgba(0,0,0,.35)}
-.fridge .line{position:absolute;left:0;right:0;top:250px;height:8px;background:rgba(0,0,0,.12)}
-.fridge .handle{position:absolute;right:36px;top:300px;width:16px;height:160px;border-radius:8px;background:#cfc2a4;box-shadow:inset -3px 0 0 rgba(0,0,0,.12)}
-.mag{position:absolute;font:400 66px Caprasimo;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.3))}
-.note{position:absolute;left:92px;top:190px;width:340px;padding:30px 28px 26px;background:#fff1a0;rotate:-3deg;color:#2a2f45;font-family:Caveat,cursive;box-shadow:6px 9px 0 rgba(0,0,0,.25)}
-.note::after{content:'';position:absolute;right:0;bottom:0;border:16px solid;border-color:transparent #e8d679 #e8d679 transparent;}
-.pin{position:absolute;left:50%;top:-16px;translate:-50% 0;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0 20%,var(--coral) 24%);box-shadow:0 4px 0 rgba(0,0,0,.3)}
-.note .h{font-size:40px;line-height:1;font-weight:700}
-.note .n{font-size:164px;font-weight:700;line-height:.85;margin-top:8px;color:var(--navy)}
-.note .n small{font-size:72px}
-.tally{display:flex;gap:9px;margin-top:10px}
-.tally i{width:30px;height:30px;border:3px solid #2a2f45;border-radius:50%;font:700 34px/22px Caveat;font-style:normal;text-align:center;color:#2e8a5c}
-.tally i.e{opacity:.28}
-.star{position:absolute;right:-26px;top:-24px;width:96px;height:96px;rotate:14deg;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.3))}
-.star b{position:absolute;inset:0;display:grid;place-items:center;font:700 19px/1 Fredoka;color:#7a4a00;padding-top:6px}
-.draw{position:absolute;left:236px;top:428px;width:190px;height:140px;background:#fff;rotate:5deg;box-shadow:4px 6px 0 rgba(0,0,0,.2)}
-.draw .tape{position:absolute;left:66px;top:-12px;width:60px;height:22px;background:rgba(240,230,190,.85);rotate:-4deg}
-.photo{position:absolute;left:338px;top:58px;width:120px;height:112px;background:var(--cream);padding:7px 7px 20px;rotate:8deg;box-shadow:4px 6px 0 rgba(0,0,0,.25)}
-.photo div{width:100%;height:100%;background:#2a3a5c url(../site/art/danny-real.webp) 50% 4%/150% auto}
-.photo span{position:absolute;left:0;right:0;bottom:1px;text-align:center;font:700 16px Caveat;color:#2a2f45}
-.cat{position:absolute;left:400px;bottom:40px;width:170px;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.35))}
-.gram2{position:absolute;bottom:52px;height:400px;left:520px;filter:drop-shadow(8px 10px 0 rgba(0,0,0,.4))}
-.say{position:absolute;left:500px;top:96px;padding:12px 18px 14px;background:var(--cream);color:var(--navy);font:600 22px Fredoka;rotate:-3deg;clip-path:polygon(2% 4%,98% 0,100% 84%,62% 86%,70% 112%,48% 86%,0 90%);padding-bottom:26px;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.4))}
-.side{position:absolute;right:36px;top:0;bottom:0;width:350px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.big{font:400 56px/1 Caprasimo,serif;color:var(--cream);margin-top:18px;text-shadow:0 3px 0 var(--cream2),4px 6px 0 var(--coral),8px 11px 0 var(--navy)}
+/* score card: the end-screen house, score on the right, bottom left kept clear for X's link label */
+.score .foot{top:30px;bottom:auto;font-size:19px;padding:7px 15px 8px}
+.sbg{position:absolute;inset:-4%;background:url(../site/art/street-dawn.webp) center 40%/cover;filter:blur(3px) brightness(.62) saturate(.9)}
+.sfade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,9,15,.15) 0,rgba(7,9,15,.55) 45%,#07090f 88%)}
+.house{position:absolute;left:40px;top:64px;width:540px;filter:drop-shadow(6px 8px 0 rgba(0,0,0,.35))}
+.house>img{width:100%;display:block}
+.house .sit{position:absolute;left:32.7%;top:62.6%;width:20.4%}
+.house .door{position:absolute;left:7.06%;top:54.2%;width:5.73%;height:39.5%}
+.house .cat{position:absolute;left:55.4%;top:89.3%;width:6.5%}
+.sc{position:absolute;right:60px;top:96px;width:540px;text-align:right}
+.label{font:600 17px Fredoka;letter-spacing:.24em;text-transform:uppercase;color:#f4e9d4b0}
+.num{font:400 172px/.9 'Instrument Serif',serif;white-space:nowrap;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.num i{color:var(--amber)}
+.cap{font:600 30px Fredoka;color:#f4e9d4cc;margin-top:4px}
+.faces{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.faces span{width:58px;height:58px;border-radius:50%;background:#e9ddc8 50% 5%/230% auto;border:4px solid #6fd3a5}
+.faces .bad{border-color:var(--coral)}
+.sc p.line{font:400 italic 40px/1.15 'Instrument Serif',serif;margin-top:22px;text-shadow:none}
 </style></head><body>
 <div id="art"></div>
 <div class="foot">Made for poidh bounty #1586</div>
@@ -72,13 +61,12 @@ if(n===null){
   { const P=[],x0=279,y0=276,x1=330,y1=400,N=9; for(let i=0;i<=N*24;i++){const t=i/(N*24),q=i/24*Math.PI*2; P.push([x0+(x1-x0)*t+Math.cos(q)*8,y0+(y1-y0)*t+Math.sin(q)*5]);}
     const d='M'+P.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L'); document.getElementById('cord').innerHTML=`<path d="${d}" fill="none" stroke="#7d7458" stroke-width="5"/><path d="${d}" fill="none" stroke="#efe6c8" stroke-width="2.6"/>`; }
 }else{
-  const k=+n, marks=Array.from({length:7},(_,i)=>i<k?'<i>✓</i>':'<i class="e"></i>').join('');
-  const [head,say,pose]=k===7?['Nobody fools Gram.','Nice try, sweetie.','june-proud']:k>=5?["Gram's onto them.",'Let me call you back, dear.','june-proud']:k>=3?['Gram half believed them.','Hmm. Was that really Danny?','june-upset']:['The voices fooled Gram.','Oh dear. Oh no.','june-upset'];
-  art.innerHTML=`<div class="kitchen"></div><div class="fridge"><div class="line"></div><div class="handle"></div>
-    <span class="mag" style="left:70px;top:90px;color:#ec6a4c;rotate:-12deg">G</span><span class="mag" style="left:130px;top:104px;color:#6fa8dc;rotate:8deg">R</span><span class="mag" style="left:190px;top:86px;color:#e0a23a;rotate:-4deg">A</span><span class="mag" style="left:248px;top:108px;color:#5fae78;rotate:10deg">M</span>
-    <div class="photo"><div></div><span>Danny</span></div>
-    <div class="note"><span class="pin"></span>${k>=6?'<div class="star"><svg viewBox="0 0 100 100" width="96" height="96"><path d="M50 4l13 30 32 3-24 21 7 32-28-17-28 17 7-32L5 37l32-3z" fill="#f2b552" stroke="#c98a1c" stroke-width="3"/></svg><b>WOW</b></div>':''}<div class="h">Calls I checked tonight:</div><div class="n">${k}<small> of 7</small></div><div class="tally">${marks}</div></div>
-  </div><img class="cat" src="../site/art/cat.webp"><img class="gram2" src="../site/art/${pose}.webp"><div class="say">${say}</div>
-  <div class="side"><span class="kick">Gram's Night</span><div class="big">${head}</div><p>Every voice could be fake.<br>Can you tell?</p></div>`;
+  const k=+n, ART=['danny','emma','courier','mark','tech','bank','bankrep'], bad=new Set([5,4,3,2,0,1,6].slice(0,7-k));
+  const line=k===7?'Nobody fools Gram.':k>=5?'Every voice could be fake.<br>Can you tell?':k>=3?'Some of those voices fooled her.':'The voices fooled Gram.';
+  document.body.classList.add('score');
+  art.innerHTML=`<div class="sbg"></div><div class="sfade"></div>
+  <div class="house"><img src="../site/art/house.webp"><img class="door" src="../site/art/door.webp"><img class="sit" src="../site/art/june-sit.webp"><img class="cat" src="../site/art/cat.webp"></div>
+  <div class="sc"><p class="label">Gram's Night</p><p class="num">${k} <i>of</i> 7</p><p class="cap">calls checked</p>
+  <div class="faces">${ART.map((a,i)=>`<span class="${bad.has(i)?'bad':''}" style="background-image:url(../site/art/${a}.webp)"></span>`).join('')}</div><p class="line">${line}</p></div>`;
 }
 </script></body></html>
