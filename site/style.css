@@ -180,6 +180,7 @@ body.bars #goal{opacity:0}
 .verdict{font:400 italic clamp(40px,4.6vw,64px)/.95 var(--serif)}
 .good .verdict{color:var(--mint)}.bad .verdict{color:var(--coral)}.meh .verdict{color:var(--amber)}
 .cost{font:600 13px Fredoka;letter-spacing:.2em;text-transform:uppercase;color:var(--coral)}
+.cost.back{color:#8fd694}
 .src{margin-left:auto;font:500 12px Fredoka;color:#f4e9d466}.src a{color:#f4e9d499;text-decoration-color:#f4e9d433;text-underline-offset:3px}.src a:hover{color:var(--cream)}
 .result.burning .body>*{animation:fade .45s 1.4s both}
 

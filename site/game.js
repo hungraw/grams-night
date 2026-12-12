@@ -905,6 +905,9 @@ function resolve(good, picked, out, voiced, saidBy) {
   const s = cur, real = !s.fake;
   if (good) checks++;
   if (!good && !real) lost += s.lost;
+  // the real fraud alert after the fake bank emptied the account: dealing with it stops part of the loss
+  const back = s.key === 'bank-real' && (good || out === s.ask[1]) && log.some(l => l[0] === 'bank' && l[1] === 'bad') ? 3600 : 0;
+  lost -= back;
   log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who, s.fell, s.why, s.key === 'bank' || !s.scene ? 'scammer' : s.scene]);
   const verdict = good ? (real ? `It really was ${s.who}.` : 'Scammer caught!') : real ? 'Lucky guess.' : 'You got scammed.';
   const tone = good ? 'good' : real ? 'meh' : 'bad';
@@ -916,6 +919,7 @@ function resolve(good, picked, out, voiced, saidBy) {
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
     ${quote}
     ${!good && !real && s.lost ? `<p class="cost">${money(s.lost)} gone</p>` : ''}
+    ${back ? `<p class="cost back">${money(back)} back</p><p class="sub">The bank froze your account in time and stopped ${money(back)} of what the fake bank took. The rest is gone.</p>` : ''}
     <p class="why">${s.whyNow || s.why}</p>
     <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button>${voiced ? '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>' : ''}
     ${s.src ? `<p class="src">Sources ${s.src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].split(':')[0]}</a>`).join(' · ')}</p>` : ''}</div></div></div>`, `result ${tone}${s.fake ? ' burning' : ''}`);
