@@ -131,7 +131,7 @@ const SAY = {
   's-bank': 'It said Harbor Bank. Anyone can fake that, can\'t they?', dawn: 'Well, morning already.', cat: 'Hello, Pickles. Keeping me company?', cat2: 'All right, all right, I\'ll leave you be.',
 };
 
-let waitSit = false, scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
+let lastCall = null, waitSit = false, scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
@@ -607,7 +607,7 @@ addEventListener('keydown', e => {
 function begin() {
   clip?.pause(); hideCard();
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); startEl.inert = true; document.body.classList.add('playing');
-  n = checks = caught = lost = bankTook = 0; waitSit = false; savings = START; setBank(START); log = []; hasWord = false; $('.parcel').classList.remove('taken', 'hint'); phase = 'free'; hudUpdate();
+  n = checks = caught = lost = bankTook = 0; waitSit = false; lastCall = null; savings = START; setBank(START); log = []; hasWord = false; $('.parcel').classList.remove('taken', 'hint'); phase = 'free'; hudUpdate();
   goal(''); intro.className = ''; void intro.offsetWidth; intro.classList.add('in');
   setTimeout(() => intro.classList.add('out'), 3600);
   setTimeout(() => { intro.className = ''; if (phase === 'free' && !ringing) goal('Click anywhere to walk.', 'Click things to use them.'); }, 4600);
@@ -652,7 +652,7 @@ function callOpts() {
 }
 const mailHead = () => `<p class="from"><span>From</span> ${esc(cur.who)} <code>&lt;${esc(cur.from)}&gt;</code></p>`;
 const note = t => { const r = ui.querySelector('.replies'); if (r && !r.querySelector(`[data-note="${esc(t)}"]`)) r.insertAdjacentHTML('beforeend', `<p class="nudge" data-note="${esc(t)}">${esc(t)}</p>`); };
-const REACH = { book: ['Address book', 'B'], bag: ['Handbag', 'H'] };
+const REACH = { book: ['Address book', 'B'], bag: ['Handbag', 'H'], phone: ['Phone', 'P'] };
 const reachEl = $('#reach');
 // things within arm's reach of the call: hang up and check them yourself
 function reachShow(keys, label, pick, open) {
@@ -671,7 +671,7 @@ function pointAt(b) {
 }
 // next to the book or the bag, the other one is a click away
 function panelReach(open) {
-  reachShow(['book', 'bag'], 'Or check', k => phase === 'free' && use(k), open); reachEl.classList.add('on');
+  reachShow(['book', 'bag', 'phone'], 'Or check', k => phase === 'free' && use(k), open); reachEl.classList.add('on');
 }
 const reachHide = () => { reachEl.hidden = true; reachEl.classList.remove('on'); };
 function wireCall() {
@@ -693,7 +693,7 @@ async function answer() {
   phase = 'busy'; goal('');
   await walkTo(OX + SPOT[cur.via][4]);
   pose(cur.via === 'phone' ? 'phone' : 'walk'); juneEl.classList.remove('left');
-  const first = !cur.answered; cur.answered = true;
+  const first = !cur.answered; cur.answered = true; if (cur.via === 'phone') lastCall = cur;
   const start = Date.now();
   bars(`<p class="id">${esc(cur.id)}<b>${esc(cur.who)}</b></p><p class="t"><span>Call ${n + 1} of ${CALLS.length} · </span><i>●</i> <b class="tm">0:00</b></p>`,
     `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
@@ -705,7 +705,7 @@ async function answer() {
   cur.justRedialed = false;
   speak(first ? cur.key : `again-${cur.key}`);
   wireCall();
-  reachShow(Object.keys(REACH).filter(k => Math.abs(SPOT[k][4] - SPOT[cur.via][4]) <= 120), 'Hang up and check', k => phase === 'call' && act('reach:' + k));
+  reachShow(['book', 'bag'].filter(k => Math.abs(SPOT[k][4] - SPOT[cur.via][4]) <= 120), 'Hang up and check', k => phase === 'call' && act('reach:' + k));
   setTimeout(() => { ui.classList.add('ready'); reachEl.classList.add('on'); }, first ? 1500 : 300);
   phase = 'call';
 }
@@ -822,19 +822,25 @@ async function use(k) {
   play({ book: 'page', bag: 'bag', fridge: 'note' }[k], { vol: .8 });
   const top = (a, b, c = '') => `<p class="id">${a}<b>${b}</b></p><p class="t">${c}</p>`;
   const hinted = n < 2 || !arrow.hidden; if (k === 'book' || k === 'phone' || k === 'bag') clearHints();
-  const redial = k === 'phone' && cur?.answered && cur.via === 'phone' && cur.fake && !cur.redialed;
-  if (k === 'book' || k === 'phone') {
+  if (k === 'phone') {
+    const last = cur?.via === 'phone' && cur.answered ? cur : lastCall, back = last === cur && cur && !cur.done && !cur.redialed;
+    bars(top('Your phone', 'Landline'), `<div class="inner"><div class="body"><div class="landline"><img src="art/ic-phone.webp" alt="">
+      <div class="lcd"><small>Last call</small><b>${last ? esc(last.who) : 'No calls yet'}</b><span>${last ? esc(last.id) : ''}</span></div></div>
+      <div class="opts">${back ? opt(1, 'Call back the last number', 'data-redial') : ''}${opt(back ? 2 : 1, 'Open the address book', 'data-open')}${CLOSE}</div></div></div>`, 'panel');
+    ui.querySelector('[data-open]').onclick = () => use('book');
+    panelReach('phone');
+    ui.querySelector('[data-redial]')?.addEventListener('click', async () => {
+      if (phase !== 'free') return;
+      phase = 'busy'; hideCard(); pose('phone'); play('pickup', { vol: .5 }); await wait(400); play('dial', { vol: .6 }); await wait(2200);
+      cur.redialed = cur.justRedialed = true; answer();
+    });
+  } else if (k === 'book') {
     bars(top('Your real numbers', 'Address book'), `<div class="inner"><div class="body"><p class="label">Who do you call?</p>
-      <div class="opts">${Object.entries(BOOK).map(([id, [nm, num, , mail]], i) => opt(i + 1, `${nm} <span class="num">${num}${mail ? ` · ${mail}` : ''}</span>`, `data-c="${id}"`)).join('')}${redial ? opt(5, 'Call back the number that just rang', 'data-redial') : ''}${CLOSE}</div></div></div>`, 'panel');
+      <div class="opts">${Object.entries(BOOK).map(([id, [nm, num, , mail]], i) => opt(i + 1, `${nm} <span class="num">${num}${mail ? ` · ${mail}` : ''}</span>`, `data-c="${id}"`)).join('')}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelectorAll('[data-c]').forEach(b => b.onclick = () => dial(b.dataset.c));
     const who = cur?.answered && !cur.done && [cur.check, ...(cur.also || [])].find(c => c?.startsWith('call:'));
     if (hinted && who) pointAt(ui.querySelector(`[data-c="${who.slice(5)}"]`));
     panelReach('book');
-    ui.querySelector('[data-redial]')?.addEventListener('click', async () => {
-      if (phase !== 'free') return;
-      phase = 'busy'; await walkTo(OX + SPOT.phone[4]); pose('phone'); play('pickup', { vol: .5 }); await wait(400); play('dial', { vol: .6 }); await wait(2200);
-      cur.redialed = cur.justRedialed = true; answer();
-    });
   } else if (k === 'bag') {
     bars(top('In your handbag', 'Bank card and mobile'), `<div class="inner"><div class="body bagbody"><div class="bagin"><div class="card-back"><i></i><b>Harbor Bank</b>Questions or fraud? Call the number on this card: <span class="nw">1-800-555-0100</span></div><img class="cellbig" src="art/ic-mobile.webp" alt="Your mobile"></div>
       <div class="opts">${opt(1, 'Call the number on the card', 'data-call')}${CLOSE}</div></div></div>`, 'panel');
