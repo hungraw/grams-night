@@ -504,3 +504,7 @@ body.loaded #view{opacity:1}
 .spot.alert .cell{opacity:1;translate:0 0;animation:buzz .5s ease-in-out infinite}
 .spot.alert.missed .cell{animation:none}
 @keyframes buzz{0%,60%,100%{rotate:0deg}10%,30%{rotate:-7deg}20%,40%{rotate:7deg}}
+.rugpatch{position:absolute;left:369px;top:599px;width:56px;z-index:2;pointer-events:none}
+.bagin{display:flex;align-items:center;gap:22px}
+.bagin .cellbig{width:96px;rotate:6deg;filter:drop-shadow(4px 5px 0 rgba(0,0,0,.5))}
+@media (max-width:899px){.bagin{gap:12px}.bagin .card-back{flex:1}.bagin .cellbig{width:64px}}

@@ -819,7 +819,7 @@ async function use(k) {
       cur.redialed = cur.justRedialed = true; answer();
     });
   } else if (k === 'bag') {
-    bars(top('In your handbag', 'Your bank card'), `<div class="inner"><div class="body"><div class="card-back"><i></i><b>Harbor Bank</b>Questions or fraud? Call the number on this card: <span class="nw">1-800-555-0100</span></div>
+    bars(top('In your handbag', 'Bank card and mobile'), `<div class="inner"><div class="body"><div class="bagin"><div class="card-back"><i></i><b>Harbor Bank</b>Questions or fraud? Call the number on this card: <span class="nw">1-800-555-0100</span></div><img class="cellbig" src="art/ic-mobile.webp" alt="Your mobile"></div>
       <div class="opts">${opt(1, 'Call the number on the card', 'data-call')}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelector('[data-call]').onclick = () => dial('bank');
   } else if (k === 'laptop' && cur?.answered && cur.alarm) {
