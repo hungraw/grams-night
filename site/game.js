@@ -934,8 +934,8 @@ function resolve(good, picked, out, voiced, saidBy) {
   const by = voiced || out === s.heard ? s.by : exposed ? 'Scammer' : saidBy;
   // people speak with a name and the big serif; what happened is told plainly, with no name
   const quote = voiced ? subHTML(out, by) : by ? `<p class="sub">${spk(by, exposed ? 'scam' : '')}${esc(out)}</p>` : `<p class="narr">${esc(out)}</p>`;
-  bars(callTop(s), `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
-    ${delta ? `<p class="money ${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}<small>${note}</small></p>` : ''}
+  bars(callTop(s), `<div class="inner${delta ? ' paid' : ''}"><canvas class="portrait" width="300" height="376"></canvas>
+    ${delta ? `<p class="money ${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}<small>${note}</small></p>` : ''}<div class="body">
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
     ${quote}
     ${s.key === 'bank-real' && delta > 0 ? '<p class="narr">The bank froze your account in time. The rest is gone.</p>' : ''}
