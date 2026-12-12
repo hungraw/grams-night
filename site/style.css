@@ -399,7 +399,7 @@ body.loaded #view{opacity:1}
 #nudge{position:fixed;inset:auto 0 max(118px,calc(env(safe-area-inset-bottom) + 100px));z-index:3;display:flex;justify-content:space-between;padding:0 10px;pointer-events:none;opacity:0;transition:opacity .5s}
 #nudge.on{opacity:1}
 #nudge button{width:46px;height:52px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'%3E%3Cpath d='M24 8Q24 4 28 4H36Q40 4 40 8V30H52Q59 30 54.5 35.5L35 63Q32 67 29 63L9.5 35.5Q5 30 12 30H24Z' fill='%23ec6a4c' stroke='%23f4e9d4' stroke-width='5' stroke-linejoin='round' paint-order='stroke'/%3E%3Cpath d='M30 9V30' stroke='%23fff' stroke-opacity='.35' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 3px 0 #1d2b47) drop-shadow(0 0 14px rgba(0,0,0,.55));rotate:90deg;opacity:.85;pointer-events:none;animation:nudge 1.3s ease-in-out infinite}
-#nudge.on button{pointer-events:auto}
+#nudge.on button{pointer-events:auto;cursor:pointer}
 #nudge button[data-dir="1"]{rotate:-90deg;animation-name:nudgeR}
 @keyframes nudge{50%{translate:-8px 0;opacity:.8}}
 @keyframes nudgeR{50%{translate:8px 0;opacity:.8}}

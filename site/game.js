@@ -563,7 +563,7 @@ const helpOpen = open => {
 helpBtn.onclick = () => helpOpen(helpEl.hidden);
 helpEl.onclick = e => { if (e.target === helpEl || e.target.closest('[data-close]')) helpOpen(false); };
 const placeHelp = () => { helpBtn.style.right = VW() - muteBtn.getBoundingClientRect().left + 8 + 'px'; };
-addEventListener('resize', placeHelp);
+addEventListener('resize', placeHelp); addEventListener('resize', () => nudge.classList.contains('on') && placeNudge());
 if (TOUCH) helpEl.querySelector('.walk').textContent = 'Tap to walk. Tap things to use them.';
 
 // an arrow at the screen edge points to whatever needs Gram but is out of view
@@ -667,7 +667,13 @@ function begin() {
 const nudge = $('#nudge'); let ownWalks = 0, stillT;
 function nudgeLater() {
   clearTimeout(stillT); nudge.classList.remove('on'); nudge.inert = true;
-  if (TOUCH && ownWalks < 3) stillT = setTimeout(() => phase === 'free' && ui.hidden && !onPorch ? (nudge.classList.add('on'), nudge.inert = false) : nudgeLater(), 5000);
+  if (ownWalks < 3) stillT = setTimeout(() => phase === 'free' && ui.hidden && !onPorch ? (placeNudge(), nudge.classList.add('on'), nudge.inert = false) : nudgeLater(), 5000);
+}
+// on desktop the arrows sit just outside the house walls, level with the rooms
+function placeNudge() {
+  if (TOUCH) return;
+  const r = $('.house').getBoundingClientRect(), L = Math.max(8, r.left - 66), R = Math.min(VW() - 8, r.right + 14);
+  Object.assign(nudge.style, { inset: 'auto', top: r.top + r.height * .68 + 'px', left: L + 'px', width: R - L + 'px', padding: 0 });
 }
 nudge.querySelectorAll('button').forEach(b => b.onclick = e => {
   e.stopPropagation(); if (phase !== 'free' || !ui.hidden || porchBusy) return nudgeLater();
