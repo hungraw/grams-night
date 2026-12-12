@@ -671,7 +671,7 @@ function pointAt(b) {
 }
 // next to the book or the bag, the other one is a click away
 function panelReach(open) {
-  reachShow(['book', 'bag', 'phone'], 'Or check', k => phase === 'free' && use(k), open); reachEl.classList.add('on');
+  reachShow(['book', 'bag', 'phone'].filter(k => k !== open), 'Or check', k => phase === 'free' && use(k)); reachEl.classList.add('on');
 }
 const reachHide = () => { reachEl.hidden = true; reachEl.classList.remove('on'); };
 function wireCall() {
@@ -826,8 +826,7 @@ async function use(k) {
     const last = cur?.via === 'phone' && cur.answered ? cur : lastCall, back = last === cur && cur && !cur.done && !cur.redialed;
     bars(top('Your phone', 'Landline'), `<div class="inner"><div class="body"><div class="landline"><img src="art/ic-phone.webp" alt="">
       <div class="lcd"><small>Last call</small><b>${last ? esc(last.who) : 'No calls yet'}</b><span>${last ? esc(last.id) : ''}</span></div></div>
-      <div class="opts">${back ? opt(1, 'Call back the last number', 'data-redial') : ''}${opt(back ? 2 : 1, 'Open the address book', 'data-open')}${CLOSE}</div></div></div>`, 'panel');
-    ui.querySelector('[data-open]').onclick = () => use('book');
+      <div class="opts">${back ? opt(1, 'Call back the last number', 'data-redial') : ''}${CLOSE}</div></div></div>`, 'panel');
     panelReach('phone');
     ui.querySelector('[data-redial]')?.addEventListener('click', async () => {
       if (phase !== 'free') return;
