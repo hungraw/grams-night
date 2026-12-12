@@ -1,4 +1,4 @@
-<p align="center"><a href="https://grams-night.pages.dev"><img src="site/og.png" alt="Gram's Night" width="760"></a></p>
+<p align="center"><a href="https://grams-night.pages.dev"><img src=".github/loop.webp" alt="Grandma June on the phone while Danny's portrait burns away" width="760"></a></p>
 
 <h1 align="center">Gram's Night</h1>
 
