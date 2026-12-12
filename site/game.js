@@ -1098,5 +1098,5 @@ addEventListener('pointerdown', wake); addEventListener('keydown', wake);
 const go = startEl.querySelector('[data-go]');
 go.onclick = begin;
 Promise.all(shown).then(() => {
-  go.disabled = false; go.textContent = 'Play';
+  go.disabled = false; go.textContent = 'Play as Grandma June';
 });
