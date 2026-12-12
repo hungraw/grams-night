@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .guest img{height:215px;display:block;margin:0 auto}
 .guest.in{visibility:visible}
 .guest.step{clip-path:inset(0 -40px 0 -40px);transform:translateX(66px)}
-.fridge{left:978px;top:398px;width:72px;height:200px;z-index:4;pointer-events:none}
+.fridge{left:978px;top:398px;width:72px;height:200px;z-index:7;pointer-events:none}
 .fridge .mask{pointer-events:auto;cursor:pointer;border:0;padding:0;background:none;transition:scale .15s}
 .fridge .mask:hover,.fridge .mask:focus-visible{scale:1.15;outline:none}
 .fridge .mask{position:absolute;width:44px;height:44px;filter:drop-shadow(0 0 0 #fff) drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(2px 3px 0 rgba(0,0,0,.35))}
@@ -117,7 +117,7 @@ body.bars #goal{opacity:0}
 #topbar .t{font:600 12px Fredoka;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);white-space:nowrap;padding-bottom:4px}
 #topbar .t i{font-style:normal;color:var(--coral)}
 #ui{position:fixed;z-index:6;left:0;right:0;bottom:0;background:var(--bar);padding:22px 5vw max(20px,env(safe-area-inset-bottom));max-height:64vh;overflow:auto;animation:lift .45s cubic-bezier(.2,.8,.2,1) both}
-#ui[hidden]{display:none}
+#ui[hidden]{display:none!important}
 #ui.out{animation:lower .2s ease-in forwards}
 @keyframes lift{from{transform:translateY(100%)}}
 @keyframes lower{to{transform:translateY(100%)}}
@@ -270,7 +270,6 @@ body.coldopen #world{opacity:0}
 .reveal{display:flex;flex-direction:column;align-items:center;gap:12px;animation:fade .5s 1.3s both}
 .revealed .ask,.revealed .pick,.revealed .play,.revealed .bar,.revealed [data-skip]{display:none}
 @media (max-width:899px){.vms{gap:10px}.vm .pick{font-size:14px;padding:8px 10px}.vm .pick kbd{display:none}.vm .portrait{width:140px;height:175px}#ui.cold{align-items:flex-start;padding-top:96px}}
-#ui.cold[hidden]{display:none}
 #photo{position:fixed;z-index:5;left:50%;translate:-50% 0;rotate:-2deg;aspect-ratio:16/9;border:6px solid var(--cream);box-shadow:7px 9px 0 rgba(0,0,0,.4);animation:pinup .55s cubic-bezier(.3,1.35,.5,1) both}
 #photo[hidden]{display:none}
 @keyframes pinup{from{opacity:0;transform:translateY(-24px) rotate(-7deg) scale(.92)}}

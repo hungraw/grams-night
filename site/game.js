@@ -793,7 +793,7 @@ async function dial(who) {
 }
 
 async function use(k) {
-  if (phase === 'busy' || phase === 'intro' || phase === 'end' || phase === 'call' || porchBusy) return;
+  if ((phase !== 'free' && phase !== 'epilogue') || porchBusy) return;
   if (onPorch) { await goInside(); if (k === 'door' && phase !== 'epilogue') return; }
   if (phase === 'epilogue' && k === 'door') return openDoor();
   closeCard();
@@ -825,7 +825,7 @@ async function use(k) {
       <p class="sub">The warning fills the whole screen. Nothing closes it.</p>
       <div class="keys"><i></i><i></i><i></i><i></i><i></i><button class="power" data-power aria-label="Power button: press and hold"><span>⏻</span></button></div>
       <div class="opts">${opt(1, 'Call the number', 'data-callit')}${CLOSE}</div></div></div>`, 'panel');
-    ui.querySelector('[data-callit]').onclick = () => resolve(false, cur.ask[0], cur.ask[1]);
+    ui.querySelector('[data-callit]').onclick = () => phase === 'free' && resolve(false, cur.ask[0], cur.ask[1]);
     holdPower(ui.querySelector('[data-power]'));
   } else if (k === 'laptop' && cur?.answered && cur.email) {
     sitDesk();
@@ -863,6 +863,7 @@ async function use(k) {
 
 let sayLater, alarmT;
 function resolve(good, picked, out, voiced, saidBy) {
+  if (!cur || cur.done) return; cur.done = true;
   clearInterval(alarmT);
   stopRinging(); clearTimers(); clearHints(); clearInterval(callT); phase = 'busy';
   const s = cur, real = !s.fake;
@@ -1001,7 +1002,7 @@ async function end() {
     <p class="rule">${line}</p>
     ${missed.length ? `<ul class="missed">${missed.map(([a, t, w, fell, why]) => `<li class="${t}"><i style="background-image:url(art/${a}.webp)"></i><p><b>${esc(fell)}</b>${why}</p></li>`).join('')}</ul>` : ''}
     <div class="word"><label for="w">Pick a family word for your own family. Never post it anywhere.</label>
-      <div class="row"><input id="w" placeholder="tugboat" autocomplete="off" spellcheck="false" maxlength="40"><div class="opts"><button data-send><kbd>↵</kbd>Send to family</button></div></div></div>
+      <div class="row"><input id="w" placeholder="Your own word" autocomplete="off" spellcheck="false" maxlength="40"><div class="opts"><button data-send><kbd>↵</kbd>Send to family</button></div></div></div>
     <div class="opts">${opt(1, 'Share my score', 'data-share', 'go')}${opt(2, 'Play again', 'data-again')}</div>
     <p class="label copied" hidden></p></div>`, 'end');
   const note = ui.querySelector('.copied');
@@ -1009,7 +1010,10 @@ async function end() {
     if (navigator.share) { try { await navigator.share(url ? { text, url } : { text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     await navigator.clipboard?.writeText(url ? `${text} ${url}` : text); note.hidden = false; note.textContent = 'Copied';
   };
-  const send = () => share(`Our family word is "${ui.querySelector('#w').value.trim() || 'tugboat'}". If anyone calls or texts as one of us asking for money, ask for it. Please don't post it anywhere.`);
+  const send = () => {
+    const w = ui.querySelector('#w'); if (!w.value.trim()) { w.placeholder = 'Pick your own word first'; return w.focus(); }
+    share(`Our family word is "${w.value.trim()}". If anyone calls or texts as one of us asking for money, ask for it. Please don't post it anywhere.`);
+  };
   ui.querySelector('[data-send]').onclick = send;
   ui.querySelector('#w').onkeydown = e => { if (e.key === 'Enter') send(); };
   ui.querySelector('[data-share]').onclick = () => share(`I played Grandma June and checked ${checks} of ${T} calls. Who's calling yours?`, `${SITE}/r/${checks}`);
