@@ -1,4 +1,4 @@
-import { voice, robot, ringtone, ping, alarm, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash, sunrise, porchAir, stopTick } from './sound.js';
+import { voice, robot, ringtone, ping, alarm, coin, drop, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash, sunrise, porchAir, stopTick } from './sound.js';
 import { portrait, warm } from './burn.js';
 warm(300, 376);
 
@@ -16,7 +16,7 @@ const SRC = {
 // web:usps / web:bank = look it up on the laptop, porch = go and look, sender = read the email address, power = switch the laptop off, chat = the family chat. stall: [reply when you say you'll call back, true if that gives the scam away]
 // voiced/heard: the clip and words of whoever answers the real number. fell: what went wrong, for the end screen
 const CALLS = [
-  { key: 'danny-fake', scene: 'danny', push: ["Grandma??", "Please pick up, they're taking the car", "Grandma I'm scared. PLEASE"], bed: 'road', voiced: 'found-danny', by: 'Danny, at home', lost: 900, art: 'danny', who: 'Danny', via: 'phone', id: 'Grandson · new number', fake: true, family: true, src: ['voice', 'fbi'],
+  { key: 'danny-fake', scene: 'danny', push: ["Grandma??", "Please pick up, they're taking the car", "Grandma I'm scared. PLEASE"], bed: 'road', voiced: 'found-danny', by: 'Danny', lost: 900, art: 'danny', who: 'Danny', via: 'phone', id: 'Grandson · new number', fake: true, family: true, src: ['voice', 'fbi'],
     line: 'Grandma, it\'s me, Danny. I\'m okay, but I crashed the car. They\'re towing it and I need $900 right now. Please don\'t tell Mom. Can you send it to the driver\'s Zelle?',
     ask: ['Send the $900', 'Danny was home all night. A scammer faked his voice with AI, using a video he posted.'],
     trap: ['Ask what his dog is called', 'Biscuit! Grandma, please, they\'re waiting.'],
@@ -30,7 +30,7 @@ const CALLS = [
     again: 'Grandma? Please, they\'re about to tow it!',
     why: 'A voice you know is not proof. Call them on the number you already have.',
     fell: 'You sent $900 to a fake Danny.' },
-  { key: 'emma', scene: 'emma', voiced: 'found-emma', by: 'Emma, on her own phone', lost: 0, art: 'emma', who: 'Emma', via: 'laptop', id: 'Granddaughter · voice message', fake: false, family: true,
+  { key: 'emma', scene: 'emma', voiced: 'found-emma', by: 'Emma', pay: 40, lost: 0, art: 'emma', who: 'Emma', via: 'laptop', id: 'Granddaughter · voice message', fake: false, family: true,
     line: 'Hi Grandma! I\'m $40 short for my concert ticket. Could you Venmo me? I\'ll pay you back Sunday, promise.',
     ask: ['Send the $40', 'It really was Emma. You were lucky this time.'],
     stall: ['Sure, Gran, no rush! Whenever you can.', false],
@@ -52,7 +52,7 @@ const CALLS = [
     again: 'USPS: FINAL NOTICE. Your parcel will be returned today. Pay $1.99: usps-redeliver.co/pay',
     why: 'A delivery text with a link to pay is a trap. Look outside, or track the parcel yourself.',
     fell: 'You paid a fake delivery fee. They kept your card number.' },
-  { key: 'mark', scene: 'mark', email: true, push: ["June? Are you there?", "Please, June. I can't even pay the hotel.", "June, I'm begging you."], voiced: 'found-mark', by: 'Mark, on his real number', lost: 400, art: 'mark', who: 'Mark Ruiz', via: 'laptop', id: 'Email · sent 4:12 pm', fake: true, src: ['gift'],
+  { key: 'mark', scene: 'mark', email: true, push: ["June? Are you there?", "Please, June. I can't even pay the hotel.", "June, I'm begging you."], voiced: 'found-mark', by: 'Mark', lost: 400, art: 'mark', who: 'Mark Ruiz', via: 'laptop', id: 'Email · sent 4:12 pm', fake: true, src: ['gift'],
     from: 'mark.ruiz@gmall.com', real: 'mark.ruiz@gmail.com',
     line: 'June, I\'m so embarrassed. I\'m stuck in Lisbon and my wallet was stolen. Could you buy four Apple gift cards, $100 each, and send me photos of the backs? I\'ll pay you back the minute I\'m home.',
     ask: ['Buy the gift cards', 'Mark was home all along. The $400 was gone the moment you sent the card numbers.'],
@@ -71,9 +71,9 @@ const CALLS = [
     again: 'Warning! Do not turn off your computer. Call Microsoft Support now.',
     why: 'A real warning never gives you a number to call. Turn the computer off and on again.',
     fell: 'You called a fake Microsoft. They took over your laptop and your bank login.' },
-  { key: 'bank', scene: 'bank', push: ["Harbor Bank: URGENT, call us back", "Your account locks in 10 minutes"], bed: 'callcentre', voiced: 'found-bank', by: 'The real Harbor Bank', lost: 4800, art: 'bank', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank', fake: true, src: ['spoof', 'code'],
+  { key: 'bank', scene: 'bank', push: ["Harbor Bank: URGENT, call us back", "Your account locks in 10 minutes"], bed: 'callcentre', voiced: 'found-bank', by: 'Harbor Bank', lost: 4800, art: 'bank', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank', fake: true, src: ['spoof', 'code'],
     line: 'Good evening, this is Mike from the Harbor Bank fraud team. We just stopped a $1,249 charge in Phoenix. I\'m texting you a code now. Read it back so I know it\'s you.',
-    ask: ['Read him the code', 'The code let him into your account, and your savings went with him.'],
+    ask: ['Read him the code', 'The code let him into your account. He moved out every dollar.'],
     trap: ['Ask him to confirm your address', 'Of course. 14 Alder Lane, Ma\'am. Now, the code?'],
     stall: ['Ma\'am, the code expires in two minutes. We must do this now.', true],
     check: 'card', also: ['web:bank'], heard: 'Harbor Bank, how can I help? No, we haven\'t called you tonight, and we\'d never ask you for a code. Your account is fine.',
@@ -81,7 +81,7 @@ const CALLS = [
     again: 'Ma\'am, the code expires in two minutes.',
     why: 'Caller ID can be faked. Your bank will never ask you to read out a code.',
     fell: 'You read your code to a fake bank. They emptied your account.' },
-  { key: 'bank-real', scene: 'bank', voiced: 'found-bankreal', by: 'Harbor Bank, the number on your card', lost: 0, art: 'bankrep', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank · automated', fake: false,
+  { key: 'bank-real', scene: 'bank', voiced: 'found-bankreal', by: 'Harbor Bank', lost: 0, art: 'bankrep', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank · automated', fake: false,
     line: 'Hello. This is an automated fraud alert from Harbor Bank about a charge on your card. We will never ask for a code or your PIN. Please call the number on the back of your card.',
     ask: ['Press 1: "That charge wasn\'t me"', 'It really was Harbor Bank. You were lucky this time.'],
     stall: ['This message will repeat. Please call the number on the back of your card.', false],
@@ -463,7 +463,7 @@ async function goInside() {
 }
 async function foundParcel() {
   phase = 'busy'; clearHints(); await walkTo(185); juneEl.classList.remove('left'); pose('relief'); $('.parcel').classList.add('hint'); mutter('parcel'); await wait(2200);
-  phase = 'free'; resolve(true, 'Went and looked yourself', cur.heard, false, 'On your porch');
+  phase = 'free'; resolve(true, 'Went and looked yourself', cur.heard);
 }
 function catOut() {
   if (!onPorch) return;
@@ -579,8 +579,8 @@ muteBtn.onclick = () => { muted = !muted; mute(muted); muteBtn.setAttribute('ari
 placeHelp(); document.fonts.ready.then(placeHelp);
 const hudUpdate = () => {
   const chip = i => log[i] ? `<button class="les ${log[i][1] === 'good' ? 'ok' : 'miss'}" data-les="${i}" aria-label="Lesson ${i + 1}: ${esc(log[i][2])}">${i + 1}</button>` : `<i class="les${i === n ? ' now' : ''}">${i + 1}</i>`;
-  hud.innerHTML = `<div class="lessons"><span class="lab">Lessons</span>${CALLS.map((_, i) => chip(i)).join('')}</div>${lost ? `<span class="lost">${money(lost)} lost</span>` : ''}${caught ? `<span class="fridge-count">Caught: <b>${caught}</b></span>` : ''}`;
-  tick();
+  hud.innerHTML = `<div class="lessons"><span class="lab">Lessons</span>${CALLS.map((_, i) => chip(i)).join('')}</div>${caught ? `<span class="fridge-count">Caught: <b>${caught}</b></span>` : ''}`;
+  hud.prepend(bankEl); tick();
 };
 // tap a lesson to read it again
 hud.addEventListener('click', e => {
@@ -649,7 +649,7 @@ function coldOpen() {
 function begin() {
   clip?.pause(); hideCard(); document.body.classList.remove('coldopen'); hush(false);
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); startEl.inert = true; document.body.classList.add('playing');
-  n = checks = caught = lost = 0; log = []; hasWord = glasses = false; $('.parcel').classList.remove('taken', 'hint'); phase = 'free'; hudUpdate();
+  n = checks = caught = lost = bankTook = 0; savings = START; setBank(START); log = []; hasWord = glasses = false; $('.parcel').classList.remove('taken', 'hint'); phase = 'free'; hudUpdate();
   goal('You are Grandma June. A quiet night at home.', 'Click anywhere to walk. Click things to use them.');
   Object.values(spots).forEach(s => s.classList.add('peek')); setTimeout(() => Object.values(spots).forEach(s => s.classList.remove('peek')), 3500);
   nextT = setTimeout(next, 6500); saidIdle = new Set(); idle(); nudgeLater();
@@ -689,7 +689,7 @@ function wireMail() {
   const b = ui.querySelector('[data-from]'); if (!b) return;
   b.onclick = () => {
     if (!glasses) { b.classList.add('squint'); setTimeout(() => b.classList.remove('squint'), 500); return note('Too small to read. Where are your glasses?'); }
-    resolve(true, 'Read the sender letter by letter', cur.seen, false, 'The address book');
+    resolve(true, 'Read the sender letter by letter', cur.seen);
   };
 }
 const note = t => { const r = ui.querySelector('.replies'); if (r && !r.querySelector(`[data-note="${esc(t)}"]`)) r.insertAdjacentHTML('beforeend', `<p class="nudge" data-note="${esc(t)}">${esc(t)}</p>`); };
@@ -788,7 +788,7 @@ function familyChat() {
     if (phase !== 'free') return;
     const c = cur.chats[+b.dataset.ask], [q, by, a, proves, why] = c; c.used = true;
     phase = 'busy'; play('typing', { vol: .7 }); await wait(900); ping(); await wait(700);
-    if (proves) return resolve(true, 'Asked in the family chat', a, false, `${by}, in the family chat`);
+    if (proves) return resolve(true, 'Asked in the family chat', a, false, by);
     cur.chatLog = (cur.chatLog || '') + `<p class="you">${spk('Grandma', 'gran')}${esc(q)}</p><p class="sub reply">${spk(by)}${esc(a)}</p><p class="nudge">${esc(why)}</p>`;
     phase = 'free'; familyChat();
   });
@@ -805,7 +805,7 @@ function holdPower(b) {
   async function off() {
     if (phase !== 'free') return;
     phase = 'busy'; clearInterval(alarmT); ui.querySelector('.virus').classList.add('off'); play('static', { vol: .3 }); await wait(1400);
-    resolve(true, 'Held the power button', cur.heard, false, 'Your laptop');
+    resolve(true, 'Held the power button', cur.heard);
   }
 }
 
@@ -882,7 +882,7 @@ async function use(k) {
       play('typing', { vol: .8 }); phase = 'busy'; await wait(1100);
       if (id === 'chat' && cur?.answered && cur.chats) { phase = was; return familyChat(); }
       if (cur?.answered && (cur.check === id || cur.also?.includes(id)))
-        return resolve(true, picked, cur.web, false, title);
+        return resolve(true, picked, cur.web);
       phase = was;
       bars(top('Your laptop', title), `<div class="inner"><div class="body"><p class="sub">${plain}</p>
         ${cur?.answered ? `<p class="nudge">That doesn't tell you who just ${cur.via === 'phone' ? 'called' : 'wrote'}. Try another way.</p>` : ''}
@@ -897,29 +897,48 @@ async function use(k) {
   ui.querySelector('[data-x]')?.addEventListener('click', () => hideCard());
 }
 
-let sayLater, alarmT;
+let sayLater, alarmT, bankTook = 0;
+// her savings: the typical US checking and savings balance (Federal Reserve SCF 2025) and the average retired worker's Social Security (SSA, Nov 2026)
+const START = 8200, SOCIAL = 2093;
+let savings = START;
+const bankEl = document.createElement('span'); bankEl.className = 'bank';
+bankEl.onanimationend = e => e.target === bankEl && bankEl.classList.remove('up', 'down');
+function setBank(v, why) {
+  const from = savings; savings = v;
+  bankEl.innerHTML = `<small>Savings</small><b>${money(from)}</b>`;
+  if (from === v) return;
+  const b = bankEl.querySelector('b'), t0 = performance.now(), up = v > from;
+  bankEl.classList.remove('up', 'down'); void bankEl.offsetWidth; bankEl.classList.add(up ? 'up' : 'down');
+  (function f(now) { const k = Math.min(1, (now - t0) / 900); b.textContent = money(Math.round(from + (v - from) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(f); })(t0);
+  const d = document.createElement('i'); d.className = 'delta'; d.textContent = `${up ? '+' : '−'}${money(Math.abs(v - from))}${why ? ' ' + why : ''}`;
+  bankEl.append(d); setTimeout(() => d.remove(), 2600);
+}
 function resolve(good, picked, out, voiced, saidBy) {
   if (!cur || cur.done) return; cur.done = true;
   clearInterval(alarmT);
   stopRinging(); clearTimers(); clearHints(); clearInterval(callT); phase = 'busy';
   const s = cur, real = !s.fake;
   if (good) checks++;
-  if (!good && !real) lost += s.lost;
-  // the real fraud alert after the fake bank emptied the account: dealing with it stops part of the loss
-  const back = s.key === 'bank-real' && (good || out === s.ask[1]) && log.some(l => l[0] === 'bank' && l[1] === 'bad') ? 3600 : 0;
-  lost -= back;
+  // money moves: a scam takes its amount (the fake bank takes everything), Emma gets her $40,
+  // and acting on the real fraud alert claws back part of what the fake bank took
+  let delta = 0, note = '';
+  if (!good && !real) { const amt = s.key === 'bank' ? savings : s.lost; lost += amt; delta = -amt; if (s.key === 'bank') bankTook = amt; note = 'gone from savings'; }
+  if (real && s.pay && (good || out === s.ask[1])) { delta = -s.pay; note = `sent to ${s.who}`; }
+  if (s.key === 'bank-real' && bankTook && (good || out === s.ask[1])) { delta = Math.round(bankTook * (.45 + Math.random() * .3) / 10) * 10; lost -= delta; note = 'back in savings'; }
+  if (delta) setTimeout(() => { (delta > 0 ? coin : drop)(); setBank(savings + delta); }, s.fake ? 1700 : 800);
   log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who, s.fell, s.why, s.key === 'bank' || !s.scene ? 'scammer' : s.scene]);
   const verdict = good ? (real ? `It really was ${s.who}.` : 'Scammer caught!') : real ? 'Lucky guess.' : 'You got scammed.';
   const tone = good ? 'good' : real ? 'meh' : 'bad';
   // once the call is over, a fake caller's own words are labelled for what they were
   const exposed = s.fake && !voiced && out !== s.heard && out !== s.ask[1] && (!saidBy || saidBy === s.who);
   const by = voiced || out === s.heard ? s.by : exposed ? 'Scammer' : saidBy;
-  const quote = voiced ? subHTML(out, by) : `<p class="sub">${by ? spk(by, exposed ? 'scam' : '') : ''}${esc(out)}</p>`;
+  // people speak with a name and the big serif; what happened is told plainly, with no name
+  const quote = voiced ? subHTML(out, by) : by ? `<p class="sub">${spk(by, exposed ? 'scam' : '')}${esc(out)}</p>` : `<p class="narr">${esc(out)}</p>`;
   bars(callTop(s), `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
+    ${delta ? `<p class="money ${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}<small>${note}</small></p>` : ''}
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
     ${quote}
-    ${!good && !real && s.lost ? `<p class="cost">${money(s.lost)} gone</p>` : ''}
-    ${back ? `<p class="cost back">${money(back)} back</p><p class="sub">The bank froze your account in time and stopped ${money(back)} of what the fake bank took. The rest is gone.</p>` : ''}
+    ${s.key === 'bank-real' && delta > 0 ? '<p class="narr">The bank froze your account in time. The rest is gone.</p>' : ''}
     <p class="why">${s.whyNow || s.why}</p>
     <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button>${voiced ? '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>' : ''}
     ${s.src ? `<p class="src">Sources ${s.src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].split(':')[0]}</a>`).join(' · ')}</p>` : ''}</div></div></div>`, `result ${tone}${s.fake ? ' burning' : ''}`);
@@ -1026,8 +1045,9 @@ async function dawn() {
   if (catX !== 842) { catX = 842; cat.classList.remove('flip'); placeCat(); }
   $('.door').classList.remove('open'); $('.guest').classList.remove('in', 'step');
   clearTimeout(nextT); nextT = null; focusX = OX + SPOT.chair[4]; await sit(); goal('');
-  await wait(2600); mutter('dawn'); await wait(3800);
+  await wait(1400); coin(); setBank(savings + SOCIAL, 'Social Security'); await wait(1200); mutter('dawn'); await wait(3800);
 }
+const worth = v => { const w = Math.round(v / (SOCIAL * 12 / 52)); return w < 9 ? `${Math.max(1, w)} week${w > 1 ? 's' : ''}` : `${(v / SOCIAL).toFixed(1)} months`; };
 async function end() {
   phase = 'busy'; hud.innerHTML = ''; goal(''); clearTimeout(idleT); sayEl.hidden = true;
   phase = 'end';
@@ -1038,7 +1058,7 @@ async function end() {
     <p class="big" tabindex="-1">${checks} <i>of</i> ${T}</p>
     <p class="caption">calls checked</p>
     <div class="recap">${log.map(([a, t, w]) => `<span class="${t}" title="${esc(w)}" style="background-image:url(art/${a}.webp)"></span>`).join('')}</div>
-    ${lost ? `<p class="stats"><span class="lost">${money(lost)} lost</span></p>` : ''}
+    <p class="stats"><span>Savings <s>${money(START)}</s> <b>${money(savings)}</b></span>${lost ? `<span class="lost">${money(lost)} lost, ${worth(lost)} of her Social Security</span>` : ''}</p>
     <p class="rule">${line}</p>
     ${missed.length ? `<ul class="missed">${missed.map(([a, t, w, fell, why]) => `<li class="${t}"><i style="background-image:url(art/${a}.webp)"></i><p><b>${esc(fell)}</b>${why}</p></li>`).join('')}</ul>` : ''}
     <div class="word"><label for="w">Pick a family word for your own family. Never post it anywhere.</label>

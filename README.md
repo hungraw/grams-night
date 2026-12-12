@@ -1,27 +1,61 @@
-<p align="center"><img src="site/og.png" alt="Gram's Night" width="720"></p>
+<p align="center"><a href="https://grams-night.pages.dev"><img src="site/og.png" alt="Gram's Night" width="760"></a></p>
 
 <h1 align="center">Gram's Night</h1>
 
-<p align="center">A short point-and-click game about calls that only sound like family.<br>
-<a href="https://grams-night.pages.dev"><b>Play it</b></a> · made for <a href="https://poidh.xyz/base/bounty/1586">poidh bounty #1586</a></p>
+<p align="center"><i>Seven calls tonight. Some are family. Some only sound like it.</i></p>
 
-## How it plays
+<p align="center">
+  <a href="https://grams-night.pages.dev"><img src="https://img.shields.io/badge/Play_in_browser-e85d3f?style=for-the-badge" alt="Play in browser"></a>
+  <img src="https://img.shields.io/badge/about_6_minutes-2a3550?style=for-the-badge" alt="About 6 minutes">
+  <img src="https://img.shields.io/badge/sound_on-2a3550?style=for-the-badge" alt="Sound on">
+</p>
 
-You are Grandma June, alone in her paper dollhouse on a rainy night. First, two voicemails from her grandson Danny: which one is really him? Neither. Both were made by AI.
+<p align="center">
+  <img src=".github/screenshots/house.webp" width="32%" alt="Grandma June's paper doll's house on a rainy night">
+  <img src=".github/screenshots/call.webp" width="32%" alt="A call from 'Danny' with six choices">
+  <img src=".github/screenshots/caught.webp" width="32%" alt="Scammer caught: the real Danny is at home">
+</p>
 
-Then seven calls, texts and pop-ups come in, from 8 pm to almost 11: her grandson, her granddaughter, a parcel text, an email from an old friend, a virus warning, and her bank (twice). Five are scams and two are real, and they all sound right. You can do what they ask, ask a question that feels like a check, stall them, or check for real: ring the number in the address book, call the number on the bank card, ask for the family word on the fridge, look outside for the parcel, put your glasses on and read who really sent the email, or hold the laptop's power button.
+## About
 
-Catch a fake and its face burns away; its photo goes on the fridge, where you can read the scam's script. Each call leaves a lesson you can reopen. The score is how many calls you checked before acting. Morning comes at the end.
+A point-and-click game about AI voice scams. You are Grandma June, home alone with her cat on a rainy night, and the phone keeps ringing. Her grandson needs $900. Her bank says her account is locked. An old friend is stuck abroad.
+
+The fakes are perfect, so you can't win by spotting them. You win by checking.
+
+Made for [poidh bounty #1586](https://poidh.xyz/base/bounty/1586).
+
+## How to play
+
+- Walk June around her house and use what's in it: the address book, the bank card in her handbag, the family word on the fridge, the front door, her glasses, the laptop.
+- When a call comes in, you can pay, ask a question, stall, or hang up and check for real.
+- Catch a fake and their face burns to static. Their photo goes on the fridge, with the script they used.
+- One point for every call you checked before acting. Two of the seven are real.
+
+| Action | Mouse or touch | Keyboard |
+|---|---|---|
+| Walk and use things | Click or tap | |
+| Pick a choice | Click the slip | `1` to `9` |
+| Hear it again | Replay | `R` |
+| Carry on | Button | `Enter` |
+| Close | Button | `Esc` |
+
+## Built with
+
+- Plain HTML, CSS and JavaScript, no build step
+- Art made in Gemini, cut out with [rembg](https://github.com/danielgatis/rembg)
+- Voices and sound from [ElevenLabs](https://elevenlabs.io) and Gemini, music from Lyria
+- Calls run through a Web Audio phone-line filter, with the caller's background behind them
 
 Every scam follows a public warning from the [FBI](https://www.ic3.gov/PSA/2024/PSA241203), [FTC](https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes), [FCC](https://www.fcc.gov/consumers/guides/spoofing-and-caller-id) or [US Postal Inspection Service](https://www.uspis.gov/news/scam-article/smishing-package-tracking-text-scams), linked in the game.
 
-## How it's made
-
-- Plain HTML, CSS and JS, no build step: a paper dollhouse with a following camera, canvas rain, and a canvas burn effect for unmasking.
-- Art drawn with Gemini, cut out with rembg (BiRefNet) or a green-screen key.
-- Voices and sound effects from ElevenLabs and Gemini text-to-speech, music from Lyria. Calls play through a Web Audio phone-line chain with the caller's surroundings behind them.
+## Run locally
 
 ```sh
 python3 -m http.server 4641 -d site
-node tools/og.cjs   # re-renders the preview images and the share pages in site/r/
 ```
+
+Then open http://localhost:4641. `node tools/og.cjs` re-renders the share images.
+
+## Licence
+
+[MIT](LICENSE)

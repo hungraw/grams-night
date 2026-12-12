@@ -455,3 +455,20 @@ body.loaded #view{opacity:1}
 .keys .power span{position:relative;z-index:1}
 #ui .opts button.reach{background:transparent;color:inherit;border:1.5px dashed rgba(255,255,255,.45);clip-path:none;border-radius:6px}
 #ui .opts button.reach:hover,#ui .opts button.reach:focus-visible{border-style:solid;background:rgba(255,255,255,.08)}
+#hud .bank{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:4px 12px 5px;transition:background .4s,color .4s}
+#hud .bank small{font:600 10px Fredoka;letter-spacing:.16em;text-transform:uppercase;opacity:.65}
+#hud .bank b{font:400 22px/1 var(--serif);font-variant-numeric:tabular-nums}
+#hud .bank.down{animation:bankDown 1.4s}
+#hud .bank.up{animation:bankUp 1.4s}
+@keyframes bankDown{15%,60%{background:var(--coral);color:#fff}}
+@keyframes bankUp{15%,60%{background:var(--mint);color:var(--navy)}}
+#hud .bank .delta{position:absolute;left:8px;top:100%;margin-top:6px;white-space:nowrap;font:600 13px Fredoka;font-style:normal;color:var(--cream);text-shadow:0 1px 3px #000;animation:deltaOut 2.6s ease-out forwards}
+@keyframes deltaOut{0%{opacity:0;translate:0 -6px}15%{opacity:1;translate:0 0}75%{opacity:1}100%{opacity:0;translate:0 10px}}
+.result .money{float:right;margin:0 0 4px 22px;text-align:right;font:400 clamp(40px,4.4vw,60px)/.95 var(--serif);opacity:0;animation:moneyIn .6s .8s ease-out forwards}
+.result .money small{display:block;margin-top:6px;font:600 11px Fredoka;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.result .money.down{color:var(--coral)}.result .money.up{color:var(--mint)}
+@keyframes moneyIn{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.narr{font:500 17px/1.45 Fredoka;color:#f4e9d4c4;margin:6px 0 8px}
+.stats s{opacity:.55}
+.result.burning .body>.money{animation:moneyIn .6s 1.7s ease-out forwards}
+@media (max-width:899px){.result .money{font-size:34px;margin-left:12px}.result .money small{font-size:9px}}

@@ -105,6 +105,8 @@ export const step = () => play('step', { vol: .35 + Math.random() * .15, rate: .
 export const pin = () => play('magnet', { vol: .9 });
 // stingers: a music-box lift when a mask comes off, a low fall when a scam lands
 export const win = () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .09, 1.4, .05, 'triangle'));
+export const coin = () => [1318.5, 1760].forEach((f, i) => tone(f, i * .08, .6, .05, 'sine'));
+export const drop = () => [330, 247].forEach((f, i) => tone(f, i * .1, .6, .06, 'triangle'));
 export const lose = () => [220, 207.6, 196].forEach((f, i) => tone(f, i * .28, 1.2, .07, 'triangle'));
 // a cat's purr: low rumble pulsing about 25 times a second
 export function purr() {
