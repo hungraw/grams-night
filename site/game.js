@@ -112,7 +112,7 @@ const SPOT = {
 };
 const SITE = 'https://grams-night.pages.dev';
 const $ = s => document.querySelector(s);
-const ui = $('#ui'), topbar = $('#topbar'), hud = $('#hud'), goalEl = $('#goal'), world = $('#world'), juneEl = $('.june'), juneImg = juneEl.querySelector('img'), juneFade = juneEl.querySelector('.fade');
+const ui = $('#ui'), topbar = $('#topbar'), hud = $('#hud'), goalEl = $('#goal'), intro = $('#intro'), world = $('#world'), juneEl = $('.june'), juneImg = juneEl.querySelector('img'), juneFade = juneEl.querySelector('.fade');
 const desk = $('.desk'), deskJune = $('.desk-june'), cat = $('.cat'), photo = $('#photo'), arrow = $('.arrow'), sitImg = $('.sit'), titleEl = $('#title'), startEl = $('#start');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -319,7 +319,7 @@ function karaoke(now) {
 let goalNow = ['', ''], hintT = [];
 function goal(text, small = '') {
   goalNow = [text, small];
-  if (TOUCH) small = small.replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap');
+  if (TOUCH) [text, small] = [text, small].map(t => t.replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap'));
   goalEl.innerHTML = text ? `${esc(text)}${small ? `<small>${esc(small)}</small>` : ''}` : '';
   goalEl.classList.toggle('on', !!text);
 }
@@ -389,10 +389,14 @@ function alertSpot(k, label) {
   const s = spots[k]; s.classList.add('alert');
   if (!RM) cat.animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 0' }], { duration: 420, easing: 'ease-out' }); s.classList.remove('missed'); s.querySelector('.tag').textContent = label;
   const sound = k === 'laptop' ? (cur?.alarm ? alarm : ping) : k === 'door' ? doorbell : ringtone;
-  let rings = 0;
+  let rings = 0, round = 1;
+  const per = k === 'phone' ? 7 : 4;
   const ring = () => {
-    if (++rings <= (k === 'phone' ? 5 : 3)) return sound();
-    clearInterval(ringing.iv); s.classList.add('missed'); s.querySelector('.tag').textContent = k === 'phone' ? 'Missed call' : k === 'door' ? 'Someone\'s waiting' : 'Unread message';
+    if (++rings <= per) return sound();
+    if (round === 1 && rings === per + 3) { round = 2; rings = 1; s.classList.remove('missed'); s.querySelector('.tag').textContent = label; if (cur && !cur.answered && k !== 'door') guide('ring'); return sound(); }
+    if (round === 2) clearInterval(ringing.iv);
+    if (rings > per + 1) return;
+    s.classList.add('missed'); s.querySelector('.tag').textContent = k === 'phone' ? 'Missed call' : k === 'door' ? 'Someone\'s waiting' : 'Unread message';
     if (k === 'door') goal('Someone is still waiting at the door.', 'Click the front door');
     else if (!cur?.answered) goal(k === 'phone' ? 'The phone stopped ringing.' : 'A message is waiting on the laptop.', `Click the ${k} to ${k === 'phone' ? 'pick it up' : 'read it'}`);
     else goal(`${cur.who} is trying again.`, `Click the ${k} to answer`);
@@ -652,9 +656,11 @@ function begin() {
   clip?.pause(); hideCard(); document.body.classList.remove('coldopen'); hush(false);
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); startEl.inert = true; document.body.classList.add('playing');
   n = checks = caught = lost = bankTook = 0; savings = START; setBank(START); log = []; hasWord = glasses = false; $('.parcel').classList.remove('taken', 'hint'); phase = 'free'; hudUpdate();
-  goal('You are Grandma June. A quiet night at home.', 'Click anywhere to walk. Click things to use them.');
-  Object.values(spots).forEach(s => s.classList.add('peek')); setTimeout(() => Object.values(spots).forEach(s => s.classList.remove('peek')), 3500);
-  nextT = setTimeout(next, 6500); saidIdle = new Set(); idle(); nudgeLater();
+  goal(''); intro.className = ''; void intro.offsetWidth; intro.classList.add('in');
+  setTimeout(() => intro.classList.add('out'), 3600);
+  setTimeout(() => { intro.className = ''; if (phase === 'free' && !ringing) goal('Click anywhere to walk.', 'Click things to use them.'); }, 4600);
+  setTimeout(() => { Object.values(spots).forEach(s => s.classList.add('peek')); setTimeout(() => Object.values(spots).forEach(s => s.classList.remove('peek')), 3500); }, 4600);
+  nextT = setTimeout(next, 12000); saidIdle = new Set(); idle(); nudgeLater();
 }
 
 // on phones, two big arrows show how to walk until the player has moved her a few times
