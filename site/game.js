@@ -379,6 +379,8 @@ world.addEventListener('click', e => {
   if (!glasses && cur?.check === 'sender' && cur.answered && !onPorch && Math.abs(x - june.x) < 50 && y > 425 && y < 640) { closeCard(); return findGlasses(); }
   closeCard(); stand(); ownWalks++; nudgeLater();
   if (onPorch && x > 262) return goInside().then(() => walkTo(x)).then(() => pose('walk'));
+  // next to the front door, a click on the porch side of the house steps outside
+  if (!onPorch && world.classList.contains('peek') && x < OX + 40) return goPorch().then(() => onPorch && walkTo(x)).then(() => pose('walk'));
   walkTo(x).then(() => pose('walk'));
 });
 // rings in pairs, then gives up and shows as missed: it can still be answered
@@ -836,7 +838,7 @@ async function use(k) {
   if (k === 'chair') return sit();
   stand();
   if (!(await walkTo(OX + SPOT[k][4]))) return;
-  if (k === 'bedroom') { pose('walk'); return mutter(0, 'Not bedtime yet. Not with the phone going.'); }
+  if (k === 'bedroom') { pose('walk'); return mutter(0, 'Not yet. There are still things to do before bed.'); }
   pose('walk');
   play({ book: 'page', bag: 'bag', fridge: 'note' }[k], { vol: .8 });
   const top = (a, b, c = '') => `<p class="id">${a}<b>${b}</b></p><p class="t">${c}</p>`;
