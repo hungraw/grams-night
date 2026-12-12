@@ -505,8 +505,17 @@ body.loaded #view{opacity:1}
 .spot.alert.missed .cell{animation:none}
 @keyframes buzz{0%,60%,100%{rotate:0deg}10%,30%{rotate:-7deg}20%,40%{rotate:7deg}}
 .rugpatch{position:absolute;left:369px;top:590px;width:56px;z-index:2;pointer-events:none}
-/* what's in the bag, laid out together: the card, and her phone resting half over it */
-.bagin{display:flex;align-items:center;max-width:560px}
-.bagin .card-back{flex:1;rotate:-2deg}
-.bagin .cellbig{width:230px;height:230px;object-fit:contain;margin:-30px -40px -30px -64px;rotate:9deg;position:relative;filter:drop-shadow(6px 8px 0 rgba(0,0,0,.5))}
-@media (max-width:899px){.bagin .card-back{padding-right:54px}.bagin .cellbig{width:132px;height:132px;margin:-12px -26px -12px -60px}}
+/* what's in the bag, side by side in the middle: the card and her phone, apart */
+.bagbody{display:flex;flex-direction:column;align-items:center}
+.bagbody .opts{justify-content:center}
+.bagin{display:flex;align-items:center;justify-content:center;gap:44px;margin-bottom:16px}
+.bagin .card-back{width:380px;rotate:-2deg}
+.bagin .cellbig{width:170px;height:170px;object-fit:contain;rotate:7deg;filter:drop-shadow(5px 7px 0 rgba(0,0,0,.5))}
+@media (max-width:899px){.bagin{gap:14px}.bagin .card-back{width:auto;flex:1}.bagin .cellbig{width:96px;height:96px}}
+/* the hint arrow inside a panel points left at the line to pick */
+#ui .parrow{position:absolute;width:36px;height:41px;translate:-50% 0;animation:pointL .7s ease-in-out infinite alternate}
+#ui .parrow.side{rotate:90deg}
+@keyframes pointL{from{transform:translateY(-3px)}to{transform:translateY(8px)}}
+#reach button.cur{opacity:.5;cursor:default;box-shadow:0 0 0 3px var(--navy)}
+#reach button.cur:hover{transform:none}
+#ui .parrow.up{rotate:180deg}

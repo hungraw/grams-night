@@ -655,11 +655,23 @@ const note = t => { const r = ui.querySelector('.replies'); if (r && !r.querySel
 const REACH = { book: ['Address book', 'B'], bag: ['Handbag', 'H'] };
 const reachEl = $('#reach');
 // things within arm's reach of the call: hang up and check them yourself
-function reachShow() {
-  const near = Object.keys(REACH).filter(k => Math.abs(SPOT[k][4] - SPOT[cur.via][4]) <= 120);
-  reachEl.hidden = !near.length; reachEl.classList.remove('on');
-  reachEl.innerHTML = `<p>Hang up and check</p>${near.map(k => `<button data-reach="${k}"><img src="art/ic-${k}.webp" alt=""><span>${REACH[k][0]}</span><kbd>${REACH[k][1]}</kbd></button>`).join('')}`;
-  reachEl.querySelectorAll('[data-reach]').forEach(b => b.onclick = () => phase === 'call' && reachEl.classList.contains('on') && act('reach:' + b.dataset.reach));
+function reachShow(keys, label, pick, open) {
+  reachEl.hidden = !keys.length; reachEl.classList.remove('on');
+  reachEl.innerHTML = `<p>${label}</p>${keys.map(k => `<button data-reach="${k}"${k === open ? ' class="cur" aria-current="true"' : ''}><img src="art/ic-${k}.webp" alt=""><span>${REACH[k][0]}</span><kbd>${REACH[k][1]}</kbd></button>`).join('')}`;
+  reachEl.querySelectorAll('[data-reach]').forEach(b => b.onclick = () => reachEl.classList.contains('on') && b.dataset.reach !== open && pick(b.dataset.reach));
+}
+// inside the book or the bag: the hint moves from the house onto the right line
+function pointAt(b) {
+  if (!b) return;
+  const a = document.createElement('i'); a.className = 'arrow parrow'; ui.append(a);
+  const r = b.getBoundingClientRect(), u = ui.getBoundingClientRect();
+  // wide: under the slip, pointing up; narrow (full-width slips): inside its right end, pointing left
+  if (VW() >= 900) { a.classList.add('up'); Object.assign(a.style, { left: r.left + r.width / 2 - u.left + 'px', top: r.bottom - u.top + ui.scrollTop + 6 + 'px' }); }
+  else { a.classList.add('side'); Object.assign(a.style, { left: r.right - u.left - 30 + 'px', top: r.top - u.top + ui.scrollTop + r.height / 2 - 22 + 'px' }); }
+}
+// next to the book or the bag, the other one is a click away
+function panelReach(open) {
+  reachShow(['book', 'bag'], 'Or check', k => phase === 'free' && use(k), open); reachEl.classList.add('on');
 }
 const reachHide = () => { reachEl.hidden = true; reachEl.classList.remove('on'); };
 function wireCall() {
@@ -692,7 +704,8 @@ async function answer() {
   portrait(ui.querySelector('.portrait'), `art/${cur.art}.webp`); alignNames(ui.querySelector('.convo'));
   cur.justRedialed = false;
   speak(first ? cur.key : `again-${cur.key}`);
-  wireCall(); reachShow();
+  wireCall();
+  reachShow(Object.keys(REACH).filter(k => Math.abs(SPOT[k][4] - SPOT[cur.via][4]) <= 120), 'Hang up and check', k => phase === 'call' && act('reach:' + k));
   setTimeout(() => { ui.classList.add('ready'); reachEl.classList.add('on'); }, first ? 1500 : 300);
   phase = 'call';
 }
@@ -808,20 +821,26 @@ async function use(k) {
   pose('walk');
   play({ book: 'page', bag: 'bag', fridge: 'note' }[k], { vol: .8 });
   const top = (a, b, c = '') => `<p class="id">${a}<b>${b}</b></p><p class="t">${c}</p>`;
+  const hinted = n < 2 || !arrow.hidden; if (k === 'book' || k === 'phone' || k === 'bag') clearHints();
   const redial = k === 'phone' && cur?.answered && cur.via === 'phone' && cur.fake && !cur.redialed;
   if (k === 'book' || k === 'phone') {
     bars(top('Your real numbers', 'Address book'), `<div class="inner"><div class="body"><p class="label">Who do you call?</p>
       <div class="opts">${Object.entries(BOOK).map(([id, [nm, num, , mail]], i) => opt(i + 1, `${nm} <span class="num">${num}${mail ? ` · ${mail}` : ''}</span>`, `data-c="${id}"`)).join('')}${redial ? opt(5, 'Call back the number that just rang', 'data-redial') : ''}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelectorAll('[data-c]').forEach(b => b.onclick = () => dial(b.dataset.c));
+    const who = cur?.answered && !cur.done && [cur.check, ...(cur.also || [])].find(c => c?.startsWith('call:'));
+    if (hinted && who) pointAt(ui.querySelector(`[data-c="${who.slice(5)}"]`));
+    panelReach('book');
     ui.querySelector('[data-redial]')?.addEventListener('click', async () => {
       if (phase !== 'free') return;
       phase = 'busy'; await walkTo(OX + SPOT.phone[4]); pose('phone'); play('pickup', { vol: .5 }); await wait(400); play('dial', { vol: .6 }); await wait(2200);
       cur.redialed = cur.justRedialed = true; answer();
     });
   } else if (k === 'bag') {
-    bars(top('In your handbag', 'Bank card and mobile'), `<div class="inner"><div class="body"><div class="bagin"><div class="card-back"><i></i><b>Harbor Bank</b>Questions or fraud? Call the number on this card: <span class="nw">1-800-555-0100</span></div><img class="cellbig" src="art/ic-mobile.webp" alt="Your mobile"></div>
+    bars(top('In your handbag', 'Bank card and mobile'), `<div class="inner"><div class="body bagbody"><div class="bagin"><div class="card-back"><i></i><b>Harbor Bank</b>Questions or fraud? Call the number on this card: <span class="nw">1-800-555-0100</span></div><img class="cellbig" src="art/ic-mobile.webp" alt="Your mobile"></div>
       <div class="opts">${opt(1, 'Call the number on the card', 'data-call')}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelector('[data-call]').onclick = () => dial('bank');
+    if (hinted && cur?.answered && !cur.done && (cur.check === 'card' || cur.also?.includes('card'))) pointAt(ui.querySelector('[data-call]'));
+    panelReach('bag');
   } else if (k === 'laptop' && cur?.answered && cur.alarm) {
     sitDesk(); alarm();
     bars(top('Your laptop', 'It won\'t go away'), `<div class="inner"><div class="body"><div class="virus"><b>⚠ VIRUS DETECTED</b>Do not turn off your computer.<br>Call Microsoft Support: <span class="nw">1-888-555-0199</span></div>
