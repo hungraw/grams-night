@@ -537,12 +537,13 @@ function bars(top, html, cls) {
   clearTimeout(hideT);
   const was = !ui.hidden && !ui.classList.contains('out');
   topbar.hidden = !top; if (top) topbar.innerHTML = top;
-  ui.hidden = false; ui.className = cls + (was && !RM ? ' swap' : ''); ui.innerHTML = html;
+  ui.hidden = false; ui.className = cls + (was && !RM ? ' swap' : ''); ui.innerHTML = html; reachHide();
   document.body.classList.add('bars');
   ui.querySelector('h2,[tabindex]')?.focus({ preventScroll: true });
 }
 let hideT;
 function hideCard() {
+  reachHide();
   if (ui.hidden) return;
   topbar.hidden = true; document.body.classList.remove('bars');
   goal(...goalNow);
@@ -605,7 +606,8 @@ addEventListener('keydown', e => {
   if (phase === 'intro' && e.key === 'Enter') return startEl.querySelector('[data-go]').click();
   if (ui.hidden) return;
   const k = e.key.toLowerCase();
-  const b = /^[1-9]$/.test(k) ? ui.querySelector(`[data-n="${k}"]`) : k === 'r' ? ui.querySelector('[data-replay]') : k === 'enter' ? ui.querySelector('[data-go]') : k === 'escape' ? ui.querySelector('[data-x]') : null;
+  const rk = Object.keys(REACH).find(r => REACH[r][1].toLowerCase() === k);
+  const b = /^[1-9]$/.test(k) ? ui.querySelector(`[data-n="${k}"]`) : rk && !reachEl.hidden ? reachEl.querySelector(`[data-reach="${rk}"]`) : k === 'r' ? ui.querySelector('[data-replay]') : k === 'enter' ? ui.querySelector('[data-go]') : k === 'escape' ? ui.querySelector('[data-x]') : null;
   if (b && !(ui.classList.contains('call') && !ui.classList.contains('ready'))) { e.preventDefault(); b.click(); }
 });
 
@@ -651,9 +653,7 @@ function callOpts() {
     ...(cur.stall && !cur.stalled ? [['stall', cur.via === 'phone' ? 'Say you\'ll call back later' : 'Reply "Can it wait till tomorrow?"']] : []),
     ['hang', cur.via === 'phone' ? 'Hang up' : cur.alarm ? 'Try to close it' : 'Close it']];
   cur.order ??= shuffle(['ask', 'trap', 'word', 'stall', 'hang']);
-  const near = ['book', 'bag', 'fridge'].filter(k => Math.abs(SPOT[k][4] - SPOT[cur.via][4]) <= 120);
-  const list = [...cur.order.map(k => acts.find(a => a[0] === k)).filter(Boolean), ...near.map(k => ['reach:' + k, `Hang up, reach for ${REACH[k]}`])];
-  return list.map(([k, t], i) => opt(i + 1, esc(t), `data-k="${k}"`, k.startsWith('reach') ? 'reach' : '')).join('') + (cur.silent ? '' : '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>');
+  return cur.order.map(k => acts.find(a => a[0] === k)).filter(Boolean).map(([k, t], i) => opt(i + 1, esc(t), `data-k="${k}"`)).join('') + (cur.silent ? '' : '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>');
 }
 // the sender line of an email: a blur until she has her glasses on
 const mailHead = () => `<button class="from${glasses ? ' sharp' : ''}" data-from><span>From</span> ${esc(cur.who)} <code>&lt;${esc(cur.from)}&gt;</code></button>`;
@@ -665,7 +665,16 @@ function wireMail() {
   };
 }
 const note = t => { const r = ui.querySelector('.replies'); if (r && !r.querySelector(`[data-note="${esc(t)}"]`)) r.insertAdjacentHTML('beforeend', `<p class="nudge" data-note="${esc(t)}">${esc(t)}</p>`); };
-const REACH = { book: 'the address book', bag: 'your handbag', fridge: 'the fridge note' };
+const REACH = { book: ['Address book', 'B'], bag: ['Handbag', 'H'], fridge: ['Fridge note', 'F'] };
+const reachEl = $('#reach');
+// things within arm's reach of the call: hang up and check them yourself
+function reachShow() {
+  const near = Object.keys(REACH).filter(k => Math.abs(SPOT[k][4] - SPOT[cur.via][4]) <= 120);
+  reachEl.hidden = !near.length; reachEl.classList.remove('on');
+  reachEl.innerHTML = `<p>Hang up and check</p>${near.map(k => `<button data-reach="${k}"><img src="art/ic-${k}.webp" alt=""><span>${REACH[k][0]}</span><kbd>${REACH[k][1]}</kbd></button>`).join('')}`;
+  reachEl.querySelectorAll('[data-reach]').forEach(b => b.onclick = () => phase === 'call' && reachEl.classList.contains('on') && act('reach:' + b.dataset.reach));
+}
+const reachHide = () => { reachEl.hidden = true; reachEl.classList.remove('on'); };
 function wireCall() {
   ui.querySelectorAll('[data-k]').forEach(b => b.onclick = () => act(b.dataset.k));
   const rp = ui.querySelector('[data-replay]'); if (rp) rp.onclick = () => speak(cur.lastKey, true);
@@ -696,8 +705,8 @@ async function answer() {
   portrait(ui.querySelector('.portrait'), `art/${cur.art}.webp`); alignNames(ui.querySelector('.convo'));
   cur.justRedialed = false;
   speak(first ? cur.key : `again-${cur.key}`);
-  wireCall(); wireMail();
-  setTimeout(() => ui.classList.add('ready'), first ? 1500 : 300);
+  wireCall(); wireMail(); reachShow();
+  setTimeout(() => { ui.classList.add('ready'); reachEl.classList.add('on'); }, first ? 1500 : 300);
   phase = 'call';
 }
 

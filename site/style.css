@@ -438,8 +438,6 @@ body.loaded #view{opacity:1}
 .keys .power::after{content:'';position:absolute;inset:0;background:rgba(255,200,60,.55);transform:scaleX(0);transform-origin:left}
 .keys .power.held::after{transform:scaleX(1);transition:transform 1.5s linear}
 .keys .power span{position:relative;z-index:1}
-#ui .opts button.reach{background:transparent;color:inherit;border:1.5px dashed rgba(255,255,255,.45);clip-path:none;border-radius:6px}
-#ui .opts button.reach:hover,#ui .opts button.reach:focus-visible{border-style:solid;background:rgba(255,255,255,.08)}
 #hud .bank{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:4px 12px 5px;transition:background .4s,color .4s}
 #hud .bank small{font:600 10px Fredoka;letter-spacing:.16em;text-transform:uppercase;opacity:.65}
 #hud .bank b{font:400 22px/1 var(--serif);font-variant-numeric:tabular-nums}
@@ -467,3 +465,21 @@ body.loaded #view{opacity:1}
   .result .sub{font-size:20px}
 }
 .result .money b{display:block;font-weight:400;white-space:nowrap}
+/* hang up and check: things within reach, beside the scene, not among the replies */
+#reach{position:fixed;z-index:7;right:max(24px,3vw);top:37vh;translate:0 -50%;display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;transform:translateX(30px);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#reach[hidden]{display:none}
+#reach.on{opacity:1;transform:none;pointer-events:auto}
+#reach p{margin:0;font:600 12px/1 Fredoka;letter-spacing:.16em;text-transform:uppercase;color:var(--cream);text-shadow:0 1px 3px #000}
+#reach button{position:relative;width:138px;padding:8px 8px 10px;background:var(--cream);color:var(--navy);border-radius:4px;font:600 17px Fredoka;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;rotate:-1.5deg;box-shadow:0 0 0 3px var(--navy),5px 7px 0 3px rgba(0,0,0,.5);transition:transform .15s,box-shadow .15s}
+#reach button+button{rotate:1.5deg}
+#reach img{width:122px;height:122px;border-radius:2px;display:block}
+#reach kbd{position:absolute;top:-9px;right:-9px;font:600 13px Fredoka;min-width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:var(--navy);color:var(--cream);border:2px solid var(--cream)}
+#reach button:hover,#reach button:focus-visible{transform:translateY(-4px) scale(1.03);box-shadow:0 0 0 3px var(--amber),6px 10px 0 3px rgba(0,0,0,.5)}
+#reach button:active{transform:translateY(1px)}
+@media (max-width:899px){
+  #reach{right:8px;top:96px;translate:none;gap:9px}
+  #reach p{font-size:9px;letter-spacing:.1em}
+  #reach button{width:80px;padding:5px 5px 6px;font-size:13px;gap:4px}
+  #reach img{width:70px;height:70px}
+  #reach kbd{display:none}
+}
