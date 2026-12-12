@@ -1,4 +1,4 @@
-import { voice, robot, ringtone, ping, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash, sunrise, porchAir, stopTick } from './sound.js';
+import { voice, robot, ringtone, ping, alarm, doorbell, night, step, pin, play, win, lose, mute, purr, mrrp, hush, onFlash, sunrise, porchAir, stopTick } from './sound.js';
 import { portrait, warm } from './burn.js';
 warm(300, 376);
 
@@ -8,11 +8,12 @@ const SRC = {
   spoof: ['FCC: caller ID can be faked', 'https://www.fcc.gov/consumers/guides/spoofing-and-caller-id'],
   code: ['FTC: never share a verification code', 'https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-why-would-someone-ask-me-it'],
   gift: ['FTC: only scammers ask for gift cards', 'https://consumer.ftc.gov/consumer-alerts/2024/10/only-scammers-tell-you-buy-gift-card-pay-them'],
-  ssa: ['SSA: Social Security never suspends your number', 'https://oig.ssa.gov/scam-alerts/2025-07-17-warning-issued-for-widespread-social-security-phone-scams/'],
+  parcel: ['USPIS: fake package delivery texts', 'https://www.uspis.gov/news/scam-article/smishing-package-tracking-text-scams'],
+  tech: ['FTC: tech support scams', 'https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams'],
 };
 
 // check: the main way to prove it (hints point here). also: other ways that work. call:<name> = their real number, card = the bank's number,
-// web:ssa / web:bank = look it up on the laptop, chat = the family chat. stall: [reply when you say you'll call back, true if that gives the scam away]
+// web:usps / web:bank = look it up on the laptop, porch = go and look, sender = read the email address, power = switch the laptop off, chat = the family chat. stall: [reply when you say you'll call back, true if that gives the scam away]
 // voiced/heard: the clip and words of whoever answers the real number. fell: what went wrong, for the end screen
 const CALLS = [
   { key: 'danny-fake', scene: 'danny', push: ["Grandma??", "Please pick up, they're taking the car", "Grandma I'm scared. PLEASE"], bed: 'road', voiced: 'found-danny', by: 'Danny, at home', lost: 900, art: 'danny', who: 'Danny', via: 'phone', id: 'Grandson · new number', fake: true, family: true, src: ['voice', 'fbi'],
@@ -36,34 +37,34 @@ const CALLS = [
     again: 'Grandma? Did you get my message?',
     why: 'Checking takes ten seconds. Real family won\'t mind.',
     fell: 'You sent Emma $40 without checking. It was really her, but you couldn\'t know that.' },
-  { key: 'mark', scene: 'mark', push: ["June??", "code pls, quick", "it runs out in 1 min!!"], voiced: 'found-mark', by: 'Mark, on his real number', lost: 0, art: 'mark', who: 'Mark Ruiz', via: 'laptop', id: 'Old friend · message', fake: true, src: ['code'],
-    line: 'Hey June! Silly me, I sent my login code to your phone by mistake. Could you read it back to me? It just came through.',
-    ask: ['Send him the code', 'That code was for your account. Whoever took over Mark\'s account now has yours too.'],
+  { key: 'parcel', silent: true, lost: 640, art: 'courier', who: 'USPS', via: 'laptop', id: 'Text message', fake: true, src: ['parcel'],
+    line: 'USPS: We could not deliver your parcel today. Pay the $1.99 redelivery fee within 12 hours: usps-redeliver.co/pay',
+    ask: ['Pay the $1.99', 'The payment page was fake. They kept your card number, and ran up $640 by morning.'],
+    trap: ['Reply "Is this real?"', 'USPS: Yes. Pay within 12 hours or your parcel goes back to the sender.'],
+    check: 'porch', also: ['web:usps'], heard: 'Your parcel was sitting on the porch the whole time. It came this afternoon.',
+    web: 'Tracking: Delivered, front porch, 2:15 pm.',
+    again: 'USPS: FINAL NOTICE. Your parcel will be returned today. Pay $1.99: usps-redeliver.co/pay',
+    why: 'A delivery text with a link to pay is a trap. Look outside, or track the parcel yourself.',
+    fell: 'You paid a fake delivery fee. They kept your card number.' },
+  { key: 'mark', scene: 'mark', email: true, push: ["June? Are you there?", "Please, June. I can't even pay the hotel.", "June, I'm begging you."], voiced: 'found-mark', by: 'Mark, on his real number', lost: 400, art: 'mark', who: 'Mark Ruiz', via: 'laptop', id: 'Email · sent 4:12 pm', fake: true, src: ['gift'],
+    from: 'mark.ruiz@gmall.com', real: 'mark.ruiz@gmail.com',
+    line: 'June, I\'m so embarrassed. I\'m stuck in Lisbon and my wallet was stolen. Could you buy four Apple gift cards, $100 each, and send me photos of the backs? I\'ll pay you back the minute I\'m home.',
+    ask: ['Buy the gift cards', 'Mark was home all along. The $400 was gone the moment you sent the card numbers.'],
     trap: ['Reply "Is this really you?"', 'Yes, it\'s me! Hurry, please.'],
     stall: ['Okay, no worries. Whenever you can.', false],
-    check: 'call:mark', also: ['chat'], heard: 'June! No, that wasn\'t me. My account got hacked this morning. Don\'t send anybody anything!',
-    chat: 'Mark, this morning: "Someone hacked my account. Ignore any messages from me!"',
-    again: 'June? The code, quick, it expires!',
-    why: 'Never share a code sent to your phone. Not with anyone.',
-    fell: 'You sent the code to whoever hacked Mark. Now they have your account too.' },
-  { key: 'jim', scene: 'jim', push: ["June, are you there?", "The family is waiting. Please hurry.", "June, please. They have nothing tonight."], voiced: 'found-jim', by: 'Pastor Jim, on his real number', lost: 400, art: 'jim', who: 'Pastor Jim', via: 'laptop', id: 'Email from his real address', fake: true, src: ['gift'],
-    line: 'June, I\'m in a meeting and can\'t talk long. A family from church lost everything in a fire. Could you buy four Apple gift cards, $100 each, and send me photos of the backs?',
-    ask: ['Buy the gift cards', 'Someone had taken over Pastor Jim\'s email. The $400 was gone the moment you sent the card numbers.'],
-    trap: ['Reply to the email to ask', 'Bless you, June. Please hurry.'],
-    stall: ['Bless you. Tomorrow is fine, June.', false],
-    check: 'call:jim', heard: 'June? There was no fire, thank God. Someone has been in my email all day. Please don\'t buy anything.',
-    again: 'June, did you get the cards?',
-    why: 'Only scammers ask to be paid in gift cards.',
-    fell: 'You bought $400 of gift cards for a fake Pastor Jim.' },
-  { key: 'ssa', scene: 'ssa', push: ["FINAL NOTICE: your benefits stop today", "Call back now or face arrest"], bed: 'callcentre', by: 'ssa.gov, typed in yourself', lost: 0, art: 'ssa', who: 'Social Security', via: 'phone', id: 'Caller ID: SSA', fake: true, src: ['ssa'],
-    line: 'This is the Social Security Administration. Your Social Security number has been suspended because of suspicious activity. Log in at the link I\'m sending you today, or your benefits will stop.',
-    ask: ['Log in at his link', 'The site was fake. The scammer now has your Social Security number and password.'],
-    trap: ['Ask for his badge number', 'Badge 4471. Now log in, Ma\'am.'],
-    stall: ['Ma\'am, if you hang up, your benefits stop today.', true],
-    check: 'web:ssa', heard: 'Your account is fine. Social Security never suspends numbers.',
-    again: 'Ma\'am, your benefits stop today unless you log in.',
-    why: 'Social Security never threatens to stop your benefits. Look it up yourself.',
-    fell: 'You logged in on a fake Social Security site.' },
+    check: 'sender', also: ['call:mark'], heard: 'June! No, I\'m home, not in Lisbon. Someone\'s emailing people from a fake address. Don\'t send anything!',
+    seen: 'The email came from mark.ruiz@gmall.com. Mark\'s real address is mark.ruiz@gmail.com. One letter off.',
+    again: 'June? Did you get the cards?',
+    why: 'Check the sender letter by letter. Only scammers ask to be paid in gift cards.',
+    fell: 'You bought $400 of gift cards for a fake Mark.' },
+  { key: 'tech', alarm: true, lost: 1500, art: 'tech', who: '"Microsoft Support"', via: 'laptop', id: 'Pop-up on your laptop', fake: true, src: ['tech'],
+    line: 'Warning! Your computer has been infected. Do not turn off your computer. Call Microsoft Support now at 1-888-555-0199.',
+    ask: ['Call the number', 'The "technician" took control of your laptop, then your bank account.'],
+    trap: ['Click "Scan now"', 'Scan complete. 1,200 viruses found. Call Microsoft Support now.'],
+    check: 'power', heard: 'The laptop starts up again. No warning, no virus. It was only a web page pretending.',
+    again: 'Warning! Do not turn off your computer. Call Microsoft Support now.',
+    why: 'A real warning never gives you a number to call. Turn the computer off and on again.',
+    fell: 'You called a fake Microsoft. They took over your laptop and your bank login.' },
   { key: 'bank', scene: 'bank', push: ["Harbor Bank: URGENT, call us back", "Your account locks in 10 minutes"], bed: 'callcentre', voiced: 'found-bank', by: 'The real Harbor Bank', lost: 4800, art: 'bank', who: 'Harbor Bank', via: 'phone', id: 'Caller ID: Harbor Bank', fake: true, src: ['spoof', 'code'],
     line: 'Good evening, this is Mike from the Harbor Bank fraud team. We just stopped a $1,249 charge in Phoenix. I\'m texting you a code now. Read it back so I know it\'s you.',
     ask: ['Read him the code', 'The code let him into your account, and your savings went with him.'],
@@ -87,12 +88,13 @@ const CALLS = [
 const BOOK = {
   danny: ['Danny', '555-0142', 'Hey Grandma! All good?'],
   emma: ['Emma', '555-0187', 'Hi Gran! Can\'t talk, I\'m at Sophie\'s.'],
-  mark: ['Mark Ruiz', '555-0119', 'June! Still on for bridge Thursday?'],
-  jim: ['Pastor Jim', '555-0160', 'God bless, June. See you Sunday.'],
+  mark: ['Mark Ruiz', '555-0119', 'June! Still on for bridge Thursday?', 'mark.ruiz@gmail.com'],
 };
 // where each check lives in the house, and how a hint says it
-const WAY = { 'call:danny': 'book', 'call:mark': 'book', 'call:jim': 'book', 'call:emma': 'book', card: 'bag', 'web:ssa': 'laptop' };
-const HINT = { book: 'Your address book has everyone\'s real number.', bag: 'Your bank\'s real number is on the back of your card, in your handbag.', laptop: 'You could look up Social Security yourself, on the laptop.' };
+const WAY = { 'call:danny': 'book', 'call:mark': 'book', 'call:emma': 'book', card: 'bag', porch: 'door', sender: 'laptop', power: 'laptop' };
+const HINT = { book: 'Your address book has everyone\'s real number.', bag: 'Your bank\'s real number is on the back of your card, in your handbag.',
+  porch: 'A parcel you never got? Go and look on the porch.', sender: 'Open the email again and read who really sent it.', glasses: 'You can\'t read the small print. Where are your glasses?',
+  power: 'The warning won\'t close. Turn the laptop off: hold its power button.' };
 
 // house coordinates: the picture sits at (300, 60) in a 1300x720 world
 const VW = () => document.documentElement.clientWidth, VH = () => document.documentElement.clientHeight;
@@ -117,9 +119,10 @@ let WORDS = {}; fetch('voice/words.json').then(r => r.json()).then(w => WORDS = 
 const SAY = {
   glasses: 'Oh, now where did I put my glasses?', rain: 'Listen to that rain.', late: 'Oh, who calls this late?', tea: 'Oh, a cup of tea would be nice.',
   busy: 'So many calls tonight.', time: 'Goodness, look at the time.', caught1: 'Not today, mister.', caught2: 'Nice try, whoever you are.',
-  's-danny': 'I\'d have sworn that was Danny\'s voice.', 's-mark': 'A code. I should never have sent that code.', 's-jim': 'Gift cards for a church? I knew that was odd.',
+  's-danny': 'I\'d have sworn that was Danny\'s voice.', 's-mark': 'Mark would never ask me for gift cards.', 's-courier': 'A dollar ninety-nine. That\'s how they get you.', 's-tech': 'I should have just turned the thing off.',
+  found: 'Oh! They\'re on my nose. Silly me.', parcel: 'Well! There it is. It came this afternoon.', blur: 'I can\'t read this tiny print.',
   porch: 'Ah, fresh air.', catporch: 'Oh, you followed me out, did you?',
-  's-ssa': 'Social Security doesn\'t call like that. I knew that.', 's-bank': 'It said Harbor Bank. Anyone can fake that, can\'t they?', dawn: 'Well, morning already.', cat: 'Hello, Pickles. Keeping me company?', cat2: 'All right, all right, I\'ll leave you be.',
+  's-bank': 'It said Harbor Bank. Anyone can fake that, can\'t they?', dawn: 'Well, morning already.', cat: 'Hello, Pickles. Keeping me company?', cat2: 'All right, all right, I\'ll leave you be.',
 };
 
 let scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
@@ -182,7 +185,7 @@ let sayT, idleT, mutClip, saidIdle = new Set();
 function mutter(k, text) {
   if (phase === 'end' || !ui.hidden) return;
   clearTimeout(sayT); sayEl.textContent = text ?? SAY[k]; sayEl.hidden = false; sayEl.classList.remove('out');
-  mutClip?.pause(); mutClip = text ? null : voice(`voice/g-${k}.mp3`, 'room');
+  mutClip?.pause(); mutClip = text || k === 's-courier' || k === 's-mark' ? null : voice(`voice/g-${k}.mp3`, 'room');
   sayT = setTimeout(() => { sayEl.classList.add('out'); sayT = setTimeout(() => { sayEl.hidden = true; }, 400); }, 3400);
 }
 function idle() {
@@ -317,20 +320,34 @@ function point(k) {
 function guide(mode) {
   clearHints();
   if (mode === 'ring') {
-    goal(cur.via === 'phone' ? 'The phone is ringing.' : 'A message on the laptop.', n < 2 ? `Click the ${cur.via} to answer` : '');
+    goal(cur.via === 'phone' ? 'The phone is ringing.' : cur.alarm ? 'Your laptop is beeping!' : 'A message on the laptop.', n < 2 ? `Click the ${cur.via} to answer` : '');
     if (n < 2) point(cur.via); else hintT.push(setTimeout(() => point(cur.via), 7000));
   } else if (mode === 'check') {
     const way = WAY[cur.check];
-    goal(`Is it really ${cur.who}?`, 'Find a way to check. Try things around the house.');
+    goal(cur.check === 'power' ? 'The warning won\'t go away.' : `Is it really ${cur.who}?`, 'Find a way to check. Try things around the house.');
     const slow = n < 2 ? 1 : 2;
+    if (cur.check === 'sender' && !glasses) return glassesHints();
     if (way === 'book') hintT.push(setTimeout(() => { spots.book.classList.add('hint'); point('book'); tip(`${cur.who}'s real number is in here`, OX + 237, OY + 552, 6000, true); }, n < 2 ? 900 : 6000));
     hintT.push(setTimeout(() => ['book', 'bag', 'laptop', 'fridge'].forEach(k => spots[k].classList.add('hint')), 7000 * slow));
-    hintT.push(setTimeout(() => { clearHints(); spots[way].classList.add('hint'); point(way); goal(`Is it really ${cur.who}?`, HINT[way]); }, 17000 * slow));
+    const say = HINT[{ porch: 'porch', sender: 'sender', power: 'power' }[cur.check] || way];
+    hintT.push(setTimeout(() => { clearHints(); spots[way].classList.add('hint'); point(way); goal(`Is it really ${cur.who}?`, say); }, (cur.check === 'power' ? 5000 : 17000) * slow));
   } else if (mode === 'wait') {
     goal(''); hintT.push(setTimeout(() => { spots.chair.classList.add('hint'); tip('Put your feet up?', OX + 418, OY + 572, 5000, true); }, 2500));
   } else if (mode === 'door') {
     goal(''); point('door'); mutter(0, 'The doorbell? At this hour?');
   }
+}
+
+// the email's small print needs her glasses: they're on her nose
+let glasses = false;
+function glassesHints() {
+  goal('Who really sent that email?', HINT.glasses);
+  hintT.push(setTimeout(() => tip('Where do glasses always turn up?', june.x, 420, 6000), 9000));
+  hintT.push(setTimeout(() => { goal('Who really sent that email?', 'Tap Gram herself.'); tip('Tap Gram', june.x, 420, 8000); }, 20000));
+}
+function findGlasses() {
+  glasses = true; clearHints(); pose('relief'); mutter('found');
+  setTimeout(() => { if (cur?.check !== 'sender' || phase !== 'free') return; pose('walk'); spots.laptop.classList.add('hint'); point('laptop'); goal('Who really sent that email?', HINT.sender); }, 1800);
 }
 
 // ---- hotspots
@@ -346,7 +363,9 @@ for (const [k, [x, y, w, h, , label]] of Object.entries(SPOT)) {
 }
 world.addEventListener('click', e => {
   if ((phase !== 'free' && phase !== 'epilogue') || porchBusy) return;
-  const r = world.getBoundingClientRect(), x = (e.clientX - r.left) / cam.s; closeCard(); stand(); ownWalks++; nudgeLater();
+  const r = world.getBoundingClientRect(), x = (e.clientX - r.left) / cam.s, y = (e.clientY - r.top) / cam.s;
+  if (!glasses && cur?.check === 'sender' && cur.answered && !onPorch && Math.abs(x - june.x) < 50 && y > 425 && y < 640) { closeCard(); return findGlasses(); }
+  closeCard(); stand(); ownWalks++; nudgeLater();
   if (onPorch && x > 262) return goInside().then(() => walkTo(x)).then(() => pose('walk'));
   walkTo(x).then(() => pose('walk'));
 });
@@ -355,7 +374,7 @@ function alertSpot(k, label) {
   stopRinging();
   const s = spots[k]; s.classList.add('alert');
   if (!RM) cat.animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 0' }], { duration: 420, easing: 'ease-out' }); s.classList.remove('missed'); s.querySelector('.tag').textContent = label;
-  const sound = k === 'laptop' ? ping : k === 'door' ? doorbell : ringtone;
+  const sound = k === 'laptop' ? (cur?.alarm ? alarm : ping) : k === 'door' ? doorbell : ringtone;
   let rings = 0;
   const ring = () => {
     if (++rings <= (k === 'phone' ? 5 : 3)) return sound();
@@ -383,9 +402,9 @@ function bubble(k, text, i) {
 // every scam follows a script: tap a caught scammer on the fridge to read theirs
 const SCRIPT = {
   danny: ['Copy a grandchild\'s voice from one video.', 'Panic: a crash, a tow truck, right now.', 'Secrecy: "Don\'t tell Mom."', 'Fast money by Zelle, before you think.'],
-  mark: ['Take over a friend\'s account.', 'Ask for "a code" like it\'s nothing.', 'Rush: "Quick, it runs out!"', 'Use the code to take your account too.'],
-  jim: ['Pretend to be someone you trust.', 'A good cause that can\'t wait.', 'Ask for gift cards.', 'Ask for the numbers on the back.'],
-  ssa: ['Pretend to be the government.', 'Threaten: benefits stop, or arrest.', 'Send a link to a fake site.', 'Take your login and your benefits.'],
+  courier: ['Send a text that looks official.', 'Ask for a fee too small to worry about.', 'Link to a fake payment page.', 'Keep the card number and spend it.'],
+  mark: ['Copy a friend\'s name on a lookalike address.', 'A sad story, far from home.', 'Ask for gift cards.', 'Ask for the numbers on the back.'],
+  tech: ['Make a web page scream "virus".', 'Say: don\'t turn it off.', 'Give a number to call.', 'Take over the computer, then the bank.'],
   bank: ['Fake the bank\'s number on caller ID.', 'Scare you with a strange charge.', 'Ask for the code "to stop it".', 'Empty the account.'],
 };
 $('.fridge').addEventListener('click', e => {
@@ -418,6 +437,7 @@ async function goPorch() {
   juneEl.style.opacity = 0; await wait(350); $('.door').classList.remove('open');
   onPorch = true; world.classList.add('out'); june.x = june.to = 285; juneEl.style.opacity = 1; porchAir(true); porchBusy = false;
   await walkTo(225); pose('walk');
+  if (cur?.check === 'porch' && cur.answered && phase === 'free') return foundParcel();
   if (!saidPorch) { saidPorch = true; mutter('porch'); }
   catT = setTimeout(catOut, 5000);
   (function breeze() { chimeT = setTimeout(() => { if (onPorch) { ringChime(.35); breeze(); } }, 9000 + Math.random() * 8000); })();
@@ -429,6 +449,10 @@ async function goInside() {
   onPorch = false; world.classList.remove('out'); june.x = june.to = OX + SPOT.door[4]; juneEl.style.opacity = 1; porchAir(false); catIn();
   await wait(300); $('.door').classList.remove('open'); porchBusy = false;
 }
+async function foundParcel() {
+  phase = 'busy'; clearHints(); await walkTo(185); juneEl.classList.remove('left'); pose('relief'); $('.parcel').classList.add('hint'); mutter('parcel'); await wait(2200);
+  phase = 'free'; resolve(true, 'Went and looked yourself', cur.heard, false, 'On your porch');
+}
 function catOut() {
   if (!onPorch) return;
   cat.style.visibility = catHit.style.visibility = 'hidden'; pcat.hidden = false; rocker.classList.add('rock'); mrrp();
@@ -439,12 +463,17 @@ function catIn() { pcat.hidden = true; rocker.classList.remove('rock'); cat.styl
 function ringChime(vol = .8) { play('chime', { vol }); chime.classList.remove('ring'); void chime.offsetWidth; chime.classList.add('ring'); }
 chime.onanimationend = () => chime.classList.remove('ring');
 const porchSpot = (label, x, y, w, h, fn) => {
-  const b = document.createElement('button'); b.className = 'spot pspot'; b.dataset.k = label === 'Wind chime' ? 'chime' : 'rocker'; b.setAttribute('aria-label', label);
+  const b = document.createElement('button'); b.className = 'spot pspot'; b.dataset.k = { 'Wind chime': 'chime', Parcel: 'parcel' }[label] || 'rocker'; b.setAttribute('aria-label', label);
   b.innerHTML = `<i class="hit"></i><span class="tag">${label}</span>`; Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
   b.onclick = async e => { e.stopPropagation(); if (phase !== 'free' && phase !== 'epilogue') return; if (!onPorch) await goPorch(); if (onPorch) fn(); };
   $('.spots').append(b);
 };
 porchSpot('Wind chime', 128, 368, 60, 125, () => ringChime());
+porchSpot('Parcel', 222, 586, 62, 52, () => {
+  if ($('.parcel').classList.contains('taken')) return;
+  if (cur?.check === 'porch' && cur.answered && phase === 'free') return foundParcel();
+  mutter(0, 'My parcel came! I\'ll bring it in later.');
+});
 porchSpot('Rocking chair', 40, 462, 145, 168, () => {
   if (!pcat.hidden) {
     purr(); const h = document.createElement('i'); h.className = 'heart'; Object.assign(h.style, { left: 100 + Math.random() * 20 + 'px', top: '515px' });
@@ -608,7 +637,7 @@ function coldOpen() {
 function begin() {
   clip?.pause(); hideCard(); document.body.classList.remove('coldopen'); hush(false);
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); startEl.inert = true; document.body.classList.add('playing');
-  n = checks = caught = lost = 0; log = []; hasWord = false; phase = 'free'; hudUpdate();
+  n = checks = caught = lost = 0; log = []; hasWord = glasses = false; $('.parcel').classList.remove('taken', 'hint'); phase = 'free'; hudUpdate();
   goal('You are Grandma June. A quiet night at home.', 'Click anywhere to walk. Click things to use them.');
   Object.values(spots).forEach(s => s.classList.add('peek')); setTimeout(() => Object.values(spots).forEach(s => s.classList.remove('peek')), 3500);
   nextT = setTimeout(next, 6500); saidIdle = new Set(); idle(); nudgeLater();
@@ -629,24 +658,35 @@ function next() {
   nextT = null; hudUpdate();
   if (n >= CALLS.length) return epilogue();
   cur = { ...CALLS[n], answered: false, trapped: false };
-  alertSpot(cur.via, cur.via === 'phone' ? 'Ringing' : 'New message');
+  alertSpot(cur.via, cur.via === 'phone' ? 'Ringing' : cur.alarm ? 'Warning!' : 'New message');
   guide('ring');
 }
 
 function callOpts() {
   const acts = [['ask', cur.ask[0]], ...(cur.trap && !cur.trapped ? [['trap', cur.trap[0]]] : []), ...(hasWord && cur.family ? [['word', 'Ask for the family word']] : []),
     ...(cur.stall && !cur.stalled ? [['stall', cur.via === 'phone' ? 'Say you\'ll call back later' : 'Reply "Can it wait till tomorrow?"']] : []),
-    ['hang', cur.via === 'phone' ? 'Hang up' : 'Close it']];
+    ['hang', cur.via === 'phone' ? 'Hang up' : cur.alarm ? 'Try to close it' : 'Close it']];
   cur.order ??= shuffle(['ask', 'trap', 'word', 'stall', 'hang']);
-  return cur.order.map(k => acts.find(a => a[0] === k)).filter(Boolean).map(([k, t], i) => opt(i + 1, esc(t), `data-k="${k}"`)).join('') + '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>';
+  return cur.order.map(k => acts.find(a => a[0] === k)).filter(Boolean).map(([k, t], i) => opt(i + 1, esc(t), `data-k="${k}"`)).join('') + (cur.silent ? '' : '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>');
 }
+// the sender line of an email: a blur until she has her glasses on
+const mailHead = () => `<button class="from${glasses ? ' sharp' : ''}" data-from><span>From</span> ${esc(cur.who)} <code>&lt;${esc(cur.from)}&gt;</code></button>`;
+function wireMail() {
+  const b = ui.querySelector('[data-from]'); if (!b) return;
+  b.onclick = () => {
+    if (!glasses) { b.classList.add('squint'); setTimeout(() => b.classList.remove('squint'), 500); return note('Too small to read. Where are your glasses?'); }
+    resolve(true, 'Read the sender letter by letter', cur.seen, false, 'The address book');
+  };
+}
+const note = t => { const r = ui.querySelector('.replies'); if (r && !r.querySelector(`[data-note="${esc(t)}"]`)) r.insertAdjacentHTML('beforeend', `<p class="nudge" data-note="${esc(t)}">${esc(t)}</p>`); };
 function wireCall() {
   ui.querySelectorAll('[data-k]').forEach(b => b.onclick = () => act(b.dataset.k));
-  ui.querySelector('[data-replay]').onclick = () => speak(cur.lastKey, true);
+  const rp = ui.querySelector('[data-replay]'); if (rp) rp.onclick = () => speak(cur.lastKey, true);
 }
 // plays a caller's line and lets the subtitles follow it
 function speak(key, replay) {
   clip?.pause();
+  if (cur.silent) { clip = scam = null; cur.lastKey = key; ping(); ui.querySelectorAll('.sub .w').forEach(w => w.classList.add('on')); return; }
   clip = scam = voice(`voice/${key}.mp3`, cur.via === 'phone' ? 'line' : 'laptop', cur.bed);
   cur.lastKey = key;
   if (replay) ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on'));
@@ -662,27 +702,28 @@ async function answer() {
   const start = Date.now();
   bars(`<p class="id">${esc(cur.id)}<b>${esc(cur.who)}</b></p><p class="t"><span>Call ${n + 1} of ${CALLS.length} · </span><i>●</i> <b class="tm">0:00</b></p>`,
     `<div class="inner"><canvas class="portrait" width="300" height="376"></canvas><div class="body">
-    <div class="convo">${subHTML(first ? cur.line : cur.again, cur.who)}</div>
+    ${cur.email ? mailHead() : ''}<div class="convo">${subHTML(first ? cur.line : cur.again, cur.who)}</div>
     <div class="replies">${cur.justRedialed ? '<p class="nudge">You called back the number that rang, and reached the same caller. Caller ID can be faked: use a number you already have.</p>' : ''}</div>
     <div class="opts">${callOpts()}</div></div></div>`, 'call');
   clearInterval(callT); callT = setInterval(() => { const s = Math.floor((Date.now() - start) / 1000), el = topbar.querySelector('.tm'); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
   portrait(ui.querySelector('.portrait'), `art/${cur.art}.webp`); alignNames(ui.querySelector('.convo'));
   cur.justRedialed = false;
   speak(first ? cur.key : `again-${cur.key}`);
-  wireCall();
+  wireCall(); wireMail();
   setTimeout(() => ui.classList.add('ready'), first ? 1500 : 300);
   phase = 'call';
 }
 
 // a caller's spoken reply, with subtitles following it
 function reply(k, text) {
-  clip?.pause(); clip = scam = voice(`voice/${cur.key}-${k}.mp3`, cur.via === 'phone' ? 'line' : 'laptop', cur.bed);
+  clip?.pause(); clip = scam = cur.silent ? null : voice(`voice/${cur.key}-${k}.mp3`, cur.via === 'phone' ? 'line' : 'laptop', cur.bed);
   if (text == null) return;
   // one running conversation: what you said, then their answer; earlier lines step back
   const cv = ui.querySelector('.convo'), b = ui.querySelector(`[data-k="${k}"]`), said = b ? b.textContent.replace(/^\s*\d+\s*/, '').trim() : '';
   cv.querySelectorAll('.sub').forEach(p => p.classList.add('past'));
   cv.insertAdjacentHTML('beforeend', `${said ? `<p class="you">${spk('Grandma', 'gran')}${esc(said)}</p>` : ''}<p class="sub reply">${spk(cur.who)}${text.split(' ').map(w => `<span class="w">${esc(w)}</span>`).join(' ')}</p>`);
-  follow(cv.lastElementChild, `${cur.key}-${k}`, clip); alignNames(cv);
+  if (clip) follow(cv.lastElementChild, `${cur.key}-${k}`, clip); else cv.lastElementChild.querySelectorAll('.w').forEach(w => w.classList.add('on'));
+  alignNames(cv);
 }
 // every line's words start at the same point, after the widest name
 function alignNames(cv) {
@@ -712,9 +753,25 @@ function act(k) {
   clip?.pause(); clearInterval(callT); phase = 'free'; hideCard(); pose('walk');
   if (cur.via === 'phone') play('hangup', { vol: .8 });
   guide('check');
+  if (cur.alarm) { alarmT = setInterval(() => phase === 'free' && cur?.alarm ? alarm() : clearInterval(alarmT), 3000); return; }
   const back = () => { if (!cur || !cur.answered) return; if (phase !== 'free' || ringing || !ui.hidden) return later(back, 6000); alertSpot(cur.via, cur.via === 'phone' ? 'Ringing again' : 'Another message'); };
   later(back, Math.max(18000, 32000 - n * 2500));
   (cur.push || []).forEach((t, i) => later(() => bubble(cur.via, t, i), 7000 + i * Math.max(5000, 8000 - n * 600)));
+}
+
+// press and hold the power key to switch the laptop off
+function holdPower(b) {
+  let t;
+  const go = e => { e.preventDefault(); if (t || e.repeat) return; b.classList.add('held'); t = setTimeout(() => { b.classList.remove('held'); off(); }, 1500); };
+  const stop = () => { clearTimeout(t); t = null; b.classList.remove('held'); };
+  b.addEventListener('pointerdown', go); b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop);
+  b.addEventListener('keydown', e => (e.key === ' ' || e.key === 'Enter') && go(e)); b.addEventListener('keyup', stop);
+  b.onclick = e => { e.preventDefault(); if (!t) note('Hold it down.'); };
+  async function off() {
+    if (phase !== 'free') return;
+    phase = 'busy'; clearInterval(alarmT); ui.querySelector('.virus').classList.add('off'); play('static', { vol: .3 }); await wait(1400);
+    resolve(true, 'Held the power button', cur.heard, false, 'Your laptop');
+  }
 }
 
 // a call to a real number
@@ -726,7 +783,8 @@ async function dial(who) {
   bars(top, `<div class="inner"><div class="body"><p class="label">Calling</p><p class="sub">Ringing…</p></div></div>`, 'panel');
   await walkTo(OX + SPOT.phone[4]); pose('phone'); juneEl.classList.remove('left');
   play('pickup', { vol: .5 }); await wait(400); play('dial', { vol: .6 }); await wait(2900);
-  if (cur && cur.answered && cur.check === (who === 'bank' ? 'card' : 'call:' + who)) return resolve(true, who === 'bank' ? 'Called the number on your card' : `Called ${name}'s real number`, cur.heard, true);
+  const w = who === 'bank' ? 'card' : 'call:' + who;
+  if (cur && cur.answered && (cur.check === w || cur.also?.includes(w))) return resolve(true, who === 'bank' ? 'Called the number on your card' : `Called ${name}'s real number`, cur.heard, true);
   phase = was;
   bars(top, `<div class="inner"><div class="body"><p class="sub">${esc(who === 'bank' ? 'Harbor Bank. Everything looks normal on your account.' : BOOK[who][2])}</p>
     ${cur?.answered ? `<p class="nudge">That doesn't tell you who just called. Call the person they said they were.</p>` : ''}
@@ -750,7 +808,7 @@ async function use(k) {
   const redial = k === 'phone' && cur?.answered && cur.via === 'phone' && cur.fake && !cur.redialed;
   if (k === 'book' || k === 'phone') {
     bars(top('Your real numbers', 'Address book'), `<div class="inner"><div class="body"><p class="label">Who do you call?</p>
-      <div class="opts">${Object.entries(BOOK).map(([id, [nm, num]], i) => opt(i + 1, `${nm} <span class="num">${num}</span>`, `data-c="${id}"`)).join('')}${redial ? opt(5, 'Call back the number that just rang', 'data-redial') : ''}${CLOSE}</div></div></div>`, 'panel');
+      <div class="opts">${Object.entries(BOOK).map(([id, [nm, num, , mail]], i) => opt(i + 1, `${nm} <span class="num">${num}${mail ? ` · ${mail}` : ''}</span>`, `data-c="${id}"`)).join('')}${redial ? opt(5, 'Call back the number that just rang', 'data-redial') : ''}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelectorAll('[data-c]').forEach(b => b.onclick = () => dial(b.dataset.c));
     ui.querySelector('[data-redial]')?.addEventListener('click', async () => {
       if (phase !== 'free') return;
@@ -761,21 +819,34 @@ async function use(k) {
     bars(top('In your handbag', 'Your bank card'), `<div class="inner"><div class="body"><div class="card-back"><i></i><b>Harbor Bank</b>Questions or fraud? Call the number on this card: <span class="nw">1-800-555-0100</span></div>
       <div class="opts">${opt(1, 'Call the number on the card', 'data-call')}${CLOSE}</div></div></div>`, 'panel');
     ui.querySelector('[data-call]').onclick = () => dial('bank');
+  } else if (k === 'laptop' && cur?.answered && cur.alarm) {
+    sitDesk(); alarm();
+    bars(top('Your laptop', 'It won\'t go away'), `<div class="inner"><div class="body"><div class="virus"><b>⚠ VIRUS DETECTED</b>Do not turn off your computer.<br>Call Microsoft Support: <span class="nw">1-888-555-0199</span></div>
+      <p class="sub">The warning fills the whole screen. Nothing closes it.</p>
+      <div class="keys"><i></i><i></i><i></i><i></i><i></i><button class="power" data-power aria-label="Power button: press and hold"><span>⏻</span></button></div>
+      <div class="opts">${opt(1, 'Call the number', 'data-callit')}${CLOSE}</div></div></div>`, 'panel');
+    ui.querySelector('[data-callit]').onclick = () => resolve(false, cur.ask[0], cur.ask[1]);
+    holdPower(ui.querySelector('[data-power]'));
+  } else if (k === 'laptop' && cur?.answered && cur.email) {
+    sitDesk();
+    bars(top('Your laptop', 'Email'), `<div class="inner"><div class="body">${mailHead()}<div class="convo">${subHTML(cur.line, cur.who)}</div><div class="replies"></div>
+      <div class="opts">${CLOSE}</div></div></div>`, 'panel');
+    ui.querySelectorAll('.convo .w').forEach(w => w.classList.add('on')); wireMail();
   } else if (k === 'laptop') {
     sitDesk();
     bars(top('Your laptop', 'What do you look up?'), `<div class="inner"><div class="body">
-      <div class="opts">${opt(1, 'The family chat', 'data-site="chat"')}${opt(2, 'Your bank account', 'data-site="web:bank"')}${opt(3, 'ssa.gov', 'data-web data-site="web:ssa"')}${CLOSE}</div></div></div>`, 'panel');
+      <div class="opts">${opt(1, 'The family chat', 'data-site="chat"')}${opt(2, 'Your bank account', 'data-site="web:bank"')}${opt(3, 'Track a parcel on usps.com', 'data-site="web:usps"')}${CLOSE}</div></div></div>`, 'panel');
     const LOOK = {
       chat: ['Family chat', 'Opened the family chat', 'Nothing new from anyone tonight.'],
       'web:bank': ['harborbank.com', 'Checked your bank account yourself', 'Everything looks normal.'],
-      'web:ssa': ['ssa.gov', 'Looked it up yourself on ssa.gov', 'Your account is fine.'],
+      'web:usps': ['usps.com', 'Tracked the parcel yourself on usps.com', 'Nothing on its way to you.'],
     };
     ui.querySelectorAll('[data-site]').forEach(b => b.onclick = async () => {
       if (phase !== 'free' && phase !== 'epilogue') return;
       const id = b.dataset.site, [title, picked, plain] = LOOK[id], was = phase;
       play('typing', { vol: .8 }); phase = 'busy'; await wait(1100);
       if (cur?.answered && (cur.check === id || cur.also?.includes(id)))
-        return resolve(true, picked, id === 'web:ssa' ? cur.heard : id === 'chat' ? cur.chat : cur.web, false, title);
+        return resolve(true, picked, id === 'chat' ? cur.chat : cur.web, false, title);
       phase = was;
       bars(top('Your laptop', title), `<div class="inner"><div class="body"><p class="sub">${plain}</p>
         ${cur?.answered ? `<p class="nudge">That doesn't tell you who just ${cur.via === 'phone' ? 'called' : 'wrote'}. Try another way.</p>` : ''}
@@ -790,13 +861,14 @@ async function use(k) {
   ui.querySelector('[data-x]')?.addEventListener('click', () => hideCard());
 }
 
-let sayLater;
+let sayLater, alarmT;
 function resolve(good, picked, out, voiced, saidBy) {
+  clearInterval(alarmT);
   stopRinging(); clearTimers(); clearHints(); clearInterval(callT); phase = 'busy';
   const s = cur, real = !s.fake;
   if (good) checks++;
   if (!good && !real) lost += s.lost;
-  log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who, s.fell, s.why, s.key === 'bank' ? 'scammer' : s.scene]);
+  log.push([s.art, good ? 'good' : real ? 'meh' : 'bad', s.who, s.fell, s.why, s.key === 'bank' || !s.scene ? 'scammer' : s.scene]);
   const verdict = good ? (real ? `It really was ${s.who}.` : 'Scammer caught!') : real ? 'Lucky guess.' : 'You got scammed.';
   const tone = good ? 'good' : real ? 'meh' : 'bad';
   // once the call is over, a fake caller's own words are labelled for what they were
@@ -827,6 +899,7 @@ function resolve(good, picked, out, voiced, saidBy) {
     if (cur !== s) return;
     clearTimeout(sayLater);
     const les = ghost(ui.querySelector('.why')), ver = good && s.fake ? ghost(ui.querySelector('.verdict')) : null;
+    if (s.key === 'parcel') $('.parcel').classList.add('taken');
     p.stop(); clip?.pause(); photo.hidden = true; n++; cur = null; phase = 'free'; hideCard(); pose('walk'); hudUpdate();
     const chip = hud.querySelector(`[data-les="${log.length - 1}"]`);
     fly(les, chip, true); fly(ver, $('.fridge .mask:last-of-type'));
@@ -954,7 +1027,7 @@ cam = target(); requestAnimationFrame(loop);
 const shown = [$('.house'), sitImg, $('.door'), cat, desk].map(i => i.decode().catch(() => {}));
 Promise.all(shown).then(() => { document.body.classList.add('loaded'); new Image().src = 'art/danny.webp'; ['vm-a', 'vm-b'].forEach(k => fetch(`voice/${k}.mp3`)); });
 // everything else loads after the first paint, so nothing flashes later
-const preloadRest = () => [...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/desk-june.webp', 'art/june-phone.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', 'art/cat-awake.webp', ...['danny', 'emma', 'mark', 'jim', 'ssa', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
+const preloadRest = () => [...FRAMES.map(f => `art/june-${f}.webp`), 'art/june-sit.webp', 'art/desk-june.webp', 'art/june-phone.webp', 'art/june-relief.webp', 'art/june-upset.webp', 'art/scene-scammer.webp', 'art/street-dawn.webp', 'art/cat-awake.webp', ...['danny', 'emma', 'mark', 'bank'].map(k => `art/scene-${k}.webp`)].forEach(s => { new Image().src = s; });
 (window.requestIdleCallback || setTimeout)(preloadRest);
 // browsers only allow sound after a click, tap or key, so the first one anywhere starts the rain and music
 const wake = () => { night(); removeEventListener('pointerdown', wake); removeEventListener('keydown', wake); };

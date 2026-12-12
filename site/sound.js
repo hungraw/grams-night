@@ -99,6 +99,7 @@ const tone = (f, at, len, vol = .08, type = 'sine') => {
 };
 export const ringtone = () => play('ring', { vol: .55 });
 export const ping = () => play('ping', { vol: .8 });
+export const alarm = () => [0, .22, .44, .66].forEach((at, i) => tone(i % 2 ? 660 : 880, at, .2, .06, 'square'));
 export const doorbell = () => play('doorbell', { vol: .8 });
 export const step = () => play('step', { vol: .35 + Math.random() * .15, rate: .9 + Math.random() * .2 });
 export const pin = () => play('magnet', { vol: .9 });

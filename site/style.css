@@ -335,9 +335,9 @@ body.dawn #dawn{opacity:1}
 /* the porch, to the left of the hallway: a breather from the calls */
 .porch{left:-49px;top:228px;width:432px;pointer-events:none;filter:drop-shadow(-6px 10px 0 rgba(0,0,0,.32))}
 /* the porch stays out of sight: near the door it shows faintly through the gap, outside it comes into focus */
-.porch,.rocker,.chime{opacity:0;transition:opacity .7s,translate .7s}
+.porch,.rocker,.chime,.parcel{opacity:0;transition:opacity .7s,translate .7s}
 #world.peek .porch,#world.peek .rocker,#world.peek .chime{opacity:.42;filter:blur(2.5px)}
-#world.out .porch,#world.out .rocker,#world.out .chime{opacity:1}
+#world.out .porch,#world.out .rocker,#world.out .chime,#world.out .parcel{opacity:1}
 #world:not(.out) .pspot{display:none}
 .door.ajar:not(.open){transform:perspective(420px) rotateY(-22deg);filter:brightness(.85)}
 .rocker{left:40px;top:458px;width:145px;height:175px;z-index:2;pointer-events:none;transform-origin:45% 96%}
@@ -432,3 +432,24 @@ body.loaded #view{opacity:1}
 @keyframes edgeL{to{transform:translateX(-6px)}}
 @keyframes edgeR{to{transform:translateX(6px)}}
 @keyframes sheetIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.parcel{left:224px;top:588px;width:60px;z-index:2;pointer-events:none;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.3))}
+.parcel.taken{display:none}
+.parcel.hint{animation:bob .7s ease-in-out 3}
+@keyframes bob{50%{translate:0 -8px}}
+#ui .from{display:block;width:100%;margin:0 0 10px;padding:7px 10px;text-align:left;font:600 14px/1.3 Fredoka;color:inherit;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.35);border-radius:6px;cursor:zoom-in}
+#ui .from span{opacity:.6;margin-right:4px}
+#ui .from code{font:600 14px ui-monospace,Menlo,monospace;color:var(--amber);filter:blur(3.2px);transition:filter .4s}
+#ui .from.sharp code{filter:none}
+#ui .from.sharp{cursor:pointer;border-style:solid}
+#ui .from.squint{animation:squint .45s}
+@keyframes squint{25%{translate:-4px 0}75%{translate:4px 0}}
+.virus{background:#c8102e;color:#fff;font:600 14px/1.35 Fredoka;padding:12px 14px;border-radius:6px;margin-bottom:10px;animation:blare .5s steps(2) infinite}
+.virus b{display:block;font-size:18px;margin-bottom:2px}
+.virus.off{animation:none;background:#111;color:#111;transition:background .6s,color .3s}
+@keyframes blare{50%{background:#e8203f}}
+.keys{display:flex;gap:5px;justify-content:flex-end;align-items:center;padding:7px;background:#2b2f38;border-radius:6px;margin-bottom:10px}
+.keys i{width:30px;height:22px;background:#444a56;border-radius:3px}
+.keys .power{position:relative;width:34px;height:28px;border:0;border-radius:4px;background:#5a6070;color:#fff;font-size:16px;cursor:pointer;overflow:hidden}
+.keys .power::after{content:'';position:absolute;inset:0;background:rgba(255,200,60,.55);transform:scaleX(0);transform-origin:left}
+.keys .power.held::after{transform:scaleX(1);transition:transform 1.5s linear}
+.keys .power span{position:relative;z-index:1}
