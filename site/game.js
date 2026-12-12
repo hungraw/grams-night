@@ -185,7 +185,7 @@ let sayT, idleT, mutClip, saidIdle = new Set();
 function mutter(k, text) {
   if (phase === 'end' || !ui.hidden) return;
   clearTimeout(sayT); sayEl.textContent = text ?? SAY[k]; sayEl.hidden = false; sayEl.classList.remove('out');
-  mutClip?.pause(); mutClip = text || k === 's-courier' || k === 's-mark' ? null : voice(`voice/g-${k}.mp3`, 'room');
+  mutClip?.pause(); mutClip = text ? null : voice(`voice/g-${k}.mp3`, 'room');
   sayT = setTimeout(() => { sayEl.classList.add('out'); sayT = setTimeout(() => { sayEl.hidden = true; }, 400); }, 3400);
 }
 function idle() {
