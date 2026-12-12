@@ -477,7 +477,8 @@ body.loaded #view{opacity:1}
 @media (max-width:899px){
   .result .inner.paid{grid-template-columns:auto 1fr;grid-template-rows:auto 1fr}
   .result .inner.paid .body{grid-column:2;grid-row:1 / span 2}
-  .result .money{grid-column:1;grid-row:2;margin:4px 0 0;text-align:center;font-size:26px;white-space:normal}
-  .result .money small{font-size:9px;letter-spacing:.12em;margin-top:3px}
+  .result .money{grid-column:1;grid-row:2;width:92px;margin:4px 0 0;text-align:center;font-size:26px}
+  .result .money small{font-size:9px;letter-spacing:.1em;margin-top:3px;white-space:nowrap}
   .result .sub{font-size:20px}
 }
+.result .money b{display:block;font-weight:400;white-space:nowrap}

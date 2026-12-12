@@ -897,6 +897,12 @@ async function use(k) {
   ui.querySelector('[data-x]')?.addEventListener('click', () => hideCard());
 }
 
+// on phones the amount sits under the portrait: shrink the number and its label until each fits that width
+function fitMoney() {
+  const m = ui.querySelector('.money'); if (!m || getComputedStyle(m).gridColumnStart !== '1') return;
+  const fit = (el, size, min) => { while (el.scrollWidth > m.clientWidth && size > min) el.style.fontSize = (size -= .5) + 'px'; };
+  for (const [el, min] of [[m.querySelector('b'), 16], [m.querySelector('small'), 6.5]]) fit(el, parseFloat(getComputedStyle(el).fontSize), min);
+}
 let sayLater, alarmT, bankTook = 0;
 // her savings: the typical US checking and savings balance (Federal Reserve SCF 2025) and the average retired worker's Social Security (SSA, Nov 2026)
 const START = 8200, SOCIAL = 2093;
@@ -935,7 +941,7 @@ function resolve(good, picked, out, voiced, saidBy) {
   // people speak with a name and the big serif; what happened is told plainly, with no name
   const quote = voiced ? subHTML(out, by) : by ? `<p class="sub">${spk(by, exposed ? 'scam' : '')}${esc(out)}</p>` : `<p class="narr">${esc(out)}</p>`;
   bars(callTop(s), `<div class="inner${delta ? ' paid' : ''}"><canvas class="portrait" width="300" height="376"></canvas>
-    ${delta ? `<p class="money ${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}<small>${note}</small></p>` : ''}<div class="body">
+    ${delta ? `<p class="money ${delta > 0 ? 'up' : 'down'}"><b>${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}</b><small>${note}</small></p>` : ''}<div class="body">
     <h2 tabindex="-1" class="verdict">${verdict}</h2>
     ${quote}
     ${s.key === 'bank-real' && delta > 0 ? '<p class="narr">The bank froze your account in time. The rest is gone.</p>' : ''}
@@ -943,6 +949,7 @@ function resolve(good, picked, out, voiced, saidBy) {
     <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button>${voiced ? '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>' : ''}
     ${s.src ? `<p class="src">Sources ${s.src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].split(':')[0]}</a>`).join(' · ')}</p>` : ''}</div></div></div>`, `result ${tone}${s.fake ? ' burning' : ''}`);
   const p = portrait(ui.querySelector('.portrait'), `art/${s.art}.webp`);
+  fitMoney();
   if (voiced) {
     const say = () => { clip?.pause(); clip = voice(`voice/${s.voiced}.mp3`, 'line'); ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on')); follow(ui.querySelector('.sub'), s.voiced, clip); };
     sayLater = setTimeout(say, s.fake ? 1400 : 0); ui.querySelector('[data-replay]').onclick = say;
