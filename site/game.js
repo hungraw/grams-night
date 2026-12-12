@@ -23,6 +23,9 @@ const CALLS = [
     stall: ['No! Grandma, it has to be now. Please!', true],
     check: 'call:danny', also: ['chat'], heard: 'Grandma? Hey! I\'m at home watching the game. I didn\'t crash anything. Are you okay?',
     chat: 'Danny, 10 minutes ago: "Watching the game at home. Go Bears!"',
+    chats: [['Danny, did you just call me about a car crash?', 'Danny', 'What?? No, I\'m on the couch watching the game. Are you okay, Grandma?', true],
+      ['Is everyone okay tonight?', 'Mom', 'All good here! Why, everything okay?', false, 'Good to hear. But it doesn\'t say whether Danny called you.'],
+      ['Does anyone have a new phone number?', 'Emma', 'Not me lol', false, 'That doesn\'t answer it. Ask Danny about the call itself.']],
     word: '"Our what? Grandma, there\'s no time for games!" The line goes dead.',
     again: 'Grandma? Please, they\'re about to tow it!',
     why: 'A voice you know is not proof. Call them on the number you already have.',
@@ -33,6 +36,9 @@ const CALLS = [
     stall: ['Sure, Gran, no rush! Whenever you can.', false],
     check: 'call:emma', also: ['chat'], heard: 'Gran, it\'s me! Yes, that was me. Thank you, you\'re the best!',
     chat: 'Emma, this morning: "Concert on Friday!! Still $40 short lol"',
+    chats: [['Emma, did you just ask me for $40?', 'Emma', 'Yes, that was me! For the concert ticket. Thank you Gran!!', true],
+      ['How was your day, sweetie?', 'Emma', 'Good! Busy busy', false, 'She\'s fine. But did she send that message?'],
+      ['Which concert is it?', 'Emma', 'The Lumen Kids, on Friday!!', false, 'Anyone could answer that. Ask about the message itself.']],
     word: '"Tugboat! Love you, Gran." It\'s really her. You send the $40.',
     again: 'Grandma? Did you get my message?',
     why: 'Checking takes ten seconds. Real family won\'t mind.',
@@ -153,7 +159,7 @@ async function sit() {
   if (!(await walkTo(OX + SPOT.chair[4]))) return;
   sitting = true; juneEl.classList.add('away'); sitImg.hidden = false;
   // resting is how to skip the wait for the next call
-  if (nextT) { clearHints(); clearTimeout(nextT); nextT = setTimeout(next, 2200); goal(''); mutter(0, 'Ah, that\'s better.'); }
+  if (nextT) { clearHints(); clearTimeout(nextT); nextT = setTimeout(next, 3500); sweepClock(3300); goal(''); mutter(0, 'Ah, that\'s better.'); }
   else if (!cur?.answered) mutter(0, 'Ah, that\'s better.');
 }
 function stand() {
@@ -198,6 +204,12 @@ function idle() {
 }
 // the night passes: the clock moves on with every call and the street outside gets darker
 let dawnOn = false, rainK = 1;
+function sweepClock(ms) {
+  clockEl.querySelectorAll('i').forEach(i => {
+    const now = getComputedStyle(i).rotate; i.style.transition = 'none'; i.style.rotate = now; void i.offsetWidth;
+    i.style.transition = `rotate ${ms}ms linear`; i.style.rotate = '';
+  });
+}
 function tick() {
   const min = dawnOn ? 30 * 60 + 40 : 20 * 60 + 10 + n * 25 + (phase === 'epilogue' ? 15 : 0);
   clockEl.style.setProperty('--m', min * 6 + 'deg'); clockEl.style.setProperty('--h', min * .5 + 'deg');
@@ -667,7 +679,9 @@ function callOpts() {
     ...(cur.stall && !cur.stalled ? [['stall', cur.via === 'phone' ? 'Say you\'ll call back later' : 'Reply "Can it wait till tomorrow?"']] : []),
     ['hang', cur.via === 'phone' ? 'Hang up' : cur.alarm ? 'Try to close it' : 'Close it']];
   cur.order ??= shuffle(['ask', 'trap', 'word', 'stall', 'hang']);
-  return cur.order.map(k => acts.find(a => a[0] === k)).filter(Boolean).map(([k, t], i) => opt(i + 1, esc(t), `data-k="${k}"`)).join('') + (cur.silent ? '' : '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>');
+  const near = ['book', 'bag', 'fridge'].filter(k => Math.abs(SPOT[k][4] - SPOT[cur.via][4]) <= 120);
+  const list = [...cur.order.map(k => acts.find(a => a[0] === k)).filter(Boolean), ...near.map(k => ['reach:' + k, `Hang up, reach for ${REACH[k]}`])];
+  return list.map(([k, t], i) => opt(i + 1, esc(t), `data-k="${k}"`, k.startsWith('reach') ? 'reach' : '')).join('') + (cur.silent ? '' : '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>');
 }
 // the sender line of an email: a blur until she has her glasses on
 const mailHead = () => `<button class="from${glasses ? ' sharp' : ''}" data-from><span>From</span> ${esc(cur.who)} <code>&lt;${esc(cur.from)}&gt;</code></button>`;
@@ -679,6 +693,7 @@ function wireMail() {
   };
 }
 const note = t => { const r = ui.querySelector('.replies'); if (r && !r.querySelector(`[data-note="${esc(t)}"]`)) r.insertAdjacentHTML('beforeend', `<p class="nudge" data-note="${esc(t)}">${esc(t)}</p>`); };
+const REACH = { book: 'the address book', bag: 'your handbag', fridge: 'the fridge note' };
 function wireCall() {
   ui.querySelectorAll('[data-k]').forEach(b => b.onclick = () => act(b.dataset.k));
   const rp = ui.querySelector('[data-replay]'); if (rp) rp.onclick = () => speak(cur.lastKey, true);
@@ -750,6 +765,7 @@ function act(k) {
     return;
   }
   // hung up: free to check, and they will call back
+  const reach = k.startsWith('reach:') && k.slice(6);
   clip?.pause(); clearInterval(callT); phase = 'free'; hideCard(); pose('walk');
   if (cur.via === 'phone') play('hangup', { vol: .8 });
   guide('check');
@@ -757,6 +773,25 @@ function act(k) {
   const back = () => { if (!cur || !cur.answered) return; if (phase !== 'free' || ringing || !ui.hidden) return later(back, 6000); alertSpot(cur.via, cur.via === 'phone' ? 'Ringing again' : 'Another message'); };
   later(back, Math.max(18000, 32000 - n * 2500));
   (cur.push || []).forEach((t, i) => later(() => bubble(cur.via, t, i), 7000 + i * Math.max(5000, 8000 - n * 600)));
+  if (reach) use(reach);
+}
+
+// the family chat: an old post proves nothing, so she asks about tonight
+function familyChat() {
+  cur.chatOrder ??= shuffle(cur.chats);
+  const left = cur.chatOrder.filter(c => !c.used);
+  bars(`<p class="id">Your laptop<b>Family chat</b></p><p class="t"></p>`, `<div class="inner"><div class="body">
+    <p class="sub past">${esc(cur.chat)}</p><div class="replies">${cur.chatLog || ''}</div>
+    <p class="label">Ask the family</p><div class="opts">${left.map((c, i) => opt(i + 1, esc(c[0]), `data-ask="${cur.chats.indexOf(c)}"`)).join('')}${CLOSE}</div></div></div>`, 'panel');
+  ui.querySelector('[data-x]').onclick = () => hideCard();
+  ui.querySelectorAll('[data-ask]').forEach(b => b.onclick = async () => {
+    if (phase !== 'free') return;
+    const c = cur.chats[+b.dataset.ask], [q, by, a, proves, why] = c; c.used = true;
+    phase = 'busy'; play('typing', { vol: .7 }); await wait(900); ping(); await wait(700);
+    if (proves) return resolve(true, 'Asked in the family chat', a, false, `${by}, in the family chat`);
+    cur.chatLog = (cur.chatLog || '') + `<p class="you">${spk('Grandma', 'gran')}${esc(q)}</p><p class="sub reply">${spk(by)}${esc(a)}</p><p class="nudge">${esc(why)}</p>`;
+    phase = 'free'; familyChat();
+  });
 }
 
 // press and hold the power key to switch the laptop off
@@ -845,8 +880,9 @@ async function use(k) {
       if (phase !== 'free' && phase !== 'epilogue') return;
       const id = b.dataset.site, [title, picked, plain] = LOOK[id], was = phase;
       play('typing', { vol: .8 }); phase = 'busy'; await wait(1100);
+      if (id === 'chat' && cur?.answered && cur.chats) { phase = was; return familyChat(); }
       if (cur?.answered && (cur.check === id || cur.also?.includes(id)))
-        return resolve(true, picked, id === 'chat' ? cur.chat : cur.web, false, title);
+        return resolve(true, picked, cur.web, false, title);
       phase = was;
       bars(top('Your laptop', title), `<div class="inner"><div class="body"><p class="sub">${plain}</p>
         ${cur?.answered ? `<p class="nudge">That doesn't tell you who just ${cur.via === 'phone' ? 'called' : 'wrote'}. Try another way.</p>` : ''}
@@ -905,7 +941,7 @@ function resolve(good, picked, out, voiced, saidBy) {
     const chip = hud.querySelector(`[data-les="${log.length - 1}"]`);
     fly(les, chip, true); fly(ver, $('.fridge .mask:last-of-type'));
     if (n >= CALLS.length) { goal(''); nextT = setTimeout(next, 2500); return; }
-    guide('wait'); nextT = setTimeout(next, 9000);
+    guide('wait'); nextT = setTimeout(next, 9000); sweepClock(8800);
     const k = good && s.fake ? (caught % 2 ? 'caught1' : 'caught2') : !good && s.fake ? 's-' + s.art : null;
     if (k) setTimeout(() => mutter(k), 900);
     if (good && s.fake && caught === 1) setTimeout(() => tip('Every scammer you catch goes on your fridge. Tap one to read their script.'), 2600);

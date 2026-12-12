@@ -452,3 +452,5 @@ body.loaded #view{opacity:1}
 .keys .power::after{content:'';position:absolute;inset:0;background:rgba(255,200,60,.55);transform:scaleX(0);transform-origin:left}
 .keys .power.held::after{transform:scaleX(1);transition:transform 1.5s linear}
 .keys .power span{position:relative;z-index:1}
+#ui .opts button.reach{background:transparent;color:inherit;border:1.5px dashed rgba(255,255,255,.45);clip-path:none;border-radius:6px}
+#ui .opts button.reach:hover,#ui .opts button.reach:focus-visible{border-style:solid;background:rgba(255,255,255,.08)}
