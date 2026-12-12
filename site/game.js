@@ -13,7 +13,7 @@ const SRC = {
 };
 
 // check: the main way to prove it (hints point here). also: other ways that work. call:<name> = their real number, card = the bank's number,
-// web:usps / web:bank = look it up on the laptop, porch = go and look, sender = read the email address, power = switch the laptop off, chat = the family chat. stall: [reply when you say you'll call back, true if that gives the scam away]
+// web:usps / web:bank = look it up on the laptop, porch = go and look, power = switch the laptop off, chat = the family chat. stall: [reply when you say you'll call back, true if that gives the scam away]
 // voiced/heard: the clip and words of whoever answers the real number. fell: what went wrong, for the end screen
 const CALLS = [
   { key: 'danny-fake', scene: 'danny', push: ["Grandma??", "Please pick up, they're taking the car", "Grandma I'm scared. PLEASE"], bed: 'road', voiced: 'found-danny', by: 'Danny', lost: 900, art: 'danny', who: 'Danny', via: 'phone', id: 'Grandson · new number', fake: true, family: true, src: ['voice', 'fbi'],
@@ -30,7 +30,7 @@ const CALLS = [
     again: 'Grandma? Please, they\'re about to tow it!',
     why: 'A voice you know is not proof. Call them on the number you already have.',
     fell: 'You sent $900 to a fake Danny.' },
-  { key: 'emma', scene: 'emma', voiced: 'found-emma', by: 'Emma', pay: 40, lost: 0, art: 'emma', who: 'Emma', via: 'laptop', id: 'Granddaughter · voice message', fake: false, family: true,
+  { key: 'emma', scene: 'emma', voiced: 'found-emma', by: 'Emma', pay: 40, lost: 0, art: 'emma', who: 'Emma', via: 'mobile', id: 'Granddaughter · voice message', fake: false, family: true,
     line: 'Hi Grandma! I\'m $40 short for my concert ticket. Could you Venmo me? I\'ll pay you back Sunday, promise.',
     ask: ['Send the $40', 'It really was Emma. You were lucky this time.'],
     stall: ['Sure, Gran, no rush! Whenever you can.', false],
@@ -43,7 +43,7 @@ const CALLS = [
     again: 'Grandma? Did you get my message?',
     why: 'Checking takes ten seconds. Real family won\'t mind.',
     fell: 'You sent Emma $40 without checking. It was really her, but you couldn\'t know that.' },
-  { key: 'parcel', silent: true, lost: 640, art: 'courier', who: 'USPS', via: 'laptop', id: 'Text message', fake: true, src: ['parcel'],
+  { key: 'parcel', silent: true, lost: 640, art: 'courier', who: 'USPS', via: 'mobile', id: 'Text message', fake: true, src: ['parcel'],
     line: 'USPS: We could not deliver your parcel today. Pay the $1.99 redelivery fee within 12 hours: usps-redeliver.co/pay',
     ask: ['Pay the $1.99', 'The payment page was fake. They kept your card number, and ran up $640 by morning.'],
     trap: ['Reply "Is this real?"', 'USPS: Yes. Pay within 12 hours or your parcel goes back to the sender.'],
@@ -58,10 +58,10 @@ const CALLS = [
     ask: ['Buy the gift cards', 'Mark was home all along. The $400 was gone the moment you sent the card numbers.'],
     trap: ['Reply "Is this really you?"', 'Yes, it\'s me! Hurry, please.'],
     stall: ['Okay, no worries. Whenever you can.', false],
-    check: 'sender', also: ['call:mark'], heard: 'June! No, I\'m home, not in Lisbon. Someone\'s emailing people from a fake address. Don\'t send anything!',
+    check: 'call:mark', heard: 'June! No, I\'m home, not in Lisbon. Someone\'s emailing people from a fake address. Don\'t send anything!',
     seen: 'The email came from mark.ruiz@gmall.com. Mark\'s real address is mark.ruiz@gmail.com. One letter off.',
     again: 'June? Did you get the cards?',
-    why: 'Check the sender letter by letter. Only scammers ask to be paid in gift cards.',
+    why: 'A friend stuck far away? Call them on the number you already have. Only scammers ask for gift cards.',
     fell: 'You bought $400 of gift cards for a fake Mark.' },
   { key: 'tech', alarm: true, lost: 1500, art: 'tech', who: '"Microsoft Support"', via: 'laptop', id: 'Pop-up on your laptop', fake: true, src: ['tech'],
     line: 'Warning! Your computer has been infected. Do not turn off your computer. Call Microsoft Support now at 1-888-555-0199.',
@@ -85,7 +85,7 @@ const CALLS = [
     line: 'Hello. This is an automated fraud alert from Harbor Bank about a charge on your card. We will never ask for a code or your PIN. Please call the number on the back of your card.',
     ask: ['Press 1: "That charge wasn\'t me"', 'It really was Harbor Bank. You were lucky this time.'],
     stall: ['This message will repeat. Please call the number on the back of your card.', false],
-    check: 'card', also: ['web:bank'], heard: 'Harbor Bank. Yes, that alert was from us. We\'ve frozen the card, and a new one is in the post.',
+    check: 'card', also: ['web:bank'], heard: 'Harbor Bank. Yes, that alert was from us. We\'ve frozen the card, and a new one will be in the post in two days.',
     web: 'Fraud alert: a $1,249 charge in Phoenix, blocked. Your card is frozen and a new one is on its way.',
     again: 'This is Harbor Bank. Please call the number on the back of your card.',
     why: 'A real bank tells you to call the number on your card. So do that.',
@@ -97,9 +97,9 @@ const BOOK = {
   mark: ['Mark Ruiz', '555-0119', 'June! Still on for bridge Thursday?', 'mark.ruiz@gmail.com'],
 };
 // where each check lives in the house, and how a hint says it
-const WAY = { 'call:danny': 'book', 'call:mark': 'book', 'call:emma': 'book', card: 'bag', porch: 'door', sender: 'laptop', power: 'laptop' };
+const WAY = { 'call:danny': 'book', 'call:mark': 'book', 'call:emma': 'book', card: 'bag', porch: 'door', power: 'laptop' };
 const HINT = { book: 'Your address book has everyone\'s real number.', bag: 'Your bank\'s real number is on the back of your card, in your handbag.',
-  porch: 'A parcel you never got? Go and look on the porch.', sender: 'Open the email again and read who really sent it.', glasses: 'You can\'t read the small print. Where are your glasses?',
+  porch: 'A parcel you never got? Go and look on the porch.',
   power: 'The warning won\'t close. Turn the laptop off: hold its power button.' };
 
 // house coordinates: the picture sits at (300, 60) in a 1300x720 world
@@ -108,7 +108,7 @@ const OX = 300, OY = 60, TOUCH = matchMedia('(pointer:coarse)').matches;
 const SPOT = {
   door: [69, 329, 56, 240, 150, 'Front door'], phone: [190, 412, 55, 48, 165, 'Phone'], bag: [245, 402, 50, 56, 250, 'Handbag'],
   book: [208, 510, 58, 30, 200, 'Address book'], chair: [355, 430, 125, 130, 410, 'Armchair'], laptop: [538, 424, 70, 50, 508, 'Laptop'],
-  fridge: [675, 335, 78, 205, 770, 'Fridge'], bedroom: [880, 318, 48, 262, 880, 'Bedroom'],
+  mobile: [250, 392, 40, 50, 228, 'Your mobile'], fridge: [675, 335, 78, 205, 770, 'Fridge'], bedroom: [880, 318, 48, 262, 880, 'Bedroom'],
 };
 const SITE = 'https://grams-night.pages.dev';
 const $ = s => document.querySelector(s);
@@ -123,7 +123,7 @@ let WORDS = {}; fetch('voice/words.json').then(r => r.json()).then(w => WORDS = 
 
 // Grandma talking to herself
 const SAY = {
-  glasses: 'Oh, now where did I put my glasses?', rain: 'Listen to that rain.', late: 'Oh, who calls this late?', tea: 'Oh, a cup of tea would be nice.',
+  rain: 'Listen to that rain.', late: 'Oh, who calls this late?', tea: 'Oh, a cup of tea would be nice.',
   busy: 'So many calls tonight.', time: 'Goodness, look at the time.', caught1: 'Not today, mister.', caught2: 'Nice try, whoever you are.',
   's-danny': 'I\'d have sworn that was Danny\'s voice.', 's-mark': 'Mark would never ask me for gift cards.', 's-courier': 'A dollar ninety-nine. That\'s how they get you.', 's-tech': 'I should have just turned the thing off.',
   found: 'Oh! They\'re on my nose. Silly me.', parcel: 'Well! There it is. It came this afternoon.', blur: 'I can\'t read this tiny print.',
@@ -131,7 +131,7 @@ const SAY = {
   's-bank': 'It said Harbor Bank. Anyone can fake that, can\'t they?', dawn: 'Well, morning already.', cat: 'Hello, Pickles. Keeping me company?', cat2: 'All right, all right, I\'ll leave you be.',
 };
 
-let scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
+let waitSit = false, scam, n, checks, caught, hasWord, lost, log, phase = 'intro', cur, ringing, timers = [], clip, nextT, sitting = false, callT;
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
 
@@ -159,7 +159,8 @@ async function sit() {
   if (!(await walkTo(OX + SPOT.chair[4]))) return;
   sitting = true; juneEl.classList.add('away'); sitImg.hidden = false;
   // resting is how to skip the wait for the next call
-  if (nextT) { clearHints(); clearTimeout(nextT); nextT = setTimeout(next, 3500); sweepClock(3300); goal(''); mutter(0, 'Ah, that\'s better.'); }
+  // the next call only comes once she has sat down to rest
+  if (waitSit) { waitSit = false; clearHints(); nextT = setTimeout(next, 3500); sweepClock(3300); goal(''); mutter(0, 'Ah, that\'s better.'); }
   else if (!cur?.answered) mutter(0, 'Ah, that\'s better.');
 }
 function stand() {
@@ -197,7 +198,7 @@ function mutter(k, text) {
 function idle() {
   clearTimeout(idleT);
   idleT = setTimeout(() => {
-    const pool = ['rain', 'glasses', 'tea', ...(n >= 1 ? ['late'] : []), ...(n >= 3 ? ['busy'] : []), ...(n >= 5 ? ['time'] : [])].filter(k => !saidIdle.has(k));
+    const pool = ['rain', 'tea', ...(n >= 1 ? ['late'] : []), ...(n >= 3 ? ['busy'] : []), ...(n >= 5 ? ['time'] : [])].filter(k => !saidIdle.has(k));
     if (phase === 'free' && ui.hidden && !ringing && sayEl.hidden && pool.length) { const k = pool[Math.random() * pool.length | 0]; saidIdle.add(k); mutter(k); }
     if (phase !== 'end') idle();
   }, 13000 + Math.random() * 9000);
@@ -257,7 +258,8 @@ const rc = $('#rain'), rg = rc.getContext('2d');
 const drops = [...Array.from({ length: 220 }, () => [Math.random(), Math.random(), .5, .12, .7]), ...Array.from({ length: 110 }, () => [Math.random(), Math.random(), 1, .3, 1.3])];
 const splashes = [];
 function drawRain(dt) {
-  const dpr = Math.min(2, devicePixelRatio || 1), W = VW(), H = VH();
+  // rain is soft and fast: one pixel per CSS pixel is plenty, and a quarter of the work on retina screens
+  const dpr = 1, W = VW(), H = VH();
   const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
   if (rc.width !== cw || rc.height !== ch) { rc.width = cw; rc.height = ch; }
   rg.setTransform(dpr, 0, 0, dpr, 0, 0); rg.clearRect(0, 0, W, H);
@@ -332,35 +334,24 @@ function point(k) {
 function guide(mode) {
   clearHints();
   if (mode === 'ring') {
-    goal(cur.via === 'phone' ? 'The phone is ringing.' : cur.alarm ? 'Your laptop is beeping!' : 'A message on the laptop.', n < 2 ? `Click the ${cur.via} to answer` : '');
+    goal(cur.via === 'phone' ? 'The phone is ringing.' : cur.alarm ? 'Your laptop is beeping!' : cur.via === 'mobile' ? 'Your mobile is buzzing in your handbag.' : 'A message on the laptop.', n < 2 ? `Click the ${cur.via} to answer` : '');
     if (n < 2) point(cur.via); else hintT.push(setTimeout(() => point(cur.via), 7000));
   } else if (mode === 'check') {
     const way = WAY[cur.check];
     goal(cur.check === 'power' ? 'The warning won\'t go away.' : `Is it really ${cur.who}?`, 'Find a way to check. Try things around the house.');
     const slow = n < 2 ? 1 : 2;
-    if (cur.check === 'sender' && !glasses) return glassesHints();
     if (way === 'book') hintT.push(setTimeout(() => { spots.book.classList.add('hint'); point('book'); tip(`${cur.who}'s real number is in here`, OX + 237, OY + 552, 6000, true); }, n < 2 ? 900 : 6000));
     hintT.push(setTimeout(() => ['book', 'bag', 'laptop', 'fridge'].forEach(k => spots[k].classList.add('hint')), 7000 * slow));
-    const say = HINT[{ porch: 'porch', sender: 'sender', power: 'power' }[cur.check] || way];
+    const say = HINT[{ porch: 'porch', power: 'power' }[cur.check] || way];
     hintT.push(setTimeout(() => { clearHints(); spots[way].classList.add('hint'); point(way); goal(`Is it really ${cur.who}?`, say); }, (cur.check === 'power' ? 5000 : 17000) * slow));
   } else if (mode === 'wait') {
-    goal(''); hintT.push(setTimeout(() => { spots.chair.classList.add('hint'); tip('Put your feet up?', OX + 418, OY + 572, 5000, true); }, 2500));
+    goal('Sit down and rest.', 'Click your armchair. The next call comes once you sit.');
+    hintT.push(setTimeout(() => { spots.chair.classList.add('hint'); point('chair'); }, 2500));
   } else if (mode === 'door') {
     goal(''); point('door'); mutter(0, 'The doorbell? At this hour?');
   }
 }
 
-// the email's small print needs her glasses: they're on her nose
-let glasses = false;
-function glassesHints() {
-  goal('Who really sent that email?', HINT.glasses);
-  hintT.push(setTimeout(() => tip('Where do glasses always turn up?', june.x, 420, 6000), 9000));
-  hintT.push(setTimeout(() => { goal('Who really sent that email?', 'Tap Gram herself.'); tip('Tap Gram', june.x, 420, 8000); }, 20000));
-}
-function findGlasses() {
-  glasses = true; clearHints(); pose('relief'); mutter('found');
-  setTimeout(() => { if (cur?.check !== 'sender' || phase !== 'free') return; pose('walk'); spots.laptop.classList.add('hint'); point('laptop'); goal('Who really sent that email?', HINT.sender); }, 1800);
-}
 
 // ---- hotspots
 const spots = {};
@@ -368,15 +359,14 @@ for (const [k, [x, y, w, h, , label]] of Object.entries(SPOT)) {
   const b = document.createElement('button'); b.className = 'spot'; b.dataset.k = k; b.setAttribute('aria-label', label);
   Object.assign(b.style, { left: OX + x + 'px', top: OY + y + 'px', width: w + 'px', height: h + 'px' });
   // the highlight follows the object's own outline: a cut-out of it laid exactly over the house
-  if (k !== 'door' && k !== 'laptop') { const o = document.createElement('img'); o.className = 'hot'; o.dataset.hot = k; o.src = `art/hot/${k}.webp`; o.alt = ''; Object.assign(o.style, { left: OX + x - 8 + 'px', top: OY + y - 8 + 'px', width: w + 16 + 'px' }); $('.house').after(o); }
-  b.innerHTML = `<i class="hit"></i><span class="tag">${label}</span>`;
+  if (!['door', 'laptop', 'mobile'].includes(k)) { const o = document.createElement('img'); o.className = 'hot'; o.dataset.hot = k; o.src = `art/hot/${k}.webp`; o.alt = ''; Object.assign(o.style, { left: OX + x - 8 + 'px', top: OY + y - 8 + 'px', width: w + 16 + 'px' }); $('.house').after(o); }
+  b.innerHTML = `<i class="hit"></i>${k === 'mobile' ? '<img class="cell" src="art/ic-mobile.webp" alt="">' : ''}<span class="tag">${label}</span>`;
   b.onclick = e => { e.stopPropagation(); b.blur(); use(k); };
   $('.spots').append(b); spots[k] = b;
 }
 world.addEventListener('click', e => {
   if ((phase !== 'free' && phase !== 'epilogue') || porchBusy) return;
   const r = world.getBoundingClientRect(), x = (e.clientX - r.left) / cam.s, y = (e.clientY - r.top) / cam.s;
-  if (!glasses && cur?.check === 'sender' && cur.answered && !onPorch && Math.abs(x - june.x) < 50 && y > 425 && y < 640) { closeCard(); return findGlasses(); }
   closeCard(); stand(); ownWalks++; nudgeLater();
   if (onPorch && x > 262) return goInside().then(() => walkTo(x)).then(() => pose('walk'));
   // next to the front door, a click on the porch side of the house steps outside
@@ -388,7 +378,7 @@ function alertSpot(k, label) {
   stopRinging();
   const s = spots[k]; s.classList.add('alert');
   if (!RM) cat.animate([{ translate: '0 0' }, { translate: '0 -7px' }, { translate: '0 0' }], { duration: 420, easing: 'ease-out' }); s.classList.remove('missed'); s.querySelector('.tag').textContent = label;
-  const sound = k === 'laptop' ? (cur?.alarm ? alarm : ping) : k === 'door' ? doorbell : ringtone;
+  const sound = k === 'laptop' || k === 'mobile' ? (cur?.alarm ? alarm : ping) : k === 'door' ? doorbell : ringtone;
   let rings = 0, round = 1;
   const per = k === 'phone' ? 7 : 4;
   const ring = () => {
@@ -398,7 +388,7 @@ function alertSpot(k, label) {
     if (rings > per + 1) return;
     s.classList.add('missed'); s.querySelector('.tag').textContent = k === 'phone' ? 'Missed call' : k === 'door' ? 'Someone\'s waiting' : 'Unread message';
     if (k === 'door') goal('Someone is still waiting at the door.', 'Click the front door');
-    else if (!cur?.answered) goal(k === 'phone' ? 'The phone stopped ringing.' : 'A message is waiting on the laptop.', `Click the ${k} to ${k === 'phone' ? 'pick it up' : 'read it'}`);
+    else if (!cur?.answered) goal(k === 'phone' ? 'The phone stopped ringing.' : `A message is waiting on your ${k}.`, `Click the ${k} to ${k === 'phone' ? 'pick it up' : 'read it'}`);
     else goal(`${cur.who} is trying again.`, `Click the ${k} to answer`);
   };
   ringing = { k, iv: setInterval(ring, k === 'phone' ? 4200 : 6000) }; ring();
@@ -417,7 +407,7 @@ function bubble(k, text, i) {
   world.append(b); ping(); setTimeout(() => b.classList.add('out'), 4200); setTimeout(() => b.remove(), 4700);
 }
 
-// every scam follows a script: tap a caught scammer on the fridge to read theirs
+// every scam follows a strategy: tap a caught scammer on the fridge to read theirs
 const SCRIPT = {
   danny: ['Copy a grandchild\'s voice from one video.', 'Panic: a crash, a tow truck, right now.', 'Secrecy: "Don\'t tell Mom."', 'Fast money by Zelle, before you think.'],
   courier: ['Send a text that looks official.', 'Ask for a fee too small to worry about.', 'Link to a fake payment page.', 'Keep the card number and spend it.'],
@@ -429,9 +419,11 @@ $('.fridge').addEventListener('click', e => {
   const m = e.target.closest('.mask'); e.stopPropagation(); if (!m || (phase !== 'free' && phase !== 'epilogue')) return;
   const c = CALLS.find(c => c.art === m.dataset.art && c.fake);
   closeCard(); stand(); play('note', { vol: .8 });
-  bars(`<p class="id">Caught tonight<b>Fake ${esc(c.who)}</b></p><p class="t"></p>`, `<div class="inner"><div class="body">
-    <div class="script"><b>Their script</b><ol>${SCRIPT[c.art].map(l => `<li>${esc(l)}</li>`).join('')}</ol></div>
-    <p class="why">Spot one of these steps and hang up.</p><div class="opts">${CLOSE}</div></div></div>`, 'panel');
+  bars(`<p class="id">Caught tonight<b>Fake ${esc(c.who)}</b></p><p class="t"></p>`, `<div class="case">
+    <figure class="mug"><i style="background-image:url(art/${c.art}.webp)"></i><figcaption>Fake ${esc(c.who)}</figcaption></figure>
+    <div class="script"><b>Their scam strategy</b><ol>${SCRIPT[c.art].map(l => `<li>${esc(l)}</li>`).join('')}</ol></div>
+    <div class="remember"><b>Remember</b><p>${esc(c.why)}</p><small>Spot one of these steps and hang up.</small></div>
+    </div><div class="opts case-x">${CLOSE}</div>`, 'panel');
   ui.querySelector('[data-x]').onclick = () => hideCard();
 });
 
@@ -615,7 +607,7 @@ addEventListener('keydown', e => {
 function begin() {
   clip?.pause(); hideCard();
   night(); titleEl.classList.add('gone'); startEl.classList.add('gone'); startEl.inert = true; document.body.classList.add('playing');
-  n = checks = caught = lost = bankTook = 0; savings = START; setBank(START); log = []; hasWord = glasses = false; $('.parcel').classList.remove('taken', 'hint'); phase = 'free'; hudUpdate();
+  n = checks = caught = lost = bankTook = 0; waitSit = false; savings = START; setBank(START); log = []; hasWord = false; $('.parcel').classList.remove('taken', 'hint'); phase = 'free'; hudUpdate();
   goal(''); intro.className = ''; void intro.offsetWidth; intro.classList.add('in');
   setTimeout(() => intro.classList.add('out'), 3600);
   setTimeout(() => { intro.className = ''; if (phase === 'free' && !ringing) goal('Click anywhere to walk.', 'Click things to use them.'); }, 4600);
@@ -644,6 +636,9 @@ function next() {
   nextT = null; hudUpdate();
   if (n >= CALLS.length) return epilogue();
   cur = { ...CALLS[n], answered: false, trapped: false };
+  // fetch the caller's voice and face while it rings, so answering plays at once
+  if (!cur.silent) [cur.key, 'again-' + cur.key, cur.voiced].forEach(k => k && fetch(`voice/${k}.mp3`).catch(() => {}));
+  new Image().src = `art/${cur.art}.webp`;
   alertSpot(cur.via, cur.via === 'phone' ? 'Ringing' : cur.alarm ? 'Warning!' : 'New message');
   guide('ring');
 }
@@ -655,17 +650,9 @@ function callOpts() {
   cur.order ??= shuffle(['ask', 'trap', 'word', 'stall', 'hang']);
   return cur.order.map(k => acts.find(a => a[0] === k)).filter(Boolean).map(([k, t], i) => opt(i + 1, esc(t), `data-k="${k}"`)).join('') + (cur.silent ? '' : '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>');
 }
-// the sender line of an email: a blur until she has her glasses on
-const mailHead = () => `<button class="from${glasses ? ' sharp' : ''}" data-from><span>From</span> ${esc(cur.who)} <code>&lt;${esc(cur.from)}&gt;</code></button>`;
-function wireMail() {
-  const b = ui.querySelector('[data-from]'); if (!b) return;
-  b.onclick = () => {
-    if (!glasses) { b.classList.add('squint'); setTimeout(() => b.classList.remove('squint'), 500); return note('Too small to read. Where are your glasses?'); }
-    resolve(true, 'Read the sender letter by letter', cur.seen);
-  };
-}
+const mailHead = () => `<p class="from"><span>From</span> ${esc(cur.who)} <code>&lt;${esc(cur.from)}&gt;</code></p>`;
 const note = t => { const r = ui.querySelector('.replies'); if (r && !r.querySelector(`[data-note="${esc(t)}"]`)) r.insertAdjacentHTML('beforeend', `<p class="nudge" data-note="${esc(t)}">${esc(t)}</p>`); };
-const REACH = { book: ['Address book', 'B'], bag: ['Handbag', 'H'], fridge: ['Fridge note', 'F'] };
+const REACH = { book: ['Address book', 'B'], bag: ['Handbag', 'H'] };
 const reachEl = $('#reach');
 // things within arm's reach of the call: hang up and check them yourself
 function reachShow() {
@@ -705,7 +692,7 @@ async function answer() {
   portrait(ui.querySelector('.portrait'), `art/${cur.art}.webp`); alignNames(ui.querySelector('.convo'));
   cur.justRedialed = false;
   speak(first ? cur.key : `again-${cur.key}`);
-  wireCall(); wireMail(); reachShow();
+  wireCall(); reachShow();
   setTimeout(() => { ui.classList.add('ready'); reachEl.classList.add('on'); }, first ? 1500 : 300);
   phase = 'call';
 }
@@ -847,7 +834,7 @@ async function use(k) {
     sitDesk();
     bars(top('Your laptop', 'Email'), `<div class="inner"><div class="body">${mailHead()}<div class="convo">${subHTML(cur.line, cur.who)}</div><div class="replies"></div>
       <div class="opts">${CLOSE}</div></div></div>`, 'panel');
-    ui.querySelectorAll('.convo .w').forEach(w => w.classList.add('on')); wireMail();
+    ui.querySelectorAll('.convo .w').forEach(w => w.classList.add('on'));
   } else if (k === 'laptop') {
     sitDesk();
     bars(top('Your laptop', 'What do you look up?'), `<div class="inner"><div class="body">
@@ -927,13 +914,13 @@ function resolve(good, picked, out, voiced, saidBy) {
     ${quote}
     ${s.key === 'bank-real' && delta > 0 ? '<p class="narr">The bank froze your account in time. The rest is gone.</p>' : ''}
     <p class="why">${s.whyNow || s.why}</p>
-    <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button>${voiced ? '<button class="quiet" data-replay><kbd>R</kbd>Hear it again</button>' : ''}
+    <div class="opts"><button class="go" data-go><kbd>Enter</kbd>Carry on</button>
     ${s.src ? `<p class="src">Sources ${s.src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0].split(':')[0]}</a>`).join(' · ')}</p>` : ''}</div></div></div>`, `result ${tone}${s.fake ? ' burning' : ''}`);
   const p = portrait(ui.querySelector('.portrait'), `art/${s.art}.webp`);
   fitMoney();
   if (voiced) {
     const say = () => { clip?.pause(); clip = voice(`voice/${s.voiced}.mp3`, 'line'); ui.querySelectorAll('.sub .w').forEach(w => w.classList.remove('on')); follow(ui.querySelector('.sub'), s.voiced, clip); };
-    sayLater = setTimeout(say, s.fake ? 1400 : 0); ui.querySelector('[data-replay]').onclick = say;
+    sayLater = setTimeout(say, s.fake ? 1400 : 0);
   }
   setTimeout(() => (good ? win : real ? () => {} : lose)(), good ? 1700 : 900);
   pose(good ? 'relief' : real ? 'phone' : 'upset');
@@ -952,10 +939,10 @@ function resolve(good, picked, out, voiced, saidBy) {
     const chip = hud.querySelector(`[data-les="${log.length - 1}"]`);
     fly(les, chip, true); fly(ver, $('.fridge .mask:last-of-type'));
     if (n >= CALLS.length) { goal(''); nextT = setTimeout(next, 2500); return; }
-    guide('wait'); nextT = setTimeout(next, 9000); sweepClock(8800);
+    waitSit = true; guide('wait');
     const k = good && s.fake ? (caught % 2 ? 'caught1' : 'caught2') : !good && s.fake ? 's-' + s.art : null;
     if (k) setTimeout(() => mutter(k), 900);
-    if (good && s.fake && caught === 1) setTimeout(() => tip('Every scammer you catch goes on your fridge. Tap one to read their script.'), 2600);
+    if (good && s.fake && caught === 1) setTimeout(() => tip('Every scammer you catch goes on your fridge. Tap one to read their scam strategy.'), 2600);
   };
 }
 
@@ -987,7 +974,7 @@ function showPhoto(src) {
 function toFridge(art, from) {
   caught++; hudUpdate();
   const i = caught - 1, rot = [-8, 7, -4, 10, -11][i % 5];
-  const m = document.createElement('button'); m.className = 'mask'; m.dataset.art = art; m.setAttribute('aria-label', 'Read their script');
+  const m = document.createElement('button'); m.className = 'mask'; m.dataset.art = art; m.setAttribute('aria-label', 'Read their scam strategy');
   m.innerHTML = `<i style="background-image:url(art/${art}.webp)"></i>`;
   const x = 2 + (i % 2) * 30, y = 10 + Math.floor(i / 2) * 50;
   Object.assign(m.style, { left: x + 'px', top: y + 'px', rotate: rot + 'deg' });

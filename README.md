@@ -26,7 +26,7 @@ Made for [poidh bounty #1586](https://poidh.xyz/base/bounty/1586).
 
 ## How to play
 
-- Walk June around her house and use what's in it: the address book, the bank card in her handbag, the family word on the fridge, the front door, her glasses, the laptop.
+- Walk June around her house and use what's in it: the address book, the bank card in her handbag, the family word on the fridge, the front door, the laptop, the mobile in her handbag.
 - When a call comes in, you can pay, ask a question, stall, or hang up and check for real.
 - Catch a fake and their face burns to static. Their photo goes on the fridge, with the script they used.
 - June starts with $8,200 in savings, the typical US checking and savings balance ([Federal Reserve, 2025](https://www.federalreserve.gov/publications/files/scf26.pdf)). Each scam takes its cut, and the fake bank takes the lot. Acting on the real fraud alert wins part of it back. At dawn her Social Security lands: $2,093, the average for a retired worker ([SSA](https://www.ssa.gov/policy/docs/quickfacts/stat_snapshot/)). The end screen shows what you lost in weeks or months of it.
