@@ -1072,7 +1072,7 @@ async function end() {
     ${missed.length ? `<ul class="missed">${missed.map(([a, t, w, fell, why]) => `<li class="${t}"><i style="background-image:url(art/${a}.webp)"></i><p><b>${esc(fell)}</b>${why}</p></li>`).join('')}</ul>` : ''}
     <div class="word"><label for="w">Pick a family word for your own family. Never post it anywhere.</label>
       <div class="row"><input id="w" placeholder="Your own word" autocomplete="off" spellcheck="false" maxlength="40"><div class="opts"><button data-send><kbd>↵</kbd>Send to family</button></div></div></div>
-    <div class="opts">${opt(1, 'Share my score', 'data-share', 'go')}${opt(2, 'Play again', 'data-again')}</div>
+    <div class="opts">${opt(1, 'Share on X', 'data-share', 'go')}${opt(2, 'Play again', 'data-again')}</div>
     <p class="label copied" hidden></p></div>`, 'end');
   const note = ui.querySelector('.copied');
   const share = async (text, url) => {
@@ -1085,7 +1085,7 @@ async function end() {
   };
   ui.querySelector('[data-send]').onclick = send;
   ui.querySelector('#w').onkeydown = e => { if (e.key === 'Enter') send(); };
-  ui.querySelector('[data-share]').onclick = () => share(`I played Grandma June and checked ${checks} of ${T} calls. Who's calling yours?`, `${SITE}/r/${checks}`);
+  ui.querySelector('[data-share]').onclick = () => window.open(`https://x.com/intent/post?text=${encodeURIComponent(`I checked ${checks} of ${T} calls in Gram's Night, a game about AI voice scams. Can you tell which calls are fake?`)}&url=${encodeURIComponent(`${SITE}/r/${checks}`)}`, '_blank', 'noopener');
   ui.querySelector('[data-again]').onclick = () => {
     onPorch = false; catIn(); dawnOn = false; rainK = 1; sunrise(false); document.body.classList.remove('dawn'); stand();
     $('.fridge').innerHTML = ''; $('.door').classList.remove('open'); $('.guest').classList.remove('in', 'step'); focusX = null; pose('walk');
